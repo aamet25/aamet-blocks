@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/enquiry-form",
+  "version": "1.0.0",
+  "title": "AAMET Enquiry Form",
+  "category": "aamet",
+  "description": "Admission & Contact enquiry form posting to admin-post.php (aamet_enquiry) with validation.",
+  "attributes": {
+    "kind": {
+      "type": "string",
+      "default": "enq"
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

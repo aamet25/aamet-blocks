@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/gallery",
+  "version": "1.0.0",
+  "title": "AAMET Gallery Drill-Down",
+  "category": "aamet",
+  "description": "Reads aamet_album CPTs directly via WP_Query with Year/Month/Event drill-down and lightbox.",
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

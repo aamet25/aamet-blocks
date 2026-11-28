@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/feedback-form",
+  "version": "1.0.0",
+  "title": "AAMET Feedback Form",
+  "category": "aamet",
+  "description": "Website feedback form posting to admin-post.php (aamet_feedback) with validation.",
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

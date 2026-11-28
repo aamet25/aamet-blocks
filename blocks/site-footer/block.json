@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/site-footer",
+  "version": "1.0.0",
+  "title": "AAMET Site Footer",
+  "category": "aamet",
+  "description": "Donate band, 4-column mega footer, bottom bar, and shared modals.",
+  "supports": {
+    "inserter": false,
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php"
+}

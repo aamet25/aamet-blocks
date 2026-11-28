@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/stats-band",
+  "version": "1.0.0",
+  "title": "AAMET Trust Stats Band",
+  "category": "aamet",
+  "description": "Dark counters band displaying verified Trust sitemap facts (6 Gurus, 9 Works, 6 Trades, 4 Streams).",
+  "attributes": {
+    "itemsJson": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

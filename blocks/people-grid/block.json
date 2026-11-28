@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/people-grid",
+  "version": "1.0.0",
+  "title": "AAMET People Grid",
+  "category": "aamet",
+  "description": "Renders gurus, trust authorities, or faculty cards from JSON attributes with biography modal.",
+  "attributes": {
+    "variant": {
+      "type": "string",
+      "default": "gurus"
+    },
+    "itemsJson": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

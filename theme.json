@@ -1,0 +1,127 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.7/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "useRootPaddingAwareAlignments": true,
+    "color": {
+      "defaultPalette": false,
+      "defaultGradients": false,
+      "palette": [
+        { "slug": "navy", "color": "#369cbb", "name": "Teal Nav / Primary Surface" },
+        { "slug": "navy-deep", "color": "#16384d", "name": "Deep Navy" },
+        { "slug": "blue", "color": "#1E4FA3", "name": "Royal Blue" },
+        { "slug": "blue-light", "color": "#3E7BD6", "name": "Light Blue" },
+        { "slug": "gold", "color": "#F0B429", "name": "Gold" },
+        { "slug": "gold-light", "color": "#FFD37A", "name": "Light Gold" },
+        { "slug": "yellow", "color": "#FFD84D", "name": "Yellow" },
+        { "slug": "amber", "color": "#FF9E2C", "name": "Amber" },
+        { "slug": "amber-deep", "color": "#FF7A00", "name": "Deep Amber" },
+        { "slug": "maroon", "color": "#7A1F2B", "name": "Maroon" },
+        { "slug": "maroon-light", "color": "#A63446", "name": "Light Maroon" },
+        { "slug": "indigo", "color": "#5C6BC0", "name": "Indigo" },
+        { "slug": "pu-pink", "color": "#F26D8D", "name": "Events Pink" },
+        { "slug": "pu-blue", "color": "#0A8FCC", "name": "Recruitment Blue" },
+        { "slug": "pu-teal", "color": "#0C9C8D", "name": "Releases Teal" },
+        { "slug": "band", "color": "#F0EEEB", "name": "Warm Band Grey" },
+        { "slug": "bg", "color": "#F5F7FA", "name": "Page Background" },
+        { "slug": "alt", "color": "#EEF1F6", "name": "Alternate Surface" },
+        { "slug": "paper", "color": "#FFFFFF", "name": "Paper White" },
+        { "slug": "text-heading", "color": "#14265C", "name": "Heading Navy" },
+        { "slug": "text-body", "color": "#1F2937", "name": "Body Ink" },
+        { "slug": "text-muted", "color": "#5A6B85", "name": "Muted Ink" },
+        { "slug": "ok", "color": "#1F7A4D", "name": "Success" },
+        { "slug": "warn", "color": "#B7791F", "name": "Warning" },
+        { "slug": "danger", "color": "#B3261E", "name": "Danger" }
+      ]
+    },
+    "typography": {
+      "defaultFontSizes": false,
+      "fontFamilies": [
+        {
+          "fontFamily": "\"Inter\", system-ui, sans-serif",
+          "slug": "sans",
+          "name": "Inter (UI & Body)"
+        },
+        {
+          "fontFamily": "\"Source Serif 4\", Georgia, serif",
+          "slug": "serif",
+          "name": "Source Serif 4 (Headings)"
+        },
+        {
+          "fontFamily": "\"Noto Sans Tamil\", \"Inter\", sans-serif",
+          "slug": "tamil",
+          "name": "Noto Sans Tamil"
+        },
+        {
+          "fontFamily": "\"Noto Sans Devanagari\", \"Inter\", sans-serif",
+          "slug": "deva",
+          "name": "Noto Sans Devanagari"
+        }
+      ],
+      "fontSizes": [
+        { "slug": "xs", "size": "0.74rem", "name": "Extra Small" },
+        { "slug": "sm", "size": "0.84rem", "name": "Small" },
+        { "slug": "base", "size": "1rem", "name": "Base (16px)" },
+        { "slug": "md", "size": "1.15rem", "name": "Medium" },
+        { "slug": "lg", "size": "1.4rem", "name": "Large" },
+        { "slug": "xl", "size": "1.7rem", "name": "Extra Large" },
+        { "slug": "2xl", "size": "2.2rem", "name": "2X Large" }
+      ]
+    },
+    "spacing": {
+      "units": [ "px", "em", "rem", "%" ],
+      "spacingSizes": [
+        { "slug": "10", "size": "0.4rem", "name": "XS" },
+        { "slug": "20", "size": "0.8rem", "name": "SM" },
+        { "slug": "30", "size": "1rem", "name": "MD" },
+        { "slug": "40", "size": "1.6rem", "name": "LG" },
+        { "slug": "50", "size": "2.4rem", "name": "XL" },
+        { "slug": "60", "size": "2.6rem", "name": "2XL" }
+      ]
+    },
+    "layout": {
+      "contentSize": "1280px",
+      "wideSize": "1560px"
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#F5F7FA",
+      "text": "#1F2937"
+    },
+    "typography": {
+      "fontFamily": "\"Inter\", system-ui, sans-serif",
+      "fontSize": "1rem",
+      "lineHeight": "1.65"
+    },
+    "elements": {
+      "link": {
+        "color": {
+          "text": "#1E4FA3"
+        }
+      },
+      "heading": {
+        "color": {
+          "text": "#14265C"
+        },
+        "typography": {
+          "fontFamily": "\"Source Serif 4\", Georgia, serif",
+          "fontWeight": "700"
+        }
+      }
+    }
+  },
+  "templateParts": [
+    {
+      "name": "header",
+      "title": "Header",
+      "area": "header"
+    },
+    {
+      "name": "footer",
+      "title": "Footer",
+      "area": "footer"
+    }
+  ]
+}

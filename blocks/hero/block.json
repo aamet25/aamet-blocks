@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/hero",
+  "version": "1.0.0",
+  "title": "AAMET Hero Slider",
+  "category": "aamet",
+  "description": "8:3 hero slider with optional overlay masthead, dots, arrows, and pause button.",
+  "attributes": {
+    "masthead": {
+      "type": "string",
+      "default": "overlay"
+    },
+    "slidesJson": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

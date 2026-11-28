@@ -1,0 +1,814 @@
+<?php
+/**
+ * Custom Post Types for Notices, Activities, and Gallery Albums,
+ * plus meta boxes, admin list columns, and frontend JS data builder.
+ *
+ * @package AAMET
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Register aamet_notice, aamet_activity, and aamet_album CPTs.
+ */
+function aamet_register_list_cpts() {
+    register_post_type('aamet_notice', [
+        'labels' => [
+            'name'          => __('Notices', 'aamet'),
+            'singular_name' => __('Notice', 'aamet'),
+            'add_new_item'  => __('Add New Notice', 'aamet'),
+            'edit_item'     => __('Edit Notice', 'aamet'),
+        ],
+        'public'       => false,
+        'show_ui'      => true,
+        'show_in_menu' => true,
+        'menu_icon'    => 'dashicons-megaphone',
+        'menu_position'=> 26,
+        'supports'     => ['title'],
+        'capability_type' => 'post',
+    ]);
+
+    register_post_type('aamet_activity', [
+        'labels' => [
+            'name'          => __('Activities', 'aamet'),
+            'singular_name' => __('Activity', 'aamet'),
+            'add_new_item'  => __('Add New Activity', 'aamet'),
+            'edit_item'     => __('Edit Activity', 'aamet'),
+        ],
+        'public'       => false,
+        'show_ui'      => true,
+        'show_in_menu' => true,
+        'menu_icon'    => 'dashicons-calendar-alt',
+        'menu_position'=> 27,
+        'supports'     => ['title'],
+        'capability_type' => 'post',
+    ]);
+
+    register_post_type('aamet_album', [
+        'labels' => [
+            'name'          => __('Gallery Albums', 'aamet'),
+            'singular_name' => __('Gallery Album', 'aamet'),
+            'add_new_item'  => __('Add New Album', 'aamet'),
+            'edit_item'     => __('Edit Album', 'aamet'),
+        ],
+        'public'       => false,
+        'show_ui'      => true,
+        'show_in_menu' => true,
+        'menu_icon'    => 'dashicons-format-gallery',
+        'menu_position'=> 28,
+        'supports'     => ['title'],
+        'capability_type' => 'post',
+    ]);
+}
+add_action('init', 'aamet_register_list_cpts');
+
+/**
+ * Enqueue admin CSS + media picker JS only on the 3 list CPT edit screens.
+ */
+function aamet_lists_admin_assets($hook) {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || !in_array($screen->post_type, ['aamet_notice', 'aamet_activity', 'aamet_album'], true)) {
+        return;
+    }
+
+    $dir = get_template_directory();
+    $uri = get_template_directory_uri();
+
+    wp_enqueue_style(
+        'aamet-admin-content',
+        $uri . '/assets/css/admin-content.css',
+        [],
+        file_exists($dir . '/assets/css/admin-content.css') ? filemtime($dir . '/assets/css/admin-content.css') : '1.0.0'
+    );
+
+    if (in_array($hook, ['post.php', 'post-new.php'], true)) {
+        wp_enqueue_media();
+        wp_enqueue_script(
+            'aamet-admin-lists',
+            $uri . '/assets/js/admin-lists.js',
+            [],
+            file_exists($dir . '/assets/js/admin-lists.js') ? filemtime($dir . '/assets/js/admin-lists.js') : '1.0.0',
+            true
+        );
+    }
+}
+add_action('admin_enqueue_scripts', 'aamet_lists_admin_assets');
+
+/**
+ * Update Title placeholder to clarify EN title entry.
+ */
+function aamet_cpt_title_placeholder($title, $post) {
+    if (in_array($post->post_type, ['aamet_notice', 'aamet_activity', 'aamet_album'], true)) {
+        return __('Enter English (EN) title here', 'aamet');
+    }
+    return $title;
+}
+add_filter('enter_title_here', 'aamet_cpt_title_placeholder', 10, 2);
+
+/**
+ * Register meta boxes for the 3 list CPTs.
+ */
+function aamet_add_list_metaboxes() {
+    add_meta_box('aamet_notice_meta', __('Notice Details (EN Title above · Multilingual fields below)', 'aamet'), 'aamet_render_notice_metabox', 'aamet_notice', 'normal', 'high');
+    add_meta_box('aamet_activity_meta', __('Activity Details (EN Title above · Status computed automatically from dates)', 'aamet'), 'aamet_render_activity_metabox', 'aamet_activity', 'normal', 'high');
+    add_meta_box('aamet_album_meta', __('Gallery Album Media & Details (EN Title above)', 'aamet'), 'aamet_render_album_metabox', 'aamet_album', 'normal', 'high');
+}
+add_action('add_meta_boxes', 'aamet_add_list_metaboxes');
+
+/**
+ * Helper: render side-by-side EN / TA / HI inputs (or TA/HI alongside EN title note).
+ */
+function aamet_meta_tri($vals, $names, $type = 'text', $rows = 4) {
+    $langs = ['en' => 'EN', 'ta' => 'தமிழ் (blank = EN fallback)', 'hi' => 'हिन्दी (blank = EN fallback)'];
+    echo '<div class="aamet-tri">';
+    foreach ($langs as $code => $lbl) {
+        if (!isset($names[$code])) {
+            continue;
+        }
+        $val = isset($vals[$code]) ? (string) $vals[$code] : '';
+        echo '<div class="aamet-lang-col">';
+        echo '<label>' . esc_html($lbl) . '</label>';
+        if ($type === 'textarea') {
+            echo '<textarea name="' . esc_attr($names[$code]) . '" rows="' . (int) $rows . '">' . esc_textarea($val) . '</textarea>';
+        } else {
+            echo '<input type="text" name="' . esc_attr($names[$code]) . '" value="' . esc_attr($val) . '">';
+        }
+        echo '</div>';
+    }
+    echo '</div>';
+}
+
+/**
+ * Render Notice meta box.
+ */
+function aamet_render_notice_metabox($post) {
+    wp_nonce_field('aamet_save_list_meta', 'aamet_list_meta_nonce');
+
+    $is_new   = ($post->post_status === 'auto-draft');
+    $title_ta = get_post_meta($post->ID, '_aamet_title_ta', true);
+    $title_hi = get_post_meta($post->ID, '_aamet_title_hi', true);
+    $date     = get_post_meta($post->ID, '_aamet_notice_date', true) ?: gmdate('Y-m-d');
+    $last     = get_post_meta($post->ID, '_aamet_notice_last', true);
+    $cat      = get_post_meta($post->ID, '_aamet_notice_cat', true) ?: 'events';
+    $sub      = get_post_meta($post->ID, '_aamet_notice_sub', true);
+    $body_en  = get_post_meta($post->ID, '_aamet_body_en', true);
+    $body_ta  = get_post_meta($post->ID, '_aamet_body_ta', true);
+    $body_hi  = get_post_meta($post->ID, '_aamet_body_hi', true);
+    $att_id   = (int) get_post_meta($post->ID, '_aamet_attachment_id', true);
+    $ext_url  = get_post_meta($post->ID, '_aamet_external_url', true);
+    $demo     = $is_new ? false : (get_post_meta($post->ID, '_aamet_demo', true) === '1');
+
+    $cats = [
+        'events'      => 'Programmes & Events (events)',
+        'releases'    => 'Learn-Swayam Releases (releases)',
+        'recruitment' => 'Recruitment (recruitment)',
+        'admissions'  => 'Admissions (admissions)',
+        'tender'      => 'Tender (tender)',
+        'circulars'   => 'Circulars & News (circulars)',
+    ];
+    $subs = [
+        ''            => '— None —',
+        'teaching'    => 'Recruitment: Teaching (teaching)',
+        'nonteaching' => 'Recruitment: Non-Teaching (nonteaching)',
+        'audio'       => 'Releases: Audio (audio)',
+        'video'       => 'Releases: Video (video)',
+        'module'      => 'Releases: Module (module)',
+        'notes'       => 'Releases: Notes (notes)',
+    ];
+    ?>
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Translated Titles (EN comes from the main title box above)</span>
+        <div class="aamet-row-grid">
+            <div class="aamet-lang-col">
+                <label>தமிழ் Title</label>
+                <input type="text" name="aamet_title_ta" value="<?php echo esc_attr($title_ta); ?>">
+            </div>
+            <div class="aamet-lang-col">
+                <label>हिन्दी Title</label>
+                <input type="text" name="aamet_title_hi" value="<?php echo esc_attr($title_hi); ?>">
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <div class="aamet-row-grid">
+            <div>
+                <label class="aamet-field-label">Notice Date</label>
+                <input type="date" name="aamet_notice_date" value="<?php echo esc_attr($date); ?>">
+            </div>
+            <div>
+                <label class="aamet-field-label">Last Date (optional)</label>
+                <input type="date" name="aamet_notice_last" value="<?php echo esc_attr($last); ?>">
+            </div>
+            <div>
+                <label class="aamet-field-label">Category</label>
+                <select name="aamet_notice_cat" style="width:100%">
+                    <?php foreach ($cats as $k => $lbl) : ?>
+                        <option value="<?php echo esc_attr($k); ?>" <?php selected($cat, $k); ?>><?php echo esc_html($lbl); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="aamet-field-label">Subcategory (for Recruitment or Releases only)</label>
+                <select name="aamet_notice_sub" style="width:100%">
+                    <?php foreach ($subs as $k => $lbl) : ?>
+                        <option value="<?php echo esc_attr($k); ?>" <?php selected($sub, $k); ?>><?php echo esc_html($lbl); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Body / Details (optional)</span>
+        <?php
+        aamet_meta_tri(
+            ['en' => $body_en, 'ta' => $body_ta, 'hi' => $body_hi],
+            ['en' => 'aamet_body_en', 'ta' => 'aamet_body_ta', 'hi' => 'aamet_body_hi'],
+            'textarea',
+            4
+        );
+        ?>
+    </div>
+
+    <div class="aamet-field-group">
+        <div class="aamet-row-grid">
+            <div>
+                <label class="aamet-field-label">Attachment PDF / Document (optional)</label>
+                <div class="aamet-single-media" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <input type="hidden" class="aamet-single-id" name="aamet_attachment_id" value="<?php echo $att_id > 0 ? (int) $att_id : ''; ?>">
+                    <span class="aamet-single-info">
+                        <?php
+                        $att_url = $att_id > 0 ? wp_get_attachment_url($att_id) : '';
+                        if ($att_url) {
+                            echo '<code>' . esc_html(basename($att_url)) . '</code>';
+                        } else {
+                            echo '<span style="color:#646970">None selected</span>';
+                        }
+                        ?>
+                    </span>
+                    <button type="button" class="button aamet-single-pick" data-type="any" data-title="Choose Notice PDF">Choose file</button>
+                    <button type="button" class="button aamet-single-clear">Clear</button>
+                </div>
+            </div>
+            <div>
+                <label class="aamet-field-label">External URL (optional)</label>
+                <input type="url" name="aamet_external_url" value="<?php echo esc_attr($ext_url); ?>" placeholder="https://...">
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <label>
+            <input type="checkbox" name="aamet_demo" value="1" <?php checked($demo); ?>>
+            <strong>DEMO placeholder</strong> (check only for demo items; uncheck when publishing a real Trust notice)
+        </label>
+    </div>
+    <?php
+}
+
+/**
+ * Render Activity meta box.
+ */
+function aamet_render_activity_metabox($post) {
+    wp_nonce_field('aamet_save_list_meta', 'aamet_list_meta_nonce');
+
+    $is_new    = ($post->post_status === 'auto-draft');
+    $title_ta  = get_post_meta($post->ID, '_aamet_title_ta', true);
+    $title_hi  = get_post_meta($post->ID, '_aamet_title_hi', true);
+    $start     = get_post_meta($post->ID, '_aamet_act_start', true) ?: gmdate('Y-m-d');
+    $end       = get_post_meta($post->ID, '_aamet_act_end', true);
+    $cat       = get_post_meta($post->ID, '_aamet_act_cat', true) ?: 'pooja';
+    $time_en   = get_post_meta($post->ID, '_aamet_time_en', true);
+    $time_ta   = get_post_meta($post->ID, '_aamet_time_ta', true);
+    $time_hi   = get_post_meta($post->ID, '_aamet_time_hi', true);
+    $venue_en  = get_post_meta($post->ID, '_aamet_venue_en', true);
+    $venue_ta  = get_post_meta($post->ID, '_aamet_venue_ta', true);
+    $venue_hi  = get_post_meta($post->ID, '_aamet_venue_hi', true);
+    $desc_en   = get_post_meta($post->ID, '_aamet_desc_en', true);
+    $desc_ta   = get_post_meta($post->ID, '_aamet_desc_ta', true);
+    $desc_hi   = get_post_meta($post->ID, '_aamet_desc_hi', true);
+    $poster_id = (int) get_post_meta($post->ID, '_aamet_poster_id', true);
+    $album_id  = (int) get_post_meta($post->ID, '_aamet_album_id', true);
+    $link      = get_post_meta($post->ID, '_aamet_link', true);
+    $demo      = $is_new ? false : (get_post_meta($post->ID, '_aamet_demo', true) === '1');
+
+    $cats = [
+        'pooja'    => 'Pooja (pooja)',
+        'concert'  => 'Concert (concert)',
+        'workshop' => 'Workshop (workshop)',
+        'training' => 'Training (training)',
+        'function' => 'Function (function)',
+    ];
+
+    $albums = get_posts([
+        'post_type'   => 'aamet_album',
+        'post_status' => ['publish', 'draft'],
+        'numberposts' => 200,
+        'orderby'     => 'date',
+        'order'       => 'DESC',
+    ]);
+    ?>
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Translated Titles (EN comes from the main title box above)</span>
+        <div class="aamet-row-grid">
+            <div class="aamet-lang-col">
+                <label>தமிழ் Title</label>
+                <input type="text" name="aamet_title_ta" value="<?php echo esc_attr($title_ta); ?>">
+            </div>
+            <div class="aamet-lang-col">
+                <label>हिन्दी Title</label>
+                <input type="text" name="aamet_title_hi" value="<?php echo esc_attr($title_hi); ?>">
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <div class="aamet-row-grid">
+            <div>
+                <label class="aamet-field-label">Start Date</label>
+                <input type="date" name="aamet_act_start" value="<?php echo esc_attr($start); ?>">
+                <span class="aamet-field-hint">Future = Upcoming · Past = Past Activities · Start ≤ Today ≤ End = Happening Now</span>
+            </div>
+            <div>
+                <label class="aamet-field-label">End Date (optional — set for multi-day / ongoing batches)</label>
+                <input type="date" name="aamet_act_end" value="<?php echo esc_attr($end); ?>">
+            </div>
+            <div>
+                <label class="aamet-field-label">Category</label>
+                <select name="aamet_act_cat" style="width:100%">
+                    <?php foreach ($cats as $k => $lbl) : ?>
+                        <option value="<?php echo esc_attr($k); ?>" <?php selected($cat, $k); ?>><?php echo esc_html($lbl); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="aamet-field-label">Linked Gallery Album (optional — opens via "View photos")</label>
+                <select name="aamet_album_id" style="width:100%">
+                    <option value="">— None —</option>
+                    <?php foreach ($albums as $al) : ?>
+                        <?php $ad = get_post_meta($al->ID, '_aamet_album_date', true); ?>
+                        <option value="<?php echo (int) $al->ID; ?>" <?php selected($album_id, $al->ID); ?>>
+                            <?php echo esc_html($al->post_title . ($ad ? " ({$ad})" : '')); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Time (optional)</span>
+        <?php aamet_meta_tri(['en' => $time_en, 'ta' => $time_ta, 'hi' => $time_hi], ['en' => 'aamet_time_en', 'ta' => 'aamet_time_ta', 'hi' => 'aamet_time_hi'], 'text'); ?>
+    </div>
+
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Venue (optional)</span>
+        <?php aamet_meta_tri(['en' => $venue_en, 'ta' => $venue_ta, 'hi' => $venue_hi], ['en' => 'aamet_venue_en', 'ta' => 'aamet_venue_ta', 'hi' => 'aamet_venue_hi'], 'text'); ?>
+    </div>
+
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Description (optional)</span>
+        <?php aamet_meta_tri(['en' => $desc_en, 'ta' => $desc_ta, 'hi' => $desc_hi], ['en' => 'aamet_desc_en', 'ta' => 'aamet_desc_ta', 'hi' => 'aamet_desc_hi'], 'textarea', 3); ?>
+    </div>
+
+    <div class="aamet-field-group">
+        <div class="aamet-row-grid">
+            <div>
+                <label class="aamet-field-label">Poster Image (optional)</label>
+                <div class="aamet-single-media" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <input type="hidden" class="aamet-single-id" name="aamet_poster_id" value="<?php echo $poster_id > 0 ? (int) $poster_id : ''; ?>">
+                    <span class="aamet-single-info">
+                        <?php
+                        $p_url = $poster_id > 0 ? wp_get_attachment_image_url($poster_id, 'thumbnail') : '';
+                        if ($p_url) {
+                            echo '<img src="' . esc_url($p_url) . '" alt="" style="max-width:80px;max-height:80px;border:1px solid #c3c4c7;border-radius:4px;display:block">';
+                        } else {
+                            echo '<span style="color:#646970">None selected</span>';
+                        }
+                        ?>
+                    </span>
+                    <button type="button" class="button aamet-single-pick" data-type="image" data-title="Choose Activity Poster">Choose poster</button>
+                    <button type="button" class="button aamet-single-clear">Clear</button>
+                </div>
+            </div>
+            <div>
+                <label class="aamet-field-label">Programme / Info Link (optional, e.g. #/academics#programmes)</label>
+                <input type="text" name="aamet_link" value="<?php echo esc_attr($link); ?>">
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <label>
+            <input type="checkbox" name="aamet_demo" value="1" <?php checked($demo); ?>>
+            <strong>DEMO placeholder</strong> (uncheck when publishing a real Trust activity)
+        </label>
+    </div>
+    <?php
+}
+
+/**
+ * Render Gallery Album meta box.
+ */
+function aamet_render_album_metabox($post) {
+    wp_nonce_field('aamet_save_list_meta', 'aamet_list_meta_nonce');
+
+    $is_new    = ($post->post_status === 'auto-draft');
+    $title_ta  = get_post_meta($post->ID, '_aamet_title_ta', true);
+    $title_hi  = get_post_meta($post->ID, '_aamet_title_hi', true);
+    $date      = get_post_meta($post->ID, '_aamet_album_date', true) ?: gmdate('Y-m-d');
+    $cat       = get_post_meta($post->ID, '_aamet_album_cat', true) ?: 'pooja';
+    $photo_raw = get_post_meta($post->ID, '_aamet_photo_ids', true);
+    $photo_ids = array_values(array_filter(array_map('absint', explode(',', (string) $photo_raw))));
+    $videos    = get_post_meta($post->ID, '_aamet_video_urls', true);
+    if (!is_array($videos)) {
+        $videos = [];
+    }
+    $demo = $is_new ? false : (get_post_meta($post->ID, '_aamet_demo', true) === '1');
+
+    $cats = [
+        'pooja' => 'Guru Pooja / Swathi Pooja (pooja)',
+        'govt'  => 'Government Functions (govt)',
+        'local' => 'Local Functions (local)',
+    ];
+    ?>
+    <div class="aamet-field-group">
+        <span class="aamet-field-label">Translated Titles (EN comes from the main title box above)</span>
+        <div class="aamet-row-grid">
+            <div class="aamet-lang-col">
+                <label>தமிழ் Title</label>
+                <input type="text" name="aamet_title_ta" value="<?php echo esc_attr($title_ta); ?>">
+            </div>
+            <div class="aamet-lang-col">
+                <label>हिन्दी Title</label>
+                <input type="text" name="aamet_title_hi" value="<?php echo esc_attr($title_hi); ?>">
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group">
+        <div class="aamet-row-grid">
+            <div>
+                <label class="aamet-field-label">Event Date (determines Year / Month folder)</label>
+                <input type="date" name="aamet_album_date" value="<?php echo esc_attr($date); ?>">
+            </div>
+            <div>
+                <label class="aamet-field-label">Category</label>
+                <select name="aamet_album_cat" style="width:100%">
+                    <?php foreach ($cats as $k => $lbl) : ?>
+                        <option value="<?php echo esc_attr($k); ?>" <?php selected($cat, $k); ?>><?php echo esc_html($lbl); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="aamet-field-group aamet-gallery-box">
+        <span class="aamet-field-label">Photos (display order = lightbox order)</span>
+        <input type="hidden" class="aamet-gallery-ids" name="aamet_photo_ids" value="<?php echo esc_attr(implode(',', $photo_ids)); ?>">
+        <div class="aamet-gallery-list" style="margin:8px 0">
+            <?php foreach ($photo_ids as $pid) : ?>
+                <?php $thumb = wp_get_attachment_image_url($pid, 'thumbnail'); ?>
+                <?php if ($thumb) : ?>
+                    <div class="aamet-gallery-item" data-id="<?php echo (int) $pid; ?>" style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid #c3c4c7;border-radius:4px;background:#fff;margin:0 8px 8px 0">
+                        <img src="<?php echo esc_url($thumb); ?>" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:3px">
+                        <div style="display:flex;gap:3px">
+                            <button type="button" class="button button-small aamet-gal-left" title="Move left">◀</button>
+                            <button type="button" class="button button-small aamet-gal-right" title="Move right">▶</button>
+                            <button type="button" class="button button-small aamet-gal-del" title="Remove">✕</button>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+        <button type="button" class="button aamet-gallery-add">Add Photos from Media Library</button>
+    </div>
+
+    <div class="aamet-field-group aamet-videos-box">
+        <span class="aamet-field-label">Video URLs (YouTube or direct video links)</span>
+        <div class="aamet-videos-list" style="margin:6px 0">
+            <?php foreach ($videos as $vurl) : ?>
+                <div class="aamet-video-row" style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+                    <input type="url" name="aamet_video_urls[]" value="<?php echo esc_attr($vurl); ?>" placeholder="https://www.youtube.com/watch?v=..." style="flex:1">
+                    <button type="button" class="button button-small aamet-video-del">Remove</button>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <button type="button" class="button aamet-video-add">+ Add Video URL</button>
+    </div>
+
+    <div class="aamet-field-group">
+        <label>
+            <input type="checkbox" name="aamet_demo" value="1" <?php checked($demo); ?>>
+            <strong>DEMO placeholder</strong> (uncheck when publishing a real Trust album)
+        </label>
+    </div>
+    <?php
+}
+
+/**
+ * Save meta fields for Notices, Activities, and Albums.
+ */
+function aamet_save_list_metabox($post_id) {
+    if (!isset($_POST['aamet_list_meta_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aamet_list_meta_nonce'])), 'aamet_save_list_meta')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    $ptype = get_post_type($post_id);
+    if (!in_array($ptype, ['aamet_notice', 'aamet_activity', 'aamet_album'], true)) {
+        return;
+    }
+
+    update_post_meta($post_id, '_aamet_title_ta', isset($_POST['aamet_title_ta']) ? sanitize_text_field(wp_unslash($_POST['aamet_title_ta'])) : '');
+    update_post_meta($post_id, '_aamet_title_hi', isset($_POST['aamet_title_hi']) ? sanitize_text_field(wp_unslash($_POST['aamet_title_hi'])) : '');
+    update_post_meta($post_id, '_aamet_demo', !empty($_POST['aamet_demo']) ? '1' : '0');
+
+    if ($ptype === 'aamet_notice') {
+        $allowed_cats = ['events', 'releases', 'recruitment', 'admissions', 'tender', 'circulars'];
+        $cat = isset($_POST['aamet_notice_cat']) ? sanitize_key(wp_unslash($_POST['aamet_notice_cat'])) : 'events';
+        if (!in_array($cat, $allowed_cats, true)) {
+            $cat = 'events';
+        }
+        $sub = isset($_POST['aamet_notice_sub']) ? sanitize_key(wp_unslash($_POST['aamet_notice_sub'])) : '';
+        update_post_meta($post_id, '_aamet_notice_date', isset($_POST['aamet_notice_date']) ? sanitize_text_field(wp_unslash($_POST['aamet_notice_date'])) : gmdate('Y-m-d'));
+        update_post_meta($post_id, '_aamet_notice_last', isset($_POST['aamet_notice_last']) ? sanitize_text_field(wp_unslash($_POST['aamet_notice_last'])) : '');
+        update_post_meta($post_id, '_aamet_notice_cat', $cat);
+        update_post_meta($post_id, '_aamet_notice_sub', $sub);
+        update_post_meta($post_id, '_aamet_body_en', isset($_POST['aamet_body_en']) ? wp_kses_post(wp_unslash($_POST['aamet_body_en'])) : '');
+        update_post_meta($post_id, '_aamet_body_ta', isset($_POST['aamet_body_ta']) ? wp_kses_post(wp_unslash($_POST['aamet_body_ta'])) : '');
+        update_post_meta($post_id, '_aamet_body_hi', isset($_POST['aamet_body_hi']) ? wp_kses_post(wp_unslash($_POST['aamet_body_hi'])) : '');
+        update_post_meta($post_id, '_aamet_attachment_id', isset($_POST['aamet_attachment_id']) ? absint($_POST['aamet_attachment_id']) : 0);
+        $ext = isset($_POST['aamet_external_url']) ? trim(wp_unslash($_POST['aamet_external_url'])) : '';
+        update_post_meta($post_id, '_aamet_external_url', $ext ? esc_url_raw($ext) : '');
+    } elseif ($ptype === 'aamet_activity') {
+        $allowed_cats = ['pooja', 'concert', 'workshop', 'training', 'function'];
+        $cat = isset($_POST['aamet_act_cat']) ? sanitize_key(wp_unslash($_POST['aamet_act_cat'])) : 'pooja';
+        if (!in_array($cat, $allowed_cats, true)) {
+            $cat = 'pooja';
+        }
+        update_post_meta($post_id, '_aamet_act_start', isset($_POST['aamet_act_start']) ? sanitize_text_field(wp_unslash($_POST['aamet_act_start'])) : gmdate('Y-m-d'));
+        update_post_meta($post_id, '_aamet_act_end', isset($_POST['aamet_act_end']) ? sanitize_text_field(wp_unslash($_POST['aamet_act_end'])) : '');
+        update_post_meta($post_id, '_aamet_act_cat', $cat);
+        foreach (['time_en', 'time_ta', 'time_hi', 'venue_en', 'venue_ta', 'venue_hi'] as $k) {
+            update_post_meta($post_id, '_aamet_' . $k, isset($_POST['aamet_' . $k]) ? sanitize_text_field(wp_unslash($_POST['aamet_' . $k])) : '');
+        }
+        foreach (['desc_en', 'desc_ta', 'desc_hi'] as $k) {
+            update_post_meta($post_id, '_aamet_' . $k, isset($_POST['aamet_' . $k]) ? wp_kses_post(wp_unslash($_POST['aamet_' . $k])) : '');
+        }
+        update_post_meta($post_id, '_aamet_poster_id', isset($_POST['aamet_poster_id']) ? absint($_POST['aamet_poster_id']) : 0);
+        update_post_meta($post_id, '_aamet_album_id', isset($_POST['aamet_album_id']) ? absint($_POST['aamet_album_id']) : 0);
+        update_post_meta($post_id, '_aamet_link', isset($_POST['aamet_link']) ? sanitize_text_field(wp_unslash($_POST['aamet_link'])) : '');
+    } elseif ($ptype === 'aamet_album') {
+        $allowed_cats = ['pooja', 'govt', 'local'];
+        $cat = isset($_POST['aamet_album_cat']) ? sanitize_key(wp_unslash($_POST['aamet_album_cat'])) : 'pooja';
+        if (!in_array($cat, $allowed_cats, true)) {
+            $cat = 'pooja';
+        }
+        update_post_meta($post_id, '_aamet_album_date', isset($_POST['aamet_album_date']) ? sanitize_text_field(wp_unslash($_POST['aamet_album_date'])) : gmdate('Y-m-d'));
+        update_post_meta($post_id, '_aamet_album_cat', $cat);
+
+        $raw_ids = isset($_POST['aamet_photo_ids']) ? sanitize_text_field(wp_unslash($_POST['aamet_photo_ids'])) : '';
+        $ids = array_values(array_filter(array_map('absint', explode(',', $raw_ids))));
+        update_post_meta($post_id, '_aamet_photo_ids', implode(',', $ids));
+
+        $vurls = [];
+        if (isset($_POST['aamet_video_urls']) && is_array($_POST['aamet_video_urls'])) {
+            foreach ($_POST['aamet_video_urls'] as $u) {
+                $u = esc_url_raw(trim(wp_unslash($u)));
+                if ($u !== '') {
+                    $vurls[] = $u;
+                }
+            }
+        }
+        update_post_meta($post_id, '_aamet_video_urls', $vurls);
+    }
+}
+add_action('save_post', 'aamet_save_list_metabox');
+
+/**
+ * Custom admin list-table columns: Date, Category, DEMO, Langs.
+ */
+function aamet_list_columns($cols) {
+    $new = [
+        'cb'          => isset($cols['cb']) ? $cols['cb'] : '',
+        'title'       => __('Title (EN)', 'aamet'),
+        'aamet_date'  => __('Event / Notice Date', 'aamet'),
+        'aamet_cat'   => __('Category', 'aamet'),
+        'aamet_demo'  => __('DEMO', 'aamet'),
+        'aamet_langs' => __('Langs', 'aamet'),
+        'date'        => __('Published', 'aamet'),
+    ];
+    return $new;
+}
+add_filter('manage_aamet_notice_posts_columns', 'aamet_list_columns');
+add_filter('manage_aamet_activity_posts_columns', 'aamet_list_columns');
+add_filter('manage_aamet_album_posts_columns', 'aamet_list_columns');
+
+function aamet_list_column_value($col, $post_id) {
+    $ptype = get_post_type($post_id);
+    if ($col === 'aamet_date') {
+        if ($ptype === 'aamet_notice') {
+            $d = get_post_meta($post_id, '_aamet_notice_date', true);
+            $l = get_post_meta($post_id, '_aamet_notice_last', true);
+            echo esc_html($d . ($l ? ' (Last: ' . $l . ')' : ''));
+        } elseif ($ptype === 'aamet_activity') {
+            $s = get_post_meta($post_id, '_aamet_act_start', true);
+            $e = get_post_meta($post_id, '_aamet_act_end', true);
+            echo esc_html($s . ($e ? ' → ' . $e : ''));
+        } else {
+            echo esc_html(get_post_meta($post_id, '_aamet_album_date', true));
+        }
+    } elseif ($col === 'aamet_cat') {
+        if ($ptype === 'aamet_notice') {
+            $c = get_post_meta($post_id, '_aamet_notice_cat', true);
+            $s = get_post_meta($post_id, '_aamet_notice_sub', true);
+            echo esc_html($c . ($s ? ' / ' . $s : ''));
+        } elseif ($ptype === 'aamet_activity') {
+            echo esc_html(get_post_meta($post_id, '_aamet_act_cat', true));
+        } else {
+            echo esc_html(get_post_meta($post_id, '_aamet_album_cat', true));
+        }
+    } elseif ($col === 'aamet_demo') {
+        $is_demo = get_post_meta($post_id, '_aamet_demo', true) === '1';
+        echo $is_demo ? '<span style="display:inline-block;padding:2px 6px;border-radius:3px;background:#fef0c7;color:#92400e;font-weight:700;font-size:11px">DEMO</span>' : '—';
+    } elseif ($col === 'aamet_langs') {
+        $ta = trim((string) get_post_meta($post_id, '_aamet_title_ta', true)) !== '';
+        $hi = trim((string) get_post_meta($post_id, '_aamet_title_hi', true)) !== '';
+        echo '<code>EN</code>' . ($ta ? ' <code>TA</code>' : '') . ($hi ? ' <code>HI</code>' : '');
+    }
+}
+add_action('manage_aamet_notice_posts_custom_column', 'aamet_list_column_value', 10, 2);
+add_action('manage_aamet_activity_posts_custom_column', 'aamet_list_column_value', 10, 2);
+add_action('manage_aamet_album_posts_custom_column', 'aamet_list_column_value', 10, 2);
+
+/**
+ * Helper to extract YouTube video ID from a URL if possible.
+ */
+function aamet_extract_youtube_id($url) {
+    if (!$url) {
+        return '';
+    }
+    if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{6,})~', $url, $m)) {
+        return $m[1];
+    }
+    return '';
+}
+
+/**
+ * Query published CPTs and return arrays matching the exact JS item shapes.
+ *
+ * @return array
+ */
+function aamet_get_lists_data() {
+    // 1. Notices (sorted by _aamet_notice_date DESC, then ID DESC)
+    $notice_posts = get_posts([
+        'post_type'      => 'aamet_notice',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'meta_key'       => '_aamet_notice_date',
+        'orderby'        => ['meta_value' => 'DESC', 'ID' => 'DESC'],
+    ]);
+    $notices = [];
+    foreach ($notice_posts as $p) {
+        $sub    = get_post_meta($p->ID, '_aamet_notice_sub', true);
+        $last   = get_post_meta($p->ID, '_aamet_notice_last', true);
+        $att_id = (int) get_post_meta($p->ID, '_aamet_attachment_id', true);
+        $att    = $att_id > 0 ? wp_get_attachment_url($att_id) : '';
+        $ext    = get_post_meta($p->ID, '_aamet_external_url', true);
+        $seed_id = get_post_meta($p->ID, '_aamet_seed_id', true);
+
+        $notices[] = [
+            'id'         => $seed_id ?: ('notice-' . $p->ID),
+            'cat'        => get_post_meta($p->ID, '_aamet_notice_cat', true) ?: 'events',
+            'sub'        => $sub !== '' ? $sub : null,
+            'title'      => $p->post_title,
+            'title_ta'   => get_post_meta($p->ID, '_aamet_title_ta', true),
+            'title_hi'   => get_post_meta($p->ID, '_aamet_title_hi', true),
+            'date'       => get_post_meta($p->ID, '_aamet_notice_date', true) ?: substr($p->post_date, 0, 10),
+            'last'       => $last !== '' ? $last : null,
+            'body'       => get_post_meta($p->ID, '_aamet_body_en', true),
+            'body_ta'    => get_post_meta($p->ID, '_aamet_body_ta', true),
+            'body_hi'    => get_post_meta($p->ID, '_aamet_body_hi', true),
+            'attachment' => $att ?: '',
+            'url'        => $ext ?: '',
+            'demo'       => get_post_meta($p->ID, '_aamet_demo', true) === '1',
+        ];
+    }
+
+    // 2. Gallery Albums (build map of post_id => album string id for activity linking)
+    $album_posts = get_posts([
+        'post_type'      => 'aamet_album',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'meta_key'       => '_aamet_album_date',
+        'orderby'        => ['meta_value' => 'DESC', 'ID' => 'DESC'],
+    ]);
+    $albums    = [];
+    $album_map = [];
+    foreach ($album_posts as $i => $p) {
+        $seed_id   = get_post_meta($p->ID, '_aamet_seed_id', true);
+        $album_str = $seed_id ?: ('album-' . $p->ID);
+        $album_map[$p->ID] = $album_str;
+
+        $photo_raw = get_post_meta($p->ID, '_aamet_photo_ids', true);
+        $photo_ids = array_values(array_filter(array_map('absint', explode(',', (string) $photo_raw))));
+        $photo_urls = [];
+        foreach ($photo_ids as $pid) {
+            $u = wp_get_attachment_url($pid);
+            if ($u) {
+                $photo_urls[] = $u;
+            }
+        }
+
+        $video_urls = get_post_meta($p->ID, '_aamet_video_urls', true);
+        if (!is_array($video_urls)) {
+            $video_urls = [];
+        }
+        $video_urls = array_values(array_filter($video_urls));
+
+        // Seeded demo albums without uploaded images yet retain their placeholder media counts
+        $seed_photos = (int) get_post_meta($p->ID, '_aamet_seed_photos', true);
+        $seed_videos = (int) get_post_meta($p->ID, '_aamet_seed_videos', true);
+        $seed_num    = (int) get_post_meta($p->ID, '_aamet_seed_num', true);
+
+        $first_yt = '';
+        if (!empty($video_urls)) {
+            $first_yt = aamet_extract_youtube_id($video_urls[0]);
+        }
+
+        $albums[] = [
+            'id'        => $album_str,
+            'title'     => $p->post_title,
+            'title_ta'  => get_post_meta($p->ID, '_aamet_title_ta', true),
+            'title_hi'  => get_post_meta($p->ID, '_aamet_title_hi', true),
+            'date'      => get_post_meta($p->ID, '_aamet_album_date', true) ?: substr($p->post_date, 0, 10),
+            'cat'       => get_post_meta($p->ID, '_aamet_album_cat', true) ?: 'pooja',
+            'photos'    => !empty($photo_urls) ? count($photo_urls) : $seed_photos,
+            'videos'    => !empty($video_urls) ? count($video_urls) : $seed_videos,
+            'photoUrls' => $photo_urls,
+            'videoUrls' => $video_urls,
+            'cover'     => !empty($photo_urls) ? $photo_urls[0] : null,
+            'seed'      => $seed_num > 0 ? $seed_num : (101 + $i),
+            'youtubeId' => $first_yt ?: null,
+            'demo'      => get_post_meta($p->ID, '_aamet_demo', true) === '1',
+        ];
+    }
+
+    // 3. Activities (status computed in JS from start/end dates!)
+    $act_posts = get_posts([
+        'post_type'      => 'aamet_activity',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+    ]);
+    $activities = [];
+    foreach ($act_posts as $i => $p) {
+        $seed_id   = get_post_meta($p->ID, '_aamet_seed_id', true);
+        $poster_id = (int) get_post_meta($p->ID, '_aamet_poster_id', true);
+        $poster    = $poster_id > 0 ? wp_get_attachment_url($poster_id) : '';
+        $album_pid = (int) get_post_meta($p->ID, '_aamet_album_id', true);
+        $gal_id    = ($album_pid > 0 && isset($album_map[$album_pid])) ? $album_map[$album_pid] : null;
+        $end       = get_post_meta($p->ID, '_aamet_act_end', true);
+        $link      = get_post_meta($p->ID, '_aamet_link', true);
+        $seed_num  = (int) get_post_meta($p->ID, '_aamet_seed_num', true);
+
+        $activities[] = [
+            'id'        => $seed_id ?: ('act-' . $p->ID),
+            'title'     => $p->post_title,
+            'title_ta'  => get_post_meta($p->ID, '_aamet_title_ta', true),
+            'title_hi'  => get_post_meta($p->ID, '_aamet_title_hi', true),
+            'cat'       => get_post_meta($p->ID, '_aamet_act_cat', true) ?: 'pooja',
+            'start'     => get_post_meta($p->ID, '_aamet_act_start', true) ?: substr($p->post_date, 0, 10),
+            'end'       => $end !== '' ? $end : null,
+            'ongoing'   => false,
+            'time'      => get_post_meta($p->ID, '_aamet_time_en', true),
+            'time_ta'   => get_post_meta($p->ID, '_aamet_time_ta', true),
+            'time_hi'   => get_post_meta($p->ID, '_aamet_time_hi', true),
+            'venue'     => get_post_meta($p->ID, '_aamet_venue_en', true),
+            'venue_ta'  => get_post_meta($p->ID, '_aamet_venue_ta', true),
+            'venue_hi'  => get_post_meta($p->ID, '_aamet_venue_hi', true),
+            'desc'      => get_post_meta($p->ID, '_aamet_desc_en', true),
+            'desc_ta'   => get_post_meta($p->ID, '_aamet_desc_ta', true),
+            'desc_hi'   => get_post_meta($p->ID, '_aamet_desc_hi', true),
+            'galleryId' => $gal_id,
+            'link'      => $link !== '' ? $link : null,
+            'seed'      => $seed_num > 0 ? $seed_num : (301 + $i),
+            'poster'    => $poster ?: null,
+            'demo'      => get_post_meta($p->ID, '_aamet_demo', true) === '1',
+        ];
+    }
+
+    return [
+        'notices'    => $notices,
+        'activities' => $activities,
+        'albums'     => $albums,
+    ];
+}

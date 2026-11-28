@@ -1,0 +1,743 @@
+<?php
+/**
+ * Admin UI: "Trust Content" top-level dashboard menu and tabbed editor.
+ *
+ * @package AAMET
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Register "Trust Content" top-level admin menu.
+ */
+function aamet_register_admin_menu() {
+    add_menu_page(
+        __('Trust Content', 'aamet'),
+        __('Trust Content', 'aamet'),
+        'manage_options',
+        'aamet-content',
+        'aamet_render_admin_page',
+        'dashicons-edit-page',
+        25
+    );
+}
+add_action('admin_menu', 'aamet_register_admin_menu');
+
+/**
+ * Enqueue Media Library + small vanilla admin assets strictly on Trust Content page.
+ */
+function aamet_admin_assets($hook) {
+    if ($hook !== 'toplevel_page_aamet-content') {
+        return;
+    }
+
+    wp_enqueue_media();
+
+    $dir = get_template_directory();
+    $uri = get_template_directory_uri();
+
+    $css_path = $dir . '/assets/css/admin-content.css';
+    $js_path  = $dir . '/assets/js/admin-content.js';
+
+    wp_enqueue_style(
+        'aamet-admin-content',
+        $uri . '/assets/css/admin-content.css',
+        [],
+        file_exists($css_path) ? filemtime($css_path) : '1.0.0'
+    );
+    wp_enqueue_script(
+        'aamet-admin-content',
+        $uri . '/assets/js/admin-content.js',
+        [],
+        file_exists($js_path) ? filemtime($js_path) : '1.0.0',
+        true
+    );
+}
+add_action('admin_enqueue_scripts', 'aamet_admin_assets');
+
+/**
+ * Save handler for Trust Content form.
+ */
+function aamet_handle_admin_save() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('You do not have permission to edit Trust content.', 'aamet'));
+    }
+    check_admin_referer('aamet_save_content_action', 'aamet_content_nonce');
+
+    $raw   = isset($_POST['aamet_content']) && is_array($_POST['aamet_content']) ? $_POST['aamet_content'] : [];
+    $clean = aamet_sanitize_content_option($raw);
+    update_option('aamet_content', $clean);
+
+    $tab = isset($_POST['active_tab']) ? sanitize_key(wp_unslash($_POST['active_tab'])) : 'identity';
+    $redirect = add_query_arg([
+        'page'             => 'aamet-content',
+        'tab'              => $tab,
+        'settings-updated' => '1',
+    ], admin_url('admin.php'));
+
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_save_content', 'aamet_handle_admin_save');
+
+/**
+ * Helper: render EN / தமிழ் / हिन्दी side-by-side inputs or textareas.
+ */
+function aamet_admin_tri($namePrefix, $vals, $type = 'text', $rows = 3) {
+    $langs = [
+        'en' => 'EN',
+        'ta' => 'தமிழ்',
+        'hi' => 'हिन्दी',
+    ];
+    echo '<div class="aamet-tri">';
+    foreach ($langs as $code => $label) {
+        $val = isset($vals[$code]) ? (string) $vals[$code] : '';
+        $id  = esc_attr(str_replace(['[', ']'], ['_', ''], $namePrefix . '_' . $code));
+        echo '<div class="aamet-lang-col">';
+        echo '<label for="' . $id . '">' . esc_html($label) . '</label>';
+        if ($type === 'textarea') {
+            echo '<textarea id="' . $id . '" name="' . esc_attr($namePrefix . '[' . $code . ']') . '" rows="' . (int) $rows . '">' . esc_textarea($val) . '</textarea>';
+        } else {
+            echo '<input type="text" id="' . $id . '" name="' . esc_attr($namePrefix . '[' . $code . ']') . '" value="' . esc_attr($val) . '">';
+        }
+        echo '</div>';
+    }
+    echo '</div>';
+}
+
+/**
+ * Helper: render Media Library picker + preview + "Use default" button.
+ */
+function aamet_admin_media($fieldName, $savedVal, $mergedUrl, $defaultUrl) {
+    $rawId = (is_int($savedVal) || (is_string($savedVal) && ctype_digit($savedVal))) ? (int) $savedVal : 0;
+    $idVal = $rawId > 0 ? (string) $rawId : '';
+    echo '<div class="aamet-media-box">';
+    echo '<input type="hidden" class="aamet-media-id" name="' . esc_attr($fieldName) . '" value="' . esc_attr($idVal) . '">';
+    echo '<div class="aamet-media-preview">';
+    if ($mergedUrl) {
+        echo '<img src="' . esc_url($mergedUrl) . '" alt="">';
+    } else {
+        echo '<span class="aamet-no-img">Default</span>';
+    }
+    echo '</div>';
+    echo '<div class="aamet-media-btns">';
+    echo '<button type="button" class="button aamet-media-pick">' . esc_html__('Choose photo', 'aamet') . '</button>';
+    echo '<button type="button" class="button aamet-media-clear" data-default-url="' . esc_attr($defaultUrl) . '">' . esc_html__('Use default', 'aamet') . '</button>';
+    echo '</div>';
+    echo '</div>';
+}
+
+/**
+ * Helper: render a "Remove from site" checkbox for major text fields.
+ */
+function aamet_admin_hide_field_cb($fieldKey, $hiddenFields) {
+    $checked = !empty($hiddenFields[$fieldKey]);
+    echo '<label class="aamet-hide-field-cb">';
+    echo '<input type="checkbox" name="aamet_content[hidden_fields][' . esc_attr($fieldKey) . ']" value="1" ' . checked($checked, true, false) . '> ';
+    echo '<span>' . esc_html__('Remove from site', 'aamet') . '</span>';
+    echo '</label>';
+}
+
+/**
+ * Render the Trust Content admin page.
+ */
+function aamet_render_admin_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    $tabs = [
+        'identity'      => 'Identity',
+        'contact'       => 'Contact',
+        'social'        => 'Social',
+        'president'     => 'President',
+        'gurus'         => 'Gurus',
+        'authorities'   => 'Authorities',
+        'courses'       => 'Courses',
+        'faculty'       => 'Faculty',
+        'vision'        => 'Vision',
+        'donation'      => 'Donation',
+        'hero'          => 'Hero',
+        'page_controls' => 'Page Controls',
+    ];
+
+    $activeTab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'identity';
+    if (!array_key_exists($activeTab, $tabs)) {
+        $activeTab = 'identity';
+    }
+
+    $saved    = get_option('aamet_content', []);
+    if (!is_array($saved)) {
+        $saved = [];
+    }
+    $defaults = aamet_content_defaults();
+    $content  = aamet_get_content();
+    $hf       = isset($content['hidden_fields']) && is_array($content['hidden_fields']) ? $content['hidden_fields'] : [];
+    $pc       = isset($content['page_controls']) && is_array($content['page_controls']) ? $content['page_controls'] : [];
+    ?>
+    <div class="wrap aamet-admin-wrap">
+        <div class="aamet-admin-head">
+            <h1><span class="dashicons dashicons-edit-page" aria-hidden="true"></span> <?php esc_html_e('Trust Content', 'aamet'); ?></h1>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0">
+                    <input type="hidden" name="action" value="aamet_import_lists">
+                    <?php wp_nonce_field('aamet_import_lists_action', 'aamet_import_nonce'); ?>
+                    <button type="submit" class="button button-secondary"><?php esc_html_e('Import current site content', 'aamet'); ?></button>
+                </form>
+                <a class="button button-secondary" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site ↗', 'aamet'); ?></a>
+            </div>
+        </div>
+        <p class="aamet-admin-lead">
+            <?php esc_html_e('Every field starts pre-filled with current Trust content. Clear any text field (or click "Use default" on any photo) and save to restore the built-in default.', 'aamet'); ?>
+        </p>
+
+        <?php if (!empty($_GET['imported'])) : ?>
+            <div class="notice notice-info is-dismissible">
+                <p>
+                    <strong><?php esc_html_e('Site content import complete:', 'aamet'); ?></strong>
+                    <?php
+                    echo esc_html(sprintf(
+                        'Notices: %d created (%d already imported) · Activities: %d created (%d already imported) · Albums: %d created (%d already imported).',
+                        isset($_GET['imp_notices']) ? absint($_GET['imp_notices']) : 0,
+                        isset($_GET['ex_notices']) ? absint($_GET['ex_notices']) : 0,
+                        isset($_GET['imp_acts']) ? absint($_GET['imp_acts']) : 0,
+                        isset($_GET['ex_acts']) ? absint($_GET['ex_acts']) : 0,
+                        isset($_GET['imp_albums']) ? absint($_GET['imp_albums']) : 0,
+                        isset($_GET['ex_albums']) ? absint($_GET['ex_albums']) : 0
+                    ));
+                    ?>
+                </p>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!empty($_GET['settings-updated'])) : ?>
+            <div class="notice notice-success is-dismissible">
+                <p>
+                    <strong><?php esc_html_e('Settings saved.', 'aamet'); ?></strong>
+                    <a href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site →', 'aamet'); ?></a>
+                </p>
+            </div>
+        <?php endif; ?>
+
+        <h2 class="nav-tab-wrapper aamet-tabs" role="tablist">
+            <?php foreach ($tabs as $key => $label) : ?>
+                <a href="<?php echo esc_url(add_query_arg(['page' => 'aamet-content', 'tab' => $key], admin_url('admin.php'))); ?>"
+                   class="nav-tab <?php echo $activeTab === $key ? 'nav-tab-active' : ''; ?>"
+                   data-tab="<?php echo esc_attr($key); ?>"
+                   role="tab"
+                   aria-selected="<?php echo $activeTab === $key ? 'true' : 'false'; ?>">
+                    <?php echo esc_html($label); ?>
+                </a>
+            <?php endforeach; ?>
+        </h2>
+
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <input type="hidden" name="action" value="aamet_save_content">
+            <input type="hidden" name="active_tab" id="aametActiveTab" value="<?php echo esc_attr($activeTab); ?>">
+            <?php wp_nonce_field('aamet_save_content_action', 'aamet_content_nonce'); ?>
+
+            <!-- 1. IDENTITY -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'identity' ? 'is-active' : ''; ?>" data-panel="identity">
+                <?php $id = $content['identity']; ?>
+                <div class="aamet-field-group">
+                    <span class="aamet-field-label">Masthead Prayers (Tamil)</span>
+                    <div class="aamet-tri">
+                        <div class="aamet-lang-col">
+                            <label>Left Prayer</label>
+                            <input type="text" name="aamet_content[identity][prayer_left]" value="<?php echo esc_attr($id['prayer_left']); ?>">
+                        </div>
+                        <div class="aamet-lang-col">
+                            <label>Center Prayer</label>
+                            <input type="text" name="aamet_content[identity][prayer_center]" value="<?php echo esc_attr($id['prayer_center']); ?>">
+                        </div>
+                        <div class="aamet-lang-col">
+                            <label>Right Prayer</label>
+                            <input type="text" name="aamet_content[identity][prayer_right]" value="<?php echo esc_attr($id['prayer_right']); ?>">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aamet-field-group">
+                    <span class="aamet-field-label">Trust Name (Masthead)</span>
+                    <div class="aamet-tri">
+                        <div class="aamet-lang-col">
+                            <label>EN</label>
+                            <input type="text" name="aamet_content[identity][name_en]" value="<?php echo esc_attr($id['name_en']); ?>">
+                        </div>
+                        <div class="aamet-lang-col">
+                            <label>தமிழ்</label>
+                            <input type="text" name="aamet_content[identity][name_ta]" value="<?php echo esc_attr($id['name_ta']); ?>">
+                        </div>
+                        <div class="aamet-lang-col">
+                            <label>हिन्दी</label>
+                            <input type="text" name="aamet_content[identity][name_hi]" value="<?php echo esc_attr($id['name_hi']); ?>">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aamet-field-group">
+                    <span class="aamet-field-label">Registration Captions</span>
+                    <div class="aamet-row-grid">
+                        <div class="aamet-lang-col">
+                            <label>Tamil Registration Caption</label>
+                            <input type="text" name="aamet_content[identity][reg_ta]" value="<?php echo esc_attr($id['reg_ta']); ?>">
+                        </div>
+                        <div class="aamet-lang-col">
+                            <label>English Registration Caption</label>
+                            <input type="text" name="aamet_content[identity][reg_en]" value="<?php echo esc_attr($id['reg_en']); ?>">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aamet-field-group">
+                    <div class="aamet-field-head">
+                        <span class="aamet-field-label">Footer "About the Trust"</span>
+                        <?php aamet_admin_hide_field_cb('identity.foot_about', $hf); ?>
+                    </div>
+                    <?php aamet_admin_tri('aamet_content[identity][foot_about]', $id['foot_about'], 'textarea', 4); ?>
+                </div>
+
+                <div class="aamet-field-group">
+                    <div class="aamet-row-grid">
+                        <div>
+                            <label class="aamet-field-label">Footer Address</label>
+                            <textarea name="aamet_content[identity][address]" rows="3" style="width:100%"><?php echo esc_textarea($id['address']); ?></textarea>
+                        </div>
+                        <div>
+                            <label class="aamet-field-label">Website Link &amp; Display Label</label>
+                            <div style="margin-bottom:8px">
+                                <input type="url" name="aamet_content[identity][website_url]" value="<?php echo esc_attr($id['website_url']); ?>" placeholder="https://aametngopy.org.in" style="width:100%">
+                                <span class="aamet-field-hint">Full URL (https://...)</span>
+                            </div>
+                            <div>
+                                <input type="text" name="aamet_content[identity][website_label]" value="<?php echo esc_attr($id['website_label']); ?>" placeholder="aametngopy.org.in" style="width:100%">
+                                <span class="aamet-field-hint">Visible text in footer</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CONTACT -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'contact' ? 'is-active' : ''; ?>" data-panel="contact">
+                <?php $ct = $content['contact']; ?>
+                <div class="aamet-field-group">
+                    <div class="aamet-row-grid">
+                        <div>
+                            <label class="aamet-field-label">Phone 1</label>
+                            <input type="text" name="aamet_content[contact][phone1]" value="<?php echo esc_attr($ct['phone1']); ?>">
+                        </div>
+                        <div>
+                            <label class="aamet-field-label">Phone 2</label>
+                            <input type="text" name="aamet_content[contact][phone2]" value="<?php echo esc_attr($ct['phone2']); ?>">
+                        </div>
+                    </div>
+                    <div class="aamet-row-grid">
+                        <div>
+                            <label class="aamet-field-label">WhatsApp Number</label>
+                            <input type="text" name="aamet_content[contact][whatsapp]" value="<?php echo esc_attr($ct['whatsapp']); ?>">
+                        </div>
+                        <div>
+                            <label class="aamet-field-label">Google Maps Query</label>
+                            <input type="text" name="aamet_content[contact][maps_query]" value="<?php echo esc_attr($ct['maps_query']); ?>">
+                        </div>
+                    </div>
+                    <div class="aamet-row-grid">
+                        <div>
+                            <label class="aamet-field-label">Email 1</label>
+                            <input type="email" name="aamet_content[contact][email1]" value="<?php echo esc_attr($ct['email1']); ?>">
+                        </div>
+                        <div>
+                            <label class="aamet-field-label">Email 2</label>
+                            <input type="email" name="aamet_content[contact][email2]" value="<?php echo esc_attr($ct['email2']); ?>">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">Contact Page Address</label>
+                        <textarea name="aamet_content[contact][address]" rows="3" style="width:100%"><?php echo esc_textarea($ct['address']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. SOCIAL -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'social' ? 'is-active' : ''; ?>" data-panel="social">
+                <?php foreach ($content['social'] as $i => $s) : ?>
+                    <div class="aamet-card-row">
+                        <h3><?php echo esc_html($s['label']); ?></h3>
+                        <div class="aamet-row-grid" style="align-items:center;margin-bottom:0">
+                            <div>
+                                <label class="aamet-field-label">Profile / Channel URL</label>
+                                <input type="url" name="aamet_content[social][<?php echo (int) $i; ?>][url]" value="<?php echo esc_attr($s['url']); ?>" placeholder="https://...">
+                            </div>
+                            <div style="padding-top:20px">
+                                <label>
+                                    <input type="checkbox" name="aamet_content[social][<?php echo (int) $i; ?>][live]" value="1" <?php checked(!empty($s['live'])); ?>>
+                                    <strong>Live</strong> (checked opens the URL; unchecked marks as pending dot)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 4. PRESIDENT -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'president' ? 'is-active' : ''; ?>" data-panel="president">
+                <?php $pr = $content['president']; ?>
+                <div class="aamet-field-group">
+                    <label class="aamet-field-label">President Name</label>
+                    <input type="text" name="aamet_content[president][name]" value="<?php echo esc_attr($pr['name']); ?>" style="width:100%;max-width:460px">
+                </div>
+                <div class="aamet-field-group">
+                    <div class="aamet-field-head">
+                        <span class="aamet-field-label">Message from the President's Desk (separate paragraphs with a blank line)</span>
+                        <?php aamet_admin_hide_field_cb('president.message', $hf); ?>
+                    </div>
+                    <?php aamet_admin_tri('aamet_content[president][message]', $pr['message'], 'textarea', 8); ?>
+                </div>
+                <div class="aamet-field-group">
+                    <span class="aamet-field-label">President Portrait</span>
+                    <?php
+                    aamet_admin_media(
+                        'aamet_content[president][photo]',
+                        aamet_arr_get($saved, ['president', 'photo']),
+                        $pr['photo'],
+                        $defaults['president']['photo']
+                    );
+                    ?>
+                </div>
+            </div>
+
+            <!-- 5. GURUS -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'gurus' ? 'is-active' : ''; ?>" data-panel="gurus">
+                <?php foreach ($content['gurus'] as $i => $g) : ?>
+                    <div class="aamet-card-row">
+                        <h3>Guru <?php echo (int) ($i + 1); ?> — <?php echo esc_html($g['name']); ?></h3>
+                        <div class="aamet-field-group">
+                            <label class="aamet-field-label">Name</label>
+                            <input type="text" name="aamet_content[gurus][<?php echo (int) $i; ?>][name]" value="<?php echo esc_attr($g['name']); ?>" style="width:100%;max-width:460px">
+                        </div>
+                        <div class="aamet-field-group">
+                            <div class="aamet-field-head">
+                                <span class="aamet-field-label">Biography</span>
+                                <?php aamet_admin_hide_field_cb('guru.' . (int) $i . '.bio', $hf); ?>
+                            </div>
+                            <?php aamet_admin_tri('aamet_content[gurus][' . $i . '][bio]', $g['bio'], 'textarea', 5); ?>
+                        </div>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Portrait Photo</span>
+                            <?php
+                            aamet_admin_media(
+                                'aamet_content[gurus][' . $i . '][photo]',
+                                aamet_arr_get($saved, ['gurus', $i, 'photo']),
+                                $g['photo'],
+                                $defaults['gurus'][$i]['photo']
+                            );
+                            ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 6. AUTHORITIES -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'authorities' ? 'is-active' : ''; ?>" data-panel="authorities">
+                <?php foreach ($content['authorities'] as $i => $a) : ?>
+                    <div class="aamet-card-row">
+                        <h3>Authority <?php echo (int) ($i + 1); ?> — <?php echo esc_html($a['role']['en']); ?></h3>
+                        <div class="aamet-field-group">
+                            <label class="aamet-field-label">Name (leave blank to show [TBC])</label>
+                            <input type="text" name="aamet_content[authorities][<?php echo (int) $i; ?>][name]" value="<?php echo esc_attr($a['name']); ?>" style="width:100%;max-width:460px">
+                        </div>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Role Label</span>
+                            <?php aamet_admin_tri('aamet_content[authorities][' . $i . '][role]', $a['role'], 'text'); ?>
+                        </div>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Portrait Photo</span>
+                            <?php
+                            aamet_admin_media(
+                                'aamet_content[authorities][' . $i . '][photo]',
+                                aamet_arr_get($saved, ['authorities', $i, 'photo']),
+                                $a['photo'],
+                                $defaults['authorities'][$i]['photo']
+                            );
+                            ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 7. COURSES -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'courses' ? 'is-active' : ''; ?>" data-panel="courses">
+                <?php foreach ($content['courses'] as $i => $c) : ?>
+                    <div class="aamet-card-row">
+                        <h3><?php echo esc_html($c['title']['en'] . ' · ' . $c['title']['ta'] . ' · ' . $c['title']['hi']); ?></h3>
+                        <div class="aamet-field-group">
+                            <div class="aamet-field-head">
+                                <span class="aamet-field-label">Duration &amp; Eligibility (leave blank to keep [TBC])</span>
+                                <?php aamet_admin_hide_field_cb('course.' . (int) $i . '.dur', $hf); ?>
+                            </div>
+                            <?php aamet_admin_tri('aamet_content[courses][' . $i . '][duration_eligibility]', $c['duration_eligibility'], 'text'); ?>
+                        </div>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Course Image</span>
+                            <?php
+                            aamet_admin_media(
+                                'aamet_content[courses][' . $i . '][img]',
+                                aamet_arr_get($saved, ['courses', $i, 'img']),
+                                $c['img'],
+                                $defaults['courses'][$i]['img']
+                            );
+                            ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 8. FACULTY -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'faculty' ? 'is-active' : ''; ?>" data-panel="faculty">
+                <?php foreach ($content['faculty'] as $i => $f) : ?>
+                    <div class="aamet-card-row">
+                        <h3>Faculty Slot <?php echo (int) ($i + 1); ?> — <?php echo esc_html($f['subject']); ?></h3>
+                        <div class="aamet-row-grid">
+                            <div>
+                                <label class="aamet-field-label">Faculty Name (blank = [TBC])</label>
+                                <input type="text" name="aamet_content[faculty][<?php echo (int) $i; ?>][name]" value="<?php echo esc_attr($f['name']); ?>">
+                            </div>
+                            <div>
+                                <label class="aamet-field-label">Subject</label>
+                                <input type="text" name="aamet_content[faculty][<?php echo (int) $i; ?>][subject]" value="<?php echo esc_attr($f['subject']); ?>">
+                            </div>
+                        </div>
+                        <div class="aamet-field-group">
+                            <div class="aamet-field-head">
+                                <label class="aamet-field-label">Qualification (blank = [TBC])</label>
+                                <?php aamet_admin_hide_field_cb('faculty.' . (int) $i . '.qual', $hf); ?>
+                            </div>
+                            <input type="text" name="aamet_content[faculty][<?php echo (int) $i; ?>][qual]" value="<?php echo esc_attr($f['qual']); ?>" style="width:100%;max-width:460px">
+                        </div>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Portrait Photo</span>
+                            <?php
+                            aamet_admin_media(
+                                'aamet_content[faculty][' . $i . '][photo]',
+                                aamet_arr_get($saved, ['faculty', $i, 'photo']),
+                                $f['photo'],
+                                $defaults['faculty'][$i]['photo']
+                            );
+                            ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 9. VISION -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'vision' ? 'is-active' : ''; ?>" data-panel="vision">
+                <?php foreach ($content['vision'] as $i => $v) : ?>
+                    <div class="aamet-field-group">
+                        <div class="aamet-field-head">
+                            <span class="aamet-field-label">Vision Line <?php echo (int) ($i + 1); ?></span>
+                            <?php aamet_admin_hide_field_cb('vision.' . (int) $i, $hf); ?>
+                        </div>
+                        <?php aamet_admin_tri('aamet_content[vision][' . $i . ']', $v, 'text'); ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 10. DONATION -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'donation' ? 'is-active' : ''; ?>" data-panel="donation">
+                <?php $dn = $content['donation']; ?>
+                <h2 style="margin-top:0">Impact Lines</h2>
+                <?php
+                $tiers = [
+                    '500'    => '₹500 Impact Line',
+                    '1000'   => '₹1,000 Impact Line',
+                    '2500'   => '₹2,500 Impact Line',
+                    '5000'   => '₹5,000 Impact Line',
+                    '10000'  => '₹10,000 Impact Line',
+                    'custom' => 'Custom Amount Impact Line',
+                ];
+                foreach ($tiers as $tKey => $tLabel) :
+                ?>
+                    <div class="aamet-field-group">
+                        <div class="aamet-field-head">
+                            <span class="aamet-field-label"><?php echo esc_html($tLabel); ?></span>
+                            <?php aamet_admin_hide_field_cb('donation.impact.' . $tKey, $hf); ?>
+                        </div>
+                        <?php aamet_admin_tri('aamet_content[donation][impact][' . $tKey . ']', $dn['impact'][$tKey], 'text'); ?>
+                    </div>
+                <?php endforeach; ?>
+
+                <h2>Bank &amp; UPI Details</h2>
+                <?php $bk = $dn['bank']; ?>
+                <div class="aamet-row-grid">
+                    <div>
+                        <label class="aamet-field-label">Account Name / Payee</label>
+                        <input type="text" name="aamet_content[donation][bank][payee]" value="<?php echo esc_attr($bk['payee']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">Account Number</label>
+                        <input type="text" name="aamet_content[donation][bank][number]" value="<?php echo esc_attr($bk['number']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">Bank Name</label>
+                        <input type="text" name="aamet_content[donation][bank][name]" value="<?php echo esc_attr($bk['name']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">IFSC Code</label>
+                        <input type="text" name="aamet_content[donation][bank][ifsc]" value="<?php echo esc_attr($bk['ifsc']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">Branch</label>
+                        <input type="text" name="aamet_content[donation][bank][branch]" value="<?php echo esc_attr($bk['branch']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">Branch Address</label>
+                        <input type="text" name="aamet_content[donation][bank][address]" value="<?php echo esc_attr($bk['address']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">MICR Code</label>
+                        <input type="text" name="aamet_content[donation][bank][micr]" value="<?php echo esc_attr($bk['micr']); ?>">
+                    </div>
+                    <div>
+                        <label class="aamet-field-label">SWIFT Code</label>
+                        <input type="text" name="aamet_content[donation][bank][swift]" value="<?php echo esc_attr($bk['swift']); ?>">
+                    </div>
+                </div>
+                <div class="aamet-field-group">
+                    <label class="aamet-field-label">UPI ID (VPA — leave blank while awaiting verification)</label>
+                    <input type="text" name="aamet_content[donation][vpa]" value="<?php echo esc_attr($dn['vpa']); ?>" style="width:100%;max-width:460px">
+                </div>
+                <div class="aamet-field-group">
+                    <span class="aamet-field-label">UPI QR Code Image</span>
+                    <?php
+                    aamet_admin_media(
+                        'aamet_content[donation][qr_image]',
+                        aamet_arr_get($saved, ['donation', 'qr_image']),
+                        $dn['qr_image'],
+                        $defaults['donation']['qr_image']
+                    );
+                    ?>
+                </div>
+            </div>
+
+            <!-- 11. HERO -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'hero' ? 'is-active' : ''; ?>" data-panel="hero">
+                <?php foreach ($content['hero'] as $i => $h) : ?>
+                    <div class="aamet-card-row">
+                        <h3>Slide <?php echo (int) ($i + 1); ?></h3>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Chip Label</span>
+                            <?php aamet_admin_tri('aamet_content[hero][' . $i . '][tag]', $h['tag'], 'text'); ?>
+                        </div>
+                        <div class="aamet-field-group">
+                            <span class="aamet-field-label">Optional Slide Image (1920×720 recommended; leave blank to keep the built-in artwork)</span>
+                            <?php
+                            aamet_admin_media(
+                                'aamet_content[hero][' . $i . '][image]',
+                                aamet_arr_get($saved, ['hero', $i, 'image']),
+                                $h['image'],
+                                $defaults['hero'][$i]['image']
+                            );
+                            ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- 12. PAGE CONTROLS -->
+            <div class="aamet-tab-panel <?php echo $activeTab === 'page_controls' ? 'is-active' : ''; ?>" data-panel="page_controls">
+                <p class="description" style="margin-top:0;margin-bottom:14px">
+                    <?php esc_html_e('Adjust text sizes (80%–130%) or hide individual sections per page. Header, navigation, footer, donate band, and the Donate payment gift card are always protected. Changes take effect after clicking Save Changes.', 'aamet'); ?>
+                </p>
+                <?php
+                $pc_schema = aamet_page_controls_schema();
+                foreach ($pc_schema as $pid => $meta) :
+                    $cfg      = isset($pc[$pid]) && is_array($pc[$pid]) ? $pc[$pid] : [];
+                    $h_val    = isset($cfg['h']) ? (int) $cfg['h'] : 100;
+                    $b_val    = isset($cfg['b']) ? (int) $cfg['b'] : 100;
+                    $s_val    = isset($cfg['s']) ? (int) $cfg['s'] : 100;
+                    $hide_map = isset($cfg['hide']) && is_array($cfg['hide']) ? $cfg['hide'] : [];
+                    $has_tabs = !empty($meta['tabs']);
+                    $modified = ($h_val !== 100 || $b_val !== 100 || $s_val !== 100 || !empty($hide_map));
+                    $view_url = rtrim(home_url('/'), '/') . '/' . $meta['route'];
+                ?>
+                    <details class="aamet-pc-card" data-page="<?php echo esc_attr($pid); ?>" data-has-tabs="<?php echo $has_tabs ? '1' : '0'; ?>">
+                        <summary class="aamet-pc-summary">
+                            <strong><?php echo esc_html($meta['label']); ?></strong>
+                            <code class="aamet-pc-route"><?php echo esc_html($meta['route']); ?></code>
+                            <?php if ($modified) : ?>
+                                <span class="aamet-pc-badge">Modified</span>
+                            <?php endif; ?>
+                        </summary>
+                        <div class="aamet-pc-body">
+                            <div class="aamet-pc-actions">
+                                <button type="button" class="button button-small aamet-pc-reset"><?php esc_html_e('Reset page', 'aamet'); ?></button>
+                                <a class="button button-small" href="<?php echo esc_url($view_url); ?>" target="_blank" rel="noopener"><?php esc_html_e('View page →', 'aamet'); ?></a>
+                            </div>
+
+                            <?php if ($pid === 'donate') : ?>
+                                <p class="aamet-pc-protected">
+                                    <strong><?php esc_html_e('Protected:', 'aamet'); ?></strong>
+                                    <?php esc_html_e('The donation gift card (.dn-card) and its payment flow cannot be hidden or scaled.', 'aamet'); ?>
+                                </p>
+                            <?php endif; ?>
+
+                            <div class="aamet-pc-sliders">
+                                <?php
+                                $sliders = [
+                                    'h' => ['label' => 'Headings', 'val' => $h_val],
+                                    'b' => ['label' => 'Body text', 'val' => $b_val],
+                                    's' => ['label' => 'Small text', 'val' => $s_val],
+                                ];
+                                foreach ($sliders as $sk => $sl) :
+                                    $sid = 'aamet-pc-' . $pid . '-' . $sk;
+                                ?>
+                                    <div class="aamet-pc-slider-row">
+                                        <label for="<?php echo esc_attr($sid); ?>"><?php echo esc_html($sl['label']); ?></label>
+                                        <input type="range"
+                                               id="<?php echo esc_attr($sid); ?>"
+                                               class="aamet-pc-range"
+                                               name="aamet_content[page_controls][<?php echo esc_attr($pid); ?>][<?php echo esc_attr($sk); ?>]"
+                                               min="80" max="130" step="5"
+                                               value="<?php echo (int) $sl['val']; ?>">
+                                        <output class="aamet-pc-out"><?php echo (int) $sl['val']; ?>%</output>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <div class="aamet-pc-hide-wrap">
+                                <span class="aamet-field-label"><?php esc_html_e('Hide Blocks', 'aamet'); ?></span>
+                                <?php if ($has_tabs) : ?>
+                                    <span class="aamet-pc-tab-note"><?php esc_html_e('(At least one tab must remain visible)', 'aamet'); ?></span>
+                                <?php endif; ?>
+                                <div class="aamet-pc-checks">
+                                    <?php foreach ($meta['blocks'] as $bkey => $blabel) :
+                                        $is_tab = in_array($bkey, $meta['tabs'], true);
+                                        $is_chk = !empty($hide_map[$bkey]);
+                                    ?>
+                                        <label class="aamet-pc-check">
+                                            <input type="checkbox"
+                                                   class="aamet-pc-hide-cb<?php echo $is_tab ? ' aamet-pc-tab-cb' : ''; ?>"
+                                                   name="aamet_content[page_controls][<?php echo esc_attr($pid); ?>][hide][<?php echo esc_attr($bkey); ?>]"
+                                                   value="1"
+                                                   <?php checked($is_chk, true); ?>>
+                                            <span><?php echo esc_html($blabel); ?></span>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="aamet-submit-bar">
+                <button type="submit" class="button button-primary button-large"><?php esc_html_e('Save Changes', 'aamet'); ?></button>
+                <a class="button button-secondary" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site ↗', 'aamet'); ?></a>
+            </div>
+        </form>
+    </div>
+    <?php
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/ticker",
+  "version": "1.0.0",
+  "title": "AAMET Flash News Ticker",
+  "category": "aamet",
+  "description": "Continuous dual-copy Flash News marquee with pause button and See-all link.",
+  "attributes": {
+    "seeAllUrl": {
+      "type": "string",
+      "default": "/notifications/"
+    },
+    "itemsJson": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

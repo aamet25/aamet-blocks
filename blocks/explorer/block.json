@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/explorer",
+  "version": "1.0.0",
+  "title": "AAMET Folder Explorer",
+  "category": "aamet",
+  "description": "Recursive folder and document explorer from JSON data with search and paginated reader.",
+  "attributes": {
+    "title": {
+      "type": "string",
+      "default": "Explorer"
+    },
+    "data": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}
