@@ -183,7 +183,7 @@ h2.sec::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:3px
 .sechead .more{font:600 .8rem var(--sans);color:var(--text-link);text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;padding-bottom:.7rem}
 .sechead .more:hover{color:var(--text-accent);text-decoration:underline}
 .lead{color:var(--ink2);max-width:70ch;margin:-.7rem 0 1.4rem;font-size:.92rem}
-.btn{display:inline-flex;align-items:center;gap:.5rem;font:700 .82rem var(--sans);padding:.62rem 1.15rem;border-radius:9px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .15s,box-shadow .2s,background .2s}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:700 .82rem var(--sans);padding:.62rem 1.15rem;border-radius:9px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .15s,box-shadow .2s,background .15s,color .15s,border-color .15s}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn-navy{background:var(--navy);color:var(--text-on-dark)}
@@ -866,7 +866,7 @@ button.card:hover .go{color:var(--text-accent)}
 .dn-field.bad .dn-err{display:block}
 .dn-anon{display:flex;gap:.5rem;align-items:center;font:600 .72rem var(--sans);color:var(--text-body);margin-top:.7rem}
 .dn-pay{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
-.dn-paybtn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:.55rem .3rem;font:700 .74rem var(--sans);color:var(--text-heading);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem;transition:background .15s}
+.dn-paybtn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:.55rem .3rem;font:700 .74rem var(--sans);color:var(--text-heading);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem;transition:background .15s,color .15s,border-color .15s}
 .dn-paybtn[aria-pressed="true"]{background:var(--navy);color:var(--text-on-dark);border-color:var(--navy);box-shadow:inset 0 -3px 0 var(--gold)}
 .dn-paynote{font:500 .68rem/1.5 var(--sans);color:var(--text-muted);margin-top:.5rem}
 .dn-bankbox{display:none;margin-top:.6rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.7rem}

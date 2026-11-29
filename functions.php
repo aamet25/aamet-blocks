@@ -48,9 +48,7 @@ function aamet_blocks_body_classes($classes) {
     $lang = aamet_current_lang();
     $classes[] = 'lang-' . $lang;
 
-    if (is_front_page()) {
-        $classes[] = 'is-home';
-    } elseif (is_singular()) {
+    if (is_singular()) {
         $post = get_queried_object();
         if ($post instanceof WP_Post && has_block('aamet/hero', $post)) {
             $blocks = parse_blocks($post->post_content);
