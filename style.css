@@ -1020,3 +1020,9 @@ h2.is-style-section-head::after{content:"";position:absolute;left:0;bottom:0;wid
 .is-style-band-gradient .wp-block-button.btn-gold a{background:linear-gradient(180deg,var(--yellow),var(--gold));color:var(--text-on-gold);border-radius:9px;padding:.62rem 1.15rem;font:700 .82rem var(--sans);text-decoration:none}
 
 .is-style-stats-band{background:linear-gradient(rgba(12,24,56,.9),rgba(12,24,56,.93));color:var(--text-on-dark);padding:2.4rem 0}
+.sechead.mt-2{margin-top:2rem}
+.desk-name{font:700 1.25rem var(--serif);color:var(--text-heading);margin:-.3rem 0 .7rem}
+.cta-copy{flex:1;min-width:240px}
+.tile h3.tile-title-sm{font-size:.8rem}
+h3.blk{font:700 1rem var(--serif);color:var(--text-heading);margin-bottom:.8rem}
+h3.blk.blk-mt{margin:1.6rem 0 .8rem}
