@@ -18,63 +18,67 @@ if (!empty($attributes['slidesJson'])) {
     }
 }
 if (empty($slides)) {
-    $palettes = [
-        ['bg1' => '#16384d', 'bg2' => '#1E4FA3', 'glyph' => 'music'],
-        ['bg1' => '#14265C', 'bg2' => '#369cbb', 'glyph' => 'lotus'],
-        ['bg1' => '#7A1F2B', 'bg2' => '#16384d', 'glyph' => 'heart'],
+    $lang = aamet_current_lang();
+    $slide_copy = [
+        [
+            'tag'  => ['en' => 'Guru Lineage', 'ta' => 'குரு பரம்பரை', 'hi' => 'गुरु परंपरा'],
+            'h'    => ['en' => 'A living lineage of music, devotion and service', 'ta' => 'இசை, பக்தி, சேவையின் உயிருள்ள பரம்பரை', 'hi' => 'संगीत, भक्ति और सेवा की जीवित परंपरा'],
+            'lead' => ['en' => 'Six Swamigals, one unbroken stream — from Arutguru Acchuthadasar to the present day.', 'ta' => 'ஆறு ஸ்வாமிகள், ஒரே தொடர்ச்சி — அருட்குரு அச்சுததாசர் முதல் இன்று வரை.', 'hi' => 'छह स्वामीगल, एक अखंड धारा — अरुत्गुरु अच्चुतदासर से आज तक।'],
+            'bg1'  => '#0C1838', 'bg2' => '#14265C', 'glyph' => 'music',
+        ],
+        [
+            'tag'  => ['en' => 'Music Education', 'ta' => 'இசைக் கல்வி', 'hi' => 'संगीत शिक्षा'],
+            'h'    => ['en' => 'Learn Carnatic and Tamil music — freely, for everyone', 'ta' => 'தமிழ் இசையை இலவசமாகக் கற்றுக்கொள்ளுங்கள்', 'hi' => 'कर्नाटक एवं तमिल संगीत — सबके लिए निःशुल्क'],
+            'lead' => ['en' => 'Open programmes, self-study modules, recordings and lectures through Learn-Swayam.', 'ta' => 'திறந்த பாடத்திட்டங்கள், சுய கற்றல் தொகுதிகள், பதிவுகள், விரிவுரைகள்.', 'hi' => 'खुले पाठ्यक्रम, स्व-अध्ययन मॉड्यूल, रिकॉर्डिंग एवं व्याख्यान।'],
+            'bg1'  => '#3D0F16', 'bg2' => '#7A1F2B', 'glyph' => 'veena',
+        ],
+        [
+            'tag'  => ['en' => 'Inclusion & Rehabilitation', 'ta' => 'உள்ளடக்கம் & மறுவாழ்வு', 'hi' => 'समावेशन एवं पुनर्वास'],
+            'h'    => ['en' => 'Music as therapy, skill as dignity', 'ta' => 'இசை சிகிச்சையாக, திறன் மாண்பாக', 'hi' => 'संगीत चिकित्सा के रूप में, कौशल गरिमा के रूप में'],
+            'lead' => ['en' => 'Braille notes, recordings, therapies and six vocational trades for VI / PWD learners.', 'ta' => 'பிரெயில் குறிப்புகள், பதிவுகள், சிகிச்சைகள், ஆறு தொழில் பயிற்சிகள்.', 'hi' => 'ब्रेल नोट्स, रिकॉर्डिंग, चिकित्सा और छह व्यावसायिक प्रशिक्षण।'],
+            'bg1'  => '#062A33', 'bg2' => '#0E5561', 'glyph' => 'lotus',
+        ],
     ];
     $hero_cfg = function_exists('aamet_get_content') ? (aamet_get_content()['hero'] ?? []) : [];
-    if (!empty($hero_cfg) && is_array($hero_cfg)) {
-        foreach ($hero_cfg as $idx => $hs) {
-            $pal = $palettes[$idx % count($palettes)];
-            $lbl = !empty($hs['tag']) ? aamet_pick_lang($hs['tag']) : '';
-            $slides[] = [
-                'label' => $lbl ?: ('Slide ' . ($idx + 1)),
-                'image' => $hs['image'] ?? '',
-                'bg1'   => $pal['bg1'],
-                'bg2'   => $pal['bg2'],
-                'glyph' => $pal['glyph'],
-            ];
-        }
-    } else {
-        $slides = [
-            ['label' => 'Guru Lineage & Carnatic Music Education', 'bg1' => '#16384d', 'bg2' => '#1E4FA3', 'glyph' => 'music'],
-            ['label' => 'Free Carnatic & Tamil Music School — Lawspet, Puducherry', 'bg1' => '#14265C', 'bg2' => '#369cbb', 'glyph' => 'lotus'],
-            ['label' => 'VI / PWD Inclusion, Rehabilitation & Vocational Training', 'bg1' => '#7A1F2B', 'bg2' => '#16384d', 'glyph' => 'heart'],
+    foreach ($slide_copy as $idx => $sc) {
+        $cfg_item = isset($hero_cfg[$idx]) && is_array($hero_cfg[$idx]) ? $hero_cfg[$idx] : [];
+        $tag_txt  = !empty($cfg_item['tag']) ? aamet_pick_lang($cfg_item['tag'], $lang) : aamet_pick_lang($sc['tag'], $lang);
+        $slides[] = [
+            'label' => $tag_txt . ' — ' . aamet_pick_lang($sc['h'], $lang) . ' — ' . aamet_pick_lang($sc['lead'], $lang),
+            'image' => $cfg_item['image'] ?? '',
+            'bg1'   => $sc['bg1'],
+            'bg2'   => $sc['bg2'],
+            'glyph' => $sc['glyph'],
         ];
     }
 }
-$aamet_id = aamet_get_identity();
+$aamet_id      = aamet_get_identity();
 $wrapper_attrs = get_block_wrapper_attributes(['class' => 'herowrap']);
+$follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அறக்கட்டளை சமூக ஊடகங்கள்', 'hi' => 'ट्रस्ट सोशल मीडिया']);
 ?>
-<div <?php echo $wrapper_attrs; ?> data-aamet-hero>
+<section <?php echo $wrapper_attrs; ?> id="s1" data-aamet-hero>
   <?php if ($masthead === 'overlay') : ?>
-  <div class="hero-mast">
-    <div style="text-align:center">
-      <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="92" height="92" onerror="this.remove()">
-      <div class="hm-reg ta"><?php echo esc_html($aamet_id['reg_ta']); ?></div>
-    </div>
+  <div class="hero-mast" aria-hidden="false">
+    <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
     <div class="hm-stack">
-      <span class="hm-ta ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
-      <p class="hm-en"><?php echo esc_html($aamet_id['name_en']); ?></p>
-      <span class="hm-hi hi"><?php echo esc_html($aamet_id['name_hi']); ?></span>
-    </div>
-    <div style="text-align:center">
-      <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="92" height="92" onerror="this.remove()">
+      <div class="hm-ta ta"><?php echo esc_html($aamet_id['name_ta']); ?></div>
+      <h1 class="hm-en"><?php echo esc_html(strtoupper(preg_replace('/\s*&\s*/', ' AND ', $aamet_id['name_en']))); ?></h1>
+      <div class="hm-hi hi"><?php echo esc_html($aamet_id['name_hi']); ?></div>
       <div class="hm-reg"><?php echo esc_html($aamet_id['reg_en']); ?></div>
     </div>
+    <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
   </div>
   <?php endif; ?>
 
-  <div class="slider" role="region" aria-roledescription="carousel" aria-label="Featured Trust highlights">
+  <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Trust highlights" tabindex="0">
     <?php foreach ($slides as $i => $s) :
       $active = $i === 0 ? ' active' : '';
       $img    = $s['image'] ?? '';
       $label  = $s['label'] ?? ('Slide ' . ($i + 1));
-      $bg1    = $s['bg1'] ?? '#16384d';
-      $bg2    = $s['bg2'] ?? '#1E4FA3';
+      $bg1    = $s['bg1'] ?? '#0C1838';
+      $bg2    = $s['bg2'] ?? '#14265C';
     ?>
-      <div class="slide<?php echo $active; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr($label); ?>">
+      <div class="slide<?php echo $active; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr('Slide ' . ($i + 1)); ?>">
         <span class="sr-only"><?php echo esc_html($label); ?></span>
         <div class="scene">
           <?php if ($img) : ?>
@@ -83,24 +87,25 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'herowrap']);
             <svg viewBox="0 0 1920 720" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
               <defs><linearGradient id="hs<?php echo (int) $i; ?>" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="<?php echo esc_attr($bg1); ?>"/><stop offset="100%" stop-color="<?php echo esc_attr($bg2); ?>"/></linearGradient></defs>
               <rect width="1920" height="720" fill="url(#hs<?php echo (int) $i; ?>)"/>
-              <circle cx="1600" cy="180" r="240" fill="#F0B429" fill-opacity="0.1"/>
-              <circle cx="320" cy="580" r="280" fill="#ffffff" fill-opacity="0.06"/>
+              <circle cx="1600" cy="120" r="320" fill="#ffffff" fill-opacity="0.06"/>
+              <circle cx="240" cy="610" r="240" fill="#F0B429" fill-opacity="0.08"/>
             </svg>
           <?php endif; ?>
         </div>
       </div>
     <?php endforeach; ?>
 
-    <div class="dots" role="tablist" aria-label="Choose a slide">
+    <div class="dots" id="dots">
       <?php foreach ($slides as $i => $s) : ?>
-        <button type="button" class="dot<?php echo $i === 0 ? ' active' : ''; ?>" data-slide="<?php echo (int) $i; ?>" aria-label="Slide <?php echo (int) ($i + 1); ?>" aria-pressed="<?php echo $i === 0 ? 'true' : 'false'; ?>"></button>
+        <button type="button" class="dot<?php echo $i === 0 ? ' active' : ''; ?>" data-slide="<?php echo (int) $i; ?>" aria-label="Go to slide <?php echo (int) ($i + 1); ?>"></button>
       <?php endforeach; ?>
     </div>
 
     <div class="slider-ctrl">
       <button type="button" class="sbtn" data-hero-act="prev" aria-label="Previous slide"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button type="button" class="sbtn" data-hero-act="toggle" aria-label="Pause slideshow" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
       <button type="button" class="sbtn" data-hero-act="next" aria-label="Next slide"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
-</div>
+
+  <div class="rail-mobile" role="navigation" aria-label="<?php echo esc_attr($follow_label); ?>"></div>
+</section>

@@ -5,7 +5,13 @@
   "version": "1.0.0",
   "title": "AAMET Gallery Drill-Down",
   "category": "aamet",
-  "description": "Reads aamet_album CPTs directly via WP_Query with Year/Month/Event drill-down and lightbox.",
+  "description": "Reads aamet_album CPTs directly via WP_Query with Year/Month/Event drill-down and lightbox, or Home 3-card album links.",
+  "attributes": {
+    "variant": {
+      "type": "string",
+      "default": "drill"
+    }
+  },
   "supports": {
     "html": false,
     "lock": true

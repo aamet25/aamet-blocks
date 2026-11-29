@@ -81,18 +81,22 @@
   /* ---- Social Rail ---- */
   function renderSocialRail() {
     var socials = CFG.socials || [];
+    var railHtml = socials.map(function (s) {
+      var pending = s.pending ? ' data-pending="1"' : '';
+      var href = s.pending ? '#' : esc(s.url);
+      var tgt = s.pending ? '' : ' target="_blank" rel="noopener"';
+      return '<a class="rail-btn" style="--brand:' + esc(s.brand) + '" href="' + href + '"' + tgt + pending + ' aria-label="' + esc(s.label) + '">'
+        + ic(s.id)
+        + '<span class="tip">' + esc(s.label) + (s.pending ? ' (coming soon)' : '') + '</span>'
+        + '</a>';
+    }).join('');
     var rail = $('#railFixed');
     if (rail && !rail.children.length) {
-      rail.innerHTML = socials.map(function (s) {
-        var pending = s.pending ? ' data-pending="1"' : '';
-        var href = s.pending ? '#' : esc(s.url);
-        var tgt = s.pending ? '' : ' target="_blank" rel="noopener"';
-        return '<a class="rail-btn" style="--brand:' + esc(s.brand) + '" href="' + href + '"' + tgt + pending + ' aria-label="' + esc(s.label) + '">'
-          + ic(s.id)
-          + '<span class="tip">' + esc(s.label) + (s.pending ? ' (coming soon)' : '') + '</span>'
-          + '</a>';
-      }).join('');
+      rail.innerHTML = railHtml;
     }
+    $$('.rail-mobile').forEach(function (m) {
+      if (!m.children.length) m.innerHTML = railHtml;
+    });
     var foot = $('#footSocial');
     if (foot && !foot.children.length) {
       foot.innerHTML = socials.map(function (s) {
@@ -264,6 +268,15 @@
     }
 
     document.addEventListener('click', function (e) {
+      var courseCard = e.target.closest('.is-style-course-card');
+      if (courseCard && !e.target.closest('a,button,input,select,textarea')) {
+        var cardLink = courseCard.querySelector('a[href]');
+        if (cardLink) {
+          location.href = cardLink.getAttribute('href');
+          return;
+        }
+      }
+
       var pending = e.target.closest('[data-pending]');
       if (pending) {
         e.preventDefault();

@@ -5,11 +5,19 @@
   "version": "1.0.0",
   "title": "AAMET Notice List",
   "category": "aamet",
-  "description": "Reads aamet_notice CPTs directly via WP_Query. Renders 3-column PU band or 6-tab notice board.",
+  "description": "Reads aamet_notice CPTs directly via WP_Query. Renders 3-column PU band, single category column, or 6-tab notice board.",
   "attributes": {
     "layout": {
       "type": "string",
       "default": "band"
+    },
+    "cat": {
+      "type": "string",
+      "default": "events"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 4
     }
   },
   "supports": {

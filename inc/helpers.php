@@ -71,7 +71,7 @@ function aamet_get_identity() {
                     $defaults[$k] = $picked;
                 }
             } elseif (is_string($id[$k]) && $id[$k] !== '') {
-                $defaults[$k] = ($k === 'name_en') ? strtoupper($id[$k]) : $id[$k];
+                $defaults[$k] = $id[$k];
             }
         }
     }
@@ -234,32 +234,64 @@ function aamet_render_lang_switcher() {
  * Fallback navigation markup matching the approved AAMET reference structure.
  */
 function aamet_nav_fallback() {
-    $home = home_url('/');
+    $home  = home_url('/');
+    $caret = '<span class="caret" data-act="dd" aria-hidden="true"><svg class="ic car"><use href="#i-car"/></svg></span>';
     echo '<li class="' . (is_front_page() ? 'active' : '') . '"><a class="top" href="' . esc_url($home) . '"' . (is_front_page() ? ' aria-current="page"' : '') . '>Home</a></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/about/')) . '">About Us</a><button type="button" class="caret" data-act="dd" aria-expanded="false" aria-label="About Us submenu"><svg class="ic car"><use href="#i-car"/></svg></button><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/about/#about')) . '"><svg class="ic"><use href="#i-users"/></svg>About Trust</a>'
-        . '<a href="' . esc_url(home_url('/about/#founder')) . '"><svg class="ic"><use href="#i-user"/></svg>Founder-cum-President</a>'
-        . '<a href="' . esc_url(home_url('/about/#authorities')) . '"><svg class="ic"><use href="#i-users"/></svg>Trust Authorities</a>'
-        . '<a href="' . esc_url(home_url('/about/#gurus')) . '"><svg class="ic"><use href="#i-users"/></svg>Guru Lineage</a>'
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/about/')) . '"><span>About Us</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/about/#biography')) . '"><svg class="ic"><use href="#i-user"/></svg>Biography — Guru Lineage</a>'
+        . '<a href="' . esc_url(home_url('/about/#authorities')) . '"><svg class="ic"><use href="#i-users"/></svg>Authorities</a>'
         . '<a href="' . esc_url(home_url('/about/#vision')) . '"><svg class="ic"><use href="#i-lotus"/></svg>Vision &amp; Mission</a>'
-        . '<a href="' . esc_url(home_url('/about/#statutory')) . '"><svg class="ic"><use href="#i-file"/></svg>Statutory &amp; Financial</a>'
         . '</div></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/activities/')) . '">Activities</a></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/academics/')) . '">Academics</a><button type="button" class="caret" data-act="dd" aria-expanded="false" aria-label="Academics submenu"><svg class="ic car"><use href="#i-car"/></svg></button><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/academics/#programmes')) . '"><svg class="ic"><use href="#i-bookopen"/></svg>Programmes Offered</a>'
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/activities/')) . '"><span>Activities</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/activities/#now')) . '"><svg class="ic"><use href="#i-bolt"/></svg>Happening Now</a>'
+        . '<a href="' . esc_url(home_url('/activities/#upcoming')) . '"><svg class="ic"><use href="#i-cal"/></svg>Upcoming</a>'
+        . '<a href="' . esc_url(home_url('/activities/#past')) . '"><svg class="ic"><use href="#i-archive"/></svg>Past Activities</a>'
+        . '</div></li>';
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/academics/')) . '"><span>Academics</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/academics/#programmes')) . '"><svg class="ic"><use href="#i-book"/></svg>Programmes Offered</a>'
         . '<a href="' . esc_url(home_url('/academics/#faculty')) . '"><svg class="ic"><use href="#i-users"/></svg>Faculty</a>'
-        . '<a href="' . esc_url(home_url('/academics/#admission')) . '"><svg class="ic"><use href="#i-uplus"/></svg>Admission Enquiry</a>'
+        . '<a href="' . esc_url(home_url('/academics/#admission')) . '"><svg class="ic"><use href="#i-grad"/></svg>Admission Enquiry</a>'
         . '</div></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/inclusion/')) . '">Inclusion &amp; Rehab</a></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/heritage/')) . '">Heritage &amp; Archives</a><button type="button" class="caret" data-act="dd" aria-expanded="false" aria-label="Heritage &amp; Archives submenu"><svg class="ic car"><use href="#i-car"/></svg></button><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/heritage/#library')) . '"><svg class="ic"><use href="#i-book"/></svg>Library</a>'
-        . '<a href="' . esc_url(home_url('/heritage/#learn-swayam')) . '"><svg class="ic"><use href="#i-headphones"/></svg>Learn-Swayam</a>'
-        . '<a href="' . esc_url(home_url('/heritage/#archives')) . '"><svg class="ic"><use href="#i-archive"/></svg>Archives</a>'
-        . '<a href="' . esc_url(home_url('/heritage/#publications')) . '"><svg class="ic"><use href="#i-file"/></svg>Publications</a>'
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/inclusion/')) . '"><span>Inclusion &amp; Rehab</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/inclusion/#services')) . '"><svg class="ic"><use href="#i-wheel"/></svg>VI / PWD / Rehabilitation Students</a>'
+        . '<a href="' . esc_url(home_url('/inclusion/#vocational')) . '"><svg class="ic"><use href="#i-hand"/></svg>Vocational Activities with Music</a>'
         . '</div></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/facilities/')) . '">Facilities</a></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/gallery/')) . '">Gallery</a></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/notifications/')) . '">Notifications</a></li>';
-    echo '<li><a class="top" href="' . esc_url(home_url('/contact/')) . '">Contact</a></li>';
-    echo '<li class="donli"><a class="top navdonate" href="' . esc_url(home_url('/donate/')) . '"><svg class="ic"><use href="#i-heart"/></svg>Donate</a></li>';
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/library/')) . '"><span>Heritage &amp; Archives</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/library/')) . '"><svg class="ic"><use href="#i-book"/></svg>Library</a>'
+        . '<a href="' . esc_url(home_url('/learn-swayam/')) . '"><svg class="ic"><use href="#i-bookopen"/></svg>Learn-Swayam</a>'
+        . '<a href="' . esc_url(home_url('/archives/')) . '"><svg class="ic"><use href="#i-archive"/></svg>Archives</a>'
+        . '<a href="' . esc_url(home_url('/publications/')) . '"><svg class="ic"><use href="#i-news"/></svg>Publications</a>'
+        . '</div></li>';
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/facilities/')) . '"><span>Facilities</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/facilities/#library')) . '"><svg class="ic"><use href="#i-book"/></svg>Library</a>'
+        . '<a href="' . esc_url(home_url('/facilities/#lab')) . '"><svg class="ic"><use href="#i-music"/></svg>Musical Lab</a>'
+        . '</div></li>';
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/gallery/')) . '"><span>Gallery</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/gallery/?cat=pooja')) . '"><svg class="ic"><use href="#i-lotus"/></svg>Guru Pooja / Swathi Pooja</a>'
+        . '<a href="' . esc_url(home_url('/gallery/?cat=govt')) . '"><svg class="ic"><use href="#i-scales"/></svg>Government Functions</a>'
+        . '<a href="' . esc_url(home_url('/gallery/?cat=local')) . '"><svg class="ic"><use href="#i-users"/></svg>Local Functions</a>'
+        . '</div></li>';
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/notifications/')) . '"><span>Notifications</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/notifications/#events')) . '"><svg class="ic"><use href="#i-cal"/></svg>Programmes &amp; Events</a>'
+        . '<a href="' . esc_url(home_url('/notifications/#releases')) . '"><svg class="ic"><use href="#i-headphones"/></svg>Learn-Swayam Releases</a>'
+        . '<a href="' . esc_url(home_url('/notifications/#recruitment')) . '"><svg class="ic"><use href="#i-brief"/></svg>Recruitment</a>'
+        . '<a href="' . esc_url(home_url('/notifications/#admissions')) . '"><svg class="ic"><use href="#i-grad"/></svg>Admissions</a>'
+        . '<a href="' . esc_url(home_url('/notifications/#tender')) . '"><svg class="ic"><use href="#i-file"/></svg>Tender</a>'
+        . '<a href="' . esc_url(home_url('/notifications/#circulars')) . '"><svg class="ic"><use href="#i-news"/></svg>Circulars &amp; News</a>'
+        . '</div></li>';
+
+    echo '<li><a class="top" href="' . esc_url(home_url('/contact/')) . '"><span>Contact</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(home_url('/contact/')) . '"><svg class="ic"><use href="#i-phone"/></svg>Contact Us</a>'
+        . '<a href="' . esc_url(home_url('/feedback/')) . '"><svg class="ic"><use href="#i-mail"/></svg>Feedback</a>'
+        . '</div></li>';
+
+    echo '<li class="donli"><a class="top navdonate" href="' . esc_url(home_url('/donate/')) . '"><svg class="ic"><use href="#i-heart"/></svg>DONATE</a></li>';
 }

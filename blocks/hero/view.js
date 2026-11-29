@@ -6,21 +6,20 @@
     if (!slides.length) return;
 
     var idx = 0;
-    var paused = false;
     var timer = null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function go(n) {
       idx = (n + slides.length) % slides.length;
       slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
       dots.forEach(function (d, i) {
         d.classList.toggle('active', i === idx);
-        d.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
       });
     }
 
     function start() {
       stop();
-      if (!paused && slides.length > 1) {
+      if (!reduce && slides.length > 1) {
         timer = setInterval(function () { go(idx + 1); }, 5000);
       }
     }
@@ -38,19 +37,8 @@
 
     var prev = root.querySelector('[data-hero-act="prev"]');
     var next = root.querySelector('[data-hero-act="next"]');
-    var toggle = root.querySelector('[data-hero-act="toggle"]');
     if (prev) prev.addEventListener('click', function () { go(idx - 1); start(); });
     if (next) next.addEventListener('click', function () { go(idx + 1); start(); });
-    if (toggle) {
-      toggle.addEventListener('click', function () {
-        paused = !paused;
-        toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
-        toggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
-        var use = toggle.querySelector('use');
-        if (use) use.setAttribute('href', paused ? '#i-play' : '#i-pause');
-        if (paused) stop(); else start();
-      });
-    }
 
     root.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { go(idx - 1); start(); }

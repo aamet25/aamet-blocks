@@ -219,3 +219,25 @@ function aamet_blocks_register_all() {
     }
 }
 add_action('init', 'aamet_blocks_register_all');
+
+/**
+ * Register core block styles matching AAMET reference components.
+ */
+function aamet_blocks_register_styles() {
+    register_block_style('core/group', ['name' => 'course-grid', 'label' => __('Course Grid (4-col)', 'aamet-blocks')]);
+    register_block_style('core/columns', ['name' => 'course-grid', 'label' => __('Course Grid (4-col)', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'course-card', 'label' => __('Course Card', 'aamet-blocks')]);
+    register_block_style('core/column', ['name' => 'course-card', 'label' => __('Course Card', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'icon-tile', 'label' => __('Icon Tile', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'vision-tile', 'label' => __('Vision Tile', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'people-card', 'label' => __('People Card', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'section-head', 'label' => __('Section Head', 'aamet-blocks')]);
+    register_block_style('core/heading', ['name' => 'section-head', 'label' => __('Section Heading (Underline)', 'aamet-blocks')]);
+    register_block_style('core/heading', ['name' => 'kicker', 'label' => __('Kicker', 'aamet-blocks')]);
+    register_block_style('core/paragraph', ['name' => 'kicker', 'label' => __('Kicker', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'notice-col', 'label' => __('Notice Column', 'aamet-blocks')]);
+    register_block_style('core/column', ['name' => 'notice-col', 'label' => __('Notice Column', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'band-gradient', 'label' => __('Maroon Admissions Band', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'stats-band', 'label' => __('Dark Stats Band', 'aamet-blocks')]);
+}
+add_action('init', 'aamet_blocks_register_styles');

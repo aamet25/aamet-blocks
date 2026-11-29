@@ -39,6 +39,20 @@ $aamet_ct = aamet_get_contact();
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v10l3.5-3.5 1.4 1.4L12 15.8 7.1 10.9l1.4-1.4L12 13V3zM4 17h16v3H4z"/></symbol>
 <symbol id="i-brief" viewBox="0 0 24 24"><path d="M9 3h6a1 1 0 0 1 1 1v2h5v14H3V6h5V4a1 1 0 0 1 1-1zm1 3h4V5h-4zM5 8v4h14V8zm0 6v4h14v-4z"/></symbol>
 <symbol id="i-uplus" viewBox="0 0 24 24"><path d="M10 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5zm9-8v3h3v2h-3v3h-2v-3h-3V9h3V6z"/></symbol>
+<symbol id="i-scales" viewBox="0 0 24 24"><path d="M11 2h2v3h7v2h-2.2l3 7a4 4 0 0 1-8 0l3-7H13v12h5v2H6v-2h5V7H8.2l3 7a4 4 0 0 1-8 0l3-7H4V5h7zM6.8 9.5L5 14h3.6zm10.4 0L15.4 14H19z"/></symbol>
+<symbol id="i-baby" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-3.5 9A1.5 1.5 0 1 1 10 9.5 1.5 1.5 0 0 1 8.5 11zm7 0A1.5 1.5 0 1 1 17 9.5 1.5 1.5 0 0 1 15.5 11zM12 17a5 5 0 0 1-4.5-2.8l1.8-.9a3 3 0 0 0 5.4 0l1.8.9A5 5 0 0 1 12 17z"/></symbol>
+<symbol id="i-wheel" viewBox="0 0 24 24"><path d="M12 2a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 12 2zm-1 5h2v5h5l3 8-1.9.7L16.6 14H11a2 2 0 0 1-2-2V8a1 1 0 0 1 2-1zm-2.5 3.2V12a4.5 4.5 0 1 0 6.3 6.3l.8 2A6.5 6.5 0 1 1 8.5 10.2z"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 21s-6-4-7.5-7.5A3.6 3.6 0 0 1 12 10a3.6 3.6 0 0 1 7.5 3.5C18 17 12 21 12 21zM3 3h2v6H3zm16 0h2v6h-2z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 2a4 4 0 0 0-4 4 4 4 0 0 0-2 7 4 4 0 0 0 2 7 4 4 0 0 0 8 0V6a4 4 0 0 0-4-4zm6 0a4 4 0 0 1 4 4 4 4 0 0 1 2 7 4 4 0 0 1-2 7 4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/></symbol>
+<symbol id="i-braille" viewBox="0 0 24 24"><circle cx="7" cy="5" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="16" cy="5" r="2"/><circle cx="16" cy="12" r="2" fill-opacity=".3"/><circle cx="16" cy="19" r="2" fill-opacity=".3"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0 0 20 2.5 2.5 0 0 0 2.5-2.5c0-.6-.2-1.1-.6-1.6-.3-.4-.5-.9-.5-1.4A2.5 2.5 0 0 1 16 14h2.5A3.5 3.5 0 0 0 22 10.5C22 5.8 17.5 2 12 2zM6.5 12A1.5 1.5 0 1 1 8 10.5 1.5 1.5 0 0 1 6.5 12zm3-4A1.5 1.5 0 1 1 11 6.5 1.5 1.5 0 0 1 9.5 8zm5 0A1.5 1.5 0 1 1 16 6.5 1.5 1.5 0 0 1 14.5 8zm3 4A1.5 1.5 0 1 1 19 10.5 1.5 1.5 0 0 1 17.5 12z"/></symbol>
+<symbol id="i-mridangam" viewBox="0 0 24 24"><path d="M5 7c4.5-2 9.5-2 14 0v10c-4.5 2-9.5 2-14 0V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><ellipse cx="4.5" cy="12" rx="2.2" ry="5" fill="currentColor"/><ellipse cx="19.5" cy="12" rx="2.2" ry="5" fill="currentColor"/><path d="M8.5 6.5l2.5 11M12 6.2l2.5 11.6M15.5 6.5l-2.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-veena" viewBox="0 0 24 24"><circle cx="7.5" cy="16.5" r="5" fill="currentColor"/><path d="M10.5 13.5L20 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M17.5 3.5l1.5 1.5M19.5 5.5l1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M7.5 16.5L20 4" stroke="currentColor" stroke-width="1" fill="none"/></symbol>
+<symbol id="i-chip" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="9" y="6.5" width="6" height="6" rx="1" fill="currentColor"/><path d="M7 8h2M7 9.5h2M7 11h2M15 8h2M15 9.5h2M15 11h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-needle" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 15.2L16.5 3.5M15.8 15.2L7.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-chair" viewBox="0 0 24 24"><path d="M6 3v18M6 13h12v8M6 7h7M6 10h7M6 16.5h12M6 19.5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
 <symbol id="i-lotus" viewBox="0 0 24 24"><path d="M12 4c1.8 2 2.7 4.2 2.7 6.4A6.6 6.6 0 0 1 12 15a6.6 6.6 0 0 1-2.7-4.6C9.3 8.2 10.2 6 12 4zM4 9c2.6.4 4.6 1.5 6 3.2A7 7 0 0 1 11.5 17 7.6 7.6 0 0 1 6 14.6C4.8 13 4.1 11.1 4 9zm16 0c-.1 2.1-.8 4-2 5.6a7.6 7.6 0 0 1-5.5 2.4 7 7 0 0 1 1.5-4.8c1.4-1.7 3.4-2.8 6-3.2zM2 16c3.4 1 6.7 1.5 10 1.5S18.6 17 22 16c-1.6 3.2-5.4 5-10 5s-8.4-1.8-10-5z"/></symbol>
 <symbol id="i-cert" viewBox="0 0 24 24"><path d="M12 2l2.4 2.1 3.1-.5 1 3 3 1-.5 3.1L23 13l-2.1 2.4.5 3.1-3 1-1 3-3.1-.5L12 24l-2.4-2.1-3.1.5-1-3-3-1 .5-3.1L1 13l2.1-2.4-.5-3.1 3-1 1-3 3.1.5zm-1.2 13.6l5.7-5.7-1.4-1.4-4.3 4.3-1.9-1.9-1.4 1.4z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
@@ -78,28 +92,28 @@ $aamet_ct = aamet_get_contact();
 
 <header class="brand">
   <span class="regwrap">
-    <span class="reg ta"><?php echo aamet_format_reg_html($aamet_id['reg_ta']); ?></span>
     <span class="sealwrap">
-      <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="64" height="64" onerror="this.remove()">
+      <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="68" height="68" decoding="async" onerror="this.remove()">
     </span>
+    <span class="reg ta" lang="ta"><?php echo aamet_format_reg_html($aamet_id['reg_ta']); ?></span>
   </span>
   <div class="names">
     <div class="mottos">
-      <span class="motto-side ta"><?php echo esc_html($aamet_id['prayer_left']); ?></span>
-      <span class="motto-center ta"><i>உ</i><b class="bl"><?php echo esc_html($aamet_id['prayer_center']); ?></b></span>
-      <span class="motto-side ta"><?php echo esc_html($aamet_id['prayer_right']); ?></span>
+      <span class="motto-side ta" lang="ta"><?php echo esc_html($aamet_id['prayer_left']); ?></span>
+      <span class="motto-center ta" lang="ta"><i>உ</i><b class="bl"><?php echo esc_html($aamet_id['prayer_center']); ?></b></span>
+      <span class="motto-side ta" lang="ta"><?php echo esc_html($aamet_id['prayer_right']); ?></span>
     </div>
     <div class="tn">
-      <span class="tn-ta ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
-      <span class="tn-hi hi"><?php echo esc_html($aamet_id['name_hi']); ?></span>
+      <span class="tn-ta ta" lang="ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
+      <span class="tn-hi hi" lang="hi"><?php echo esc_html($aamet_id['name_hi']); ?></span>
     </div>
     <h1><?php echo esc_html($aamet_id['name_en']); ?></h1>
   </div>
   <span class="regwrap">
-    <span class="reg"><?php echo aamet_format_reg_html($aamet_id['reg_en']); ?></span>
     <span class="sealwrap">
-      <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="64" height="64" onerror="this.remove()">
+      <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="68" height="68" decoding="async" onerror="this.remove()">
     </span>
+    <span class="reg"><?php echo aamet_format_reg_html($aamet_id['reg_en']); ?></span>
   </span>
 </header>
 
