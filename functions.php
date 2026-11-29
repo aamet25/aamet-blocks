@@ -13,6 +13,7 @@ require_once __DIR__ . '/inc/content-manager.php';
 require_once __DIR__ . '/inc/admin-content.php';
 require_once __DIR__ . '/inc/cpts-lists.php';
 require_once __DIR__ . '/inc/seeder.php';
+require_once __DIR__ . '/inc/phase2-seed.php';
 require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/forms.php';
 

@@ -186,12 +186,34 @@ function aamet_render_admin_page() {
                     <?php wp_nonce_field('aamet_import_lists_action', 'aamet_import_nonce'); ?>
                     <button type="submit" class="button button-secondary"><?php esc_html_e('Import current site content', 'aamet'); ?></button>
                 </form>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0">
+                    <input type="hidden" name="action" value="aamet_phase2_seed">
+                    <?php wp_nonce_field('aamet_phase2_seed_action', 'aamet_phase2_nonce'); ?>
+                    <button type="submit" class="button button-secondary"><?php esc_html_e('Seed Phase 2 Reserved Pages & Home', 'aamet-blocks'); ?></button>
+                </form>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0">
+                    <input type="hidden" name="action" value="aamet_phase2_cleanup">
+                    <?php wp_nonce_field('aamet_phase2_cleanup_action', 'aamet_phase2_cleanup_nonce'); ?>
+                    <button type="submit" class="button button-secondary"><?php esc_html_e('Clean Up Phase 1 Test Data', 'aamet-blocks'); ?></button>
+                </form>
                 <a class="button button-secondary" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site ↗', 'aamet'); ?></a>
             </div>
         </div>
         <p class="aamet-admin-lead">
             <?php esc_html_e('Every field starts pre-filled with current Trust content. Clear any text field (or click "Use default" on any photo) and save to restore the built-in default.', 'aamet'); ?>
         </p>
+
+        <?php if (!empty($_GET['phase2_seeded'])) : ?>
+            <div class="notice notice-success is-dismissible">
+                <p><strong><?php echo esc_html(sprintf('Phase 2 pages synced (%d pages updated/created; Home EN/TA/HI published and set as Static Front Page).', isset($_GET['p2_count']) ? absint($_GET['p2_count']) : 0)); ?></strong></p>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!empty($_GET['phase2_cleaned'])) : ?>
+            <div class="notice notice-success is-dismissible">
+                <p><strong><?php echo esc_html(sprintf('Phase 1 cleanup complete: %d test pages and %d test enquiries permanently deleted.', isset($_GET['del_pages']) ? absint($_GET['del_pages']) : 0, isset($_GET['del_enq']) ? absint($_GET['del_enq']) : 0)); ?></strong></p>
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($_GET['imported'])) : ?>
             <div class="notice notice-info is-dismissible">
