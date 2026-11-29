@@ -1,14 +1,14 @@
 (function () {
   'use strict';
   function initPeople(root) {
-    var UI = window.AAMET_UI || {};
-    var esc = UI.esc || function (s) { return String(s || ''); };
     var items = [];
     try { items = JSON.parse(root.getAttribute('data-items') || '[]'); } catch (e) {}
 
     var curIdx = 0;
 
     function showBio(idx) {
+      var UI = window.AAMET_UI || {};
+      var esc = UI.esc || function (s) { return String(s || ''); };
       if (!items.length || typeof UI.openModal !== 'function') return;
       curIdx = ((idx % items.length) + items.length) % items.length;
       var p = items[curIdx];

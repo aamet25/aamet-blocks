@@ -34,9 +34,9 @@
     if (!el || !el.clientWidth) return;
     el.style.fontSize = '';
     var guard = 0;
-    while (el.scrollWidth > el.clientWidth && guard++ < 6) {
+    while (el.scrollWidth > el.clientWidth && guard++ < 10) {
       var s = parseFloat(getComputedStyle(el).fontSize);
-      el.style.fontSize = Math.max(4, s * el.clientWidth / el.scrollWidth * 0.985) + 'px';
+      el.style.fontSize = Math.max(4, s * el.clientWidth / el.scrollWidth * 0.975) + 'px';
     }
     el.classList.toggle('fit-small', parseFloat(getComputedStyle(el).fontSize) < 12);
   }
@@ -424,8 +424,12 @@
     fitTimer = setTimeout(fitAllTitles, 120);
   });
   window.addEventListener('hashchange', fitAllTitles);
+  window.addEventListener('load', fitAllTitles);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(fitAllTitles);
+  }
+  if (document.fonts && typeof document.fonts.addEventListener === 'function') {
+    document.fonts.addEventListener('loadingdone', fitAllTitles);
   }
 
   if (document.readyState === 'loading') {
