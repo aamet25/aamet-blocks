@@ -1052,3 +1052,8 @@ a.acd-back,a.acd-crumb{text-decoration:none}
 @media(max-width:600px){.pub-covers,.is-style-pub-covers{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:380px){.pub-covers,.is-style-pub-covers{grid-template-columns:1fr}}
 .pub-cover-card{display:flex;flex-direction:column;height:100%}
+.pub-latest-strip{margin:1.4rem 0}
+.pub-latest-strip .pub-covers{margin-top:.7rem}
+.pub-cover-card .body{padding:1rem;display:flex;flex-direction:column;flex:1}
+.pub-cover-card h3{font:700 .95rem/1.3 var(--serif);color:var(--text-heading);margin:0}
+.pub-cover-card p{font:600 .78rem var(--sans);color:var(--text-muted);margin:.4rem 0 .8rem}
