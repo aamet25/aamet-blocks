@@ -283,10 +283,15 @@ function aamet_nav_fallback() {
         . '<a href="' . esc_url(aamet_page_url('about/vision', '/about/vision/')) . '"><svg class="ic"><use href="#i-lotus"/></svg>' . esc_html($vis_lbl) . '</a>'
         . '</div></li>';
 
-    echo '<li><a class="top" href="' . esc_url(home_url('/activities/')) . '"><span>Activities</span>' . $caret . '</a><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/activities/#now')) . '"><svg class="ic"><use href="#i-bolt"/></svg>Happening Now</a>'
-        . '<a href="' . esc_url(home_url('/activities/#upcoming')) . '"><svg class="ic"><use href="#i-cal"/></svg>Upcoming</a>'
-        . '<a href="' . esc_url(home_url('/activities/#past')) . '"><svg class="ic"><use href="#i-archive"/></svg>Past Activities</a>'
+    $act_lbl  = aamet_pick_lang(['en' => 'Activities', 'ta' => 'செயல்பாடுகள்', 'hi' => 'गतिविधियाँ'], $lang);
+    $now_lbl  = aamet_pick_lang(['en' => 'Happening Now', 'ta' => 'தற்போது நடைபெறுபவை', 'hi' => 'वर्तमान गतिविधियाँ'], $lang);
+    $up_lbl   = aamet_pick_lang(['en' => 'Upcoming', 'ta' => 'வரவிருப்பவை', 'hi' => 'आगामी'], $lang);
+    $past_lbl = aamet_pick_lang(['en' => 'Past Activities', 'ta' => 'முந்தைய செயல்பாடுகள்', 'hi' => 'पिछली गतिविधियाँ'], $lang);
+
+    echo '<li><a class="top" href="' . esc_url(aamet_page_url('activities')) . '"><span>' . esc_html($act_lbl) . '</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(aamet_page_url('activities')) . '"><svg class="ic"><use href="#i-bolt"/></svg>' . esc_html($now_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('activities/upcoming', '/activities/upcoming/')) . '"><svg class="ic"><use href="#i-cal"/></svg>' . esc_html($up_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('activities/past', '/activities/past/')) . '"><svg class="ic"><use href="#i-archive"/></svg>' . esc_html($past_lbl) . '</a>'
         . '</div></li>';
 
     $acad_lbl = aamet_pick_lang(['en' => 'Academics', 'ta' => 'கல்வி', 'hi' => 'शैक्षणिक'], $lang);
