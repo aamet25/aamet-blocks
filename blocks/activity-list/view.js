@@ -316,6 +316,11 @@
     });
 
     hydrateArtwork();
+    if (!window.AAMET_UI || typeof window.AAMET_UI.artSVG !== 'function') {
+      window.addEventListener('load', hydrateArtwork);
+      setTimeout(hydrateArtwork, 0);
+      setTimeout(hydrateArtwork, 120);
+    }
     if (status === 'upcoming') {
       updateCountdowns();
       setInterval(updateCountdowns, 60000);
