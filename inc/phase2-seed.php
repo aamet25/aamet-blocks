@@ -278,3 +278,129 @@ function aamet_handle_phase3_about_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase3_about_seed', 'aamet_handle_phase3_about_seed');
+
+/**
+ * Publish Phase 4 Academics (Programmes, Faculty, Admission, 8 Course Detail pages) in EN/TA/HI and refresh Home/About links.
+ */
+function aamet_handle_phase4_academics_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase4_academics_action', 'aamet_phase4_academics_nonce');
+
+    $acad_dir  = get_template_directory() . '/inc/academics-seed';
+    $about_dir = get_template_directory() . '/inc/about-seed';
+    $home_dir  = get_template_directory() . '/inc/home-seed';
+    $count     = 0;
+
+    $acad_defs = [
+        'en' => ['slug' => 'academics',    'title' => 'Academics',  'file' => $acad_dir . '/acad_programmes_en.html'],
+        'ta' => ['slug' => 'academics-ta', 'title' => 'கல்வி',       'file' => $acad_dir . '/acad_programmes_ta.html'],
+        'hi' => ['slug' => 'academics-hi', 'title' => 'शैक्षणिक',   'file' => $acad_dir . '/acad_programmes_hi.html'],
+    ];
+    $acad_pair = [];
+    foreach ($acad_defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $acad_pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($acad_pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($acad_pair);
+    }
+
+    $child_sections = [
+        'faculty' => [
+            'en' => ['slug' => 'faculty',    'title' => 'Faculty',           'file' => $acad_dir . '/acad_faculty_en.html'],
+            'ta' => ['slug' => 'faculty-ta', 'title' => 'ஆசிரியர்கள்',        'file' => $acad_dir . '/acad_faculty_ta.html'],
+            'hi' => ['slug' => 'faculty-hi', 'title' => 'संकाय',             'file' => $acad_dir . '/acad_faculty_hi.html'],
+        ],
+        'admission' => [
+            'en' => ['slug' => 'admission',    'title' => 'Admission Enquiry', 'file' => $acad_dir . '/acad_admission_en.html'],
+            'ta' => ['slug' => 'admission-ta', 'title' => 'சேர்க்கை விசாரணை',  'file' => $acad_dir . '/acad_admission_ta.html'],
+            'hi' => ['slug' => 'admission-hi', 'title' => 'प्रवेश पूछताछ',      'file' => $acad_dir . '/acad_admission_hi.html'],
+        ],
+    ];
+
+    $course_children = [
+        'bharatanatyam' => ['en' => 'Bharatanatyam', 'ta' => 'பரதநாட்டியம்', 'hi' => 'भरतनाट्यम'],
+        'vocal'         => ['en' => 'Vocal',         'ta' => 'குரலிசை',       'hi' => 'गायन'],
+        'veena'         => ['en' => 'Veena',         'ta' => 'யாழிசை',       'hi' => 'वीणा'],
+        'flute'         => ['en' => 'Flute',         'ta' => 'குழலிசை',      'hi' => 'बांसुरी'],
+        'violin'        => ['en' => 'Violin',        'ta' => 'பிடிலிசை',      'hi' => 'वायलिन'],
+        'harmonium'     => ['en' => 'Harmonium',     'ta' => 'ஆர்மோனியம்',    'hi' => 'हारमोनियम'],
+        'mridangam'     => ['en' => 'Mridangam',     'ta' => 'முழவிசை',      'hi' => 'मृदंगम'],
+        'tabla'         => ['en' => 'Tabla',         'ta' => 'தபலா',         'hi' => 'तबला'],
+    ];
+
+    foreach ($course_children as $c_slug => $titles) {
+        $child_sections[$c_slug] = [];
+        foreach (['en', 'ta', 'hi'] as $lang) {
+            $slug = ($lang === 'en') ? $c_slug : $c_slug . '-' . $lang;
+            $child_sections[$c_slug][$lang] = [
+                'slug'  => $slug,
+                'title' => $titles[$lang],
+                'file'  => $acad_dir . '/acad_course_' . $c_slug . '_' . $lang . '.html',
+            ];
+        }
+    }
+
+    foreach ($child_sections as $langs) {
+        $pair = [];
+        foreach ($langs as $lang => $meta) {
+            $parent_id = !empty($acad_pair[$lang]) ? (int) $acad_pair[$lang] : 0;
+            $content   = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+            $pid       = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, $parent_id, $content);
+            if ($pid > 0) {
+                $pair[$lang] = $pid;
+                $count++;
+            }
+        }
+        if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+            pll_save_post_translations($pair);
+        }
+    }
+
+    // Refresh Home & About pages so updated Faculty / Admission links apply everywhere
+    $home_defs = [
+        'en' => ['slug' => 'home',    'title' => 'Home',   'file' => $home_dir . '/home_en.html'],
+        'ta' => ['slug' => 'home-ta', 'title' => 'முகப்பு', 'file' => $home_dir . '/home_ta.html'],
+        'hi' => ['slug' => 'home-hi', 'title' => 'होम',    'file' => $home_dir . '/home_hi.html'],
+    ];
+    foreach ($home_defs as $lang => $hm) {
+        if (file_exists($hm['file'])) {
+            aamet_phase2_upsert_page($hm['slug'], $hm['title'], 'publish', $lang, 0, file_get_contents($hm['file']));
+        }
+    }
+
+    $about_refresh = [
+        ['en' => 'about',             'ta' => 'about-ta',                'hi' => 'about-hi',                'key' => 'bio'],
+        ['en' => 'about/authorities', 'ta' => 'about-ta/authorities-ta', 'hi' => 'about-hi/authorities-hi', 'key' => 'auth'],
+        ['en' => 'about/vision',      'ta' => 'about-ta/vision-ta',      'hi' => 'about-hi/vision-hi',      'key' => 'vision'],
+    ];
+    foreach ($about_refresh as $item) {
+        foreach (['en', 'ta', 'hi'] as $lang) {
+            $p = get_page_by_path($item[$lang]);
+            $f = $about_dir . '/about_' . $item['key'] . '_' . $lang . '.html';
+            if ($p && file_exists($f)) {
+                wp_update_post([
+                    'ID'           => (int) $p->ID,
+                    'post_content' => wp_slash(file_get_contents($f)),
+                ]);
+            }
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'          => 'aamet-content',
+        'phase4_seeded' => '1',
+        'p4_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase4_academics_seed', 'aamet_handle_phase4_academics_seed');

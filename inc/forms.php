@@ -187,17 +187,34 @@ function aamet_render_submission_metabox($post) {
     $name    = get_post_meta($post->ID, '_aamet_sub_name', true) ?: $post->post_title;
     $contact = get_post_meta($post->ID, '_aamet_sub_contact', true);
     $subject = $ptype === 'aamet_enquiry'
-        ? (get_post_meta($post->ID, '_aamet_sub_course', true) ?: 'Not sure / General')
+        ? (get_post_meta($post->ID, '_aamet_sub_course', true) ?: 'Not sure yet')
         : (get_post_meta($post->ID, '_aamet_sub_fbtype', true) ?: 'Suggestions');
     $msg  = get_post_meta($post->ID, '_aamet_sub_message', true);
     $lang = get_post_meta($post->ID, '_aamet_sub_lang', true) ?: 'en';
     $at   = get_post_meta($post->ID, '_aamet_sub_at', true) ?: $post->post_date;
     $read = get_post_meta($post->ID, '_aamet_read', true) === '1';
+
+    $extra_fields = [
+        'Father'       => get_post_meta($post->ID, '_aamet_sub_father', true),
+        'Mother'       => get_post_meta($post->ID, '_aamet_sub_mother', true),
+        'Guardian'     => get_post_meta($post->ID, '_aamet_sub_guardian', true),
+        'Gender'       => get_post_meta($post->ID, '_aamet_sub_gender', true),
+        'Date of Birth'=> get_post_meta($post->ID, '_aamet_sub_dob', true),
+        'Address'      => get_post_meta($post->ID, '_aamet_sub_address', true),
+        'State / UT'   => get_post_meta($post->ID, '_aamet_sub_state', true),
+        'City / Town'  => get_post_meta($post->ID, '_aamet_sub_city', true),
+        'Constituency' => get_post_meta($post->ID, '_aamet_sub_constituency', true),
+        'Email'        => get_post_meta($post->ID, '_aamet_sub_email', true),
+        'Phone'        => get_post_meta($post->ID, '_aamet_sub_phone', true),
+    ];
     ?>
     <table class="form-table" role="presentation">
         <tr><th>Name</th><td><strong><?php echo esc_html($name); ?></strong></td></tr>
         <tr><th>Phone / Email</th><td><?php echo esc_html($contact); ?></td></tr>
         <tr><th><?php echo $ptype === 'aamet_enquiry' ? 'Course / Topic' : 'Feedback Type'; ?></th><td><?php echo esc_html($subject); ?></td></tr>
+        <?php foreach ($extra_fields as $lbl => $val) : if ($val !== '') : ?>
+            <tr><th><?php echo esc_html($lbl); ?></th><td><?php echo esc_html($val); ?></td></tr>
+        <?php endif; endforeach; ?>
         <tr><th>Language</th><td><code><?php echo esc_html(strtoupper($lang)); ?></code></td></tr>
         <tr><th>Submitted At</th><td><?php echo esc_html($at); ?></td></tr>
         <tr><th>Status</th><td><?php echo $read ? 'Read (marked read when opened)' : 'Unread'; ?></td></tr>
@@ -231,22 +248,59 @@ function aamet_process_form_submission($mode) {
         wp_send_json_error(['message' => 'Please wait a moment before submitting.'], 400);
     }
 
-    $name    = isset($_POST['name']) ? trim(sanitize_text_field(wp_unslash($_POST['name']))) : '';
-    $contact = isset($_POST['contact']) ? trim(sanitize_text_field(wp_unslash($_POST['contact']))) : '';
-    $message = isset($_POST['message']) ? trim(sanitize_textarea_field(wp_unslash($_POST['message']))) : '';
-    $course  = isset($_POST['course']) ? trim(sanitize_text_field(wp_unslash($_POST['course']))) : '';
-    $fbtype  = isset($_POST['fbtype']) ? trim(sanitize_text_field(wp_unslash($_POST['fbtype']))) : 'Suggestions';
-    $kind    = isset($_POST['kind']) ? sanitize_key(wp_unslash($_POST['kind'])) : $mode;
-    $lang    = isset($_POST['lang']) ? sanitize_key(wp_unslash($_POST['lang'])) : 'en';
+    $name         = isset($_POST['name']) ? trim(sanitize_text_field(wp_unslash($_POST['name']))) : '';
+    $phone        = isset($_POST['phone']) ? trim(sanitize_text_field(wp_unslash($_POST['phone']))) : '';
+    $email        = isset($_POST['email']) ? trim(sanitize_email(wp_unslash($_POST['email']))) : '';
+    $contact      = isset($_POST['contact']) ? trim(sanitize_text_field(wp_unslash($_POST['contact']))) : '';
+    $message      = isset($_POST['message']) ? trim(sanitize_textarea_field(wp_unslash($_POST['message']))) : '';
+    $course       = isset($_POST['course']) ? trim(sanitize_text_field(wp_unslash($_POST['course']))) : '';
+    $fbtype       = isset($_POST['fbtype']) ? trim(sanitize_text_field(wp_unslash($_POST['fbtype']))) : 'Suggestions';
+    $father       = isset($_POST['father']) ? trim(sanitize_text_field(wp_unslash($_POST['father']))) : '';
+    $mother       = isset($_POST['mother']) ? trim(sanitize_text_field(wp_unslash($_POST['mother']))) : '';
+    $guardian     = isset($_POST['guardian']) ? trim(sanitize_text_field(wp_unslash($_POST['guardian']))) : '';
+    $gender       = isset($_POST['gender']) ? trim(sanitize_text_field(wp_unslash($_POST['gender']))) : '';
+    $dob          = isset($_POST['dob']) ? trim(sanitize_text_field(wp_unslash($_POST['dob']))) : '';
+    $address      = isset($_POST['address']) ? trim(sanitize_textarea_field(wp_unslash($_POST['address']))) : '';
+    $state        = isset($_POST['state']) ? trim(sanitize_text_field(wp_unslash($_POST['state']))) : '';
+    $city         = isset($_POST['city']) ? trim(sanitize_text_field(wp_unslash($_POST['city']))) : '';
+    $constituency = isset($_POST['constituency']) ? trim(sanitize_text_field(wp_unslash($_POST['constituency']))) : '';
+    $kind         = isset($_POST['kind']) ? sanitize_key(wp_unslash($_POST['kind'])) : $mode;
+    $lang         = isset($_POST['lang']) ? sanitize_key(wp_unslash($_POST['lang'])) : 'en';
+
+    if ($kind === 'enq' && $contact === '') {
+        $contact = $phone !== '' && $email !== '' ? ($phone . ' · ' . $email) : ($phone ?: $email);
+    }
 
     if ($name === '' || $contact === '') {
         wp_send_json_error(['message' => 'Name and contact details are required.'], 400);
     }
-    if (!preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/', $contact) && !preg_match('/^[+\d][\d\s-]{7,}$/', $contact)) {
-        wp_send_json_error(['message' => 'Please enter a valid phone number or email.'], 400);
-    }
-    if ($kind !== 'enq' && $message === '') {
-        wp_send_json_error(['message' => 'Please enter your message.'], 400);
+    if ($kind === 'enq') {
+        if ($gender === '' || $dob === '' || $state === '' || $city === '' || $phone === '') {
+            wp_send_json_error(['message' => 'Please complete all required applicant, address, and phone fields.'], 400);
+        }
+        $d = preg_replace('/\D+/', '', $phone);
+        if (strlen($d) === 11 && strpos($d, '0') === 0) {
+            $d = substr($d, 1);
+        } elseif (strlen($d) === 12 && strpos($d, '91') === 0) {
+            $d = substr($d, 2);
+        }
+        if (!preg_match('/^[6-9]\d{9}$/', $d)) {
+            wp_send_json_error(['message' => 'Enter a valid 10-digit Indian mobile number (6–9).'], 400);
+        }
+        $today_iso = wp_date('Y-m-d');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob) || $dob > $today_iso || $dob < '1900-01-01') {
+            wp_send_json_error(['message' => 'Enter a valid date of birth (not in the future).'], 400);
+        }
+        if (isset($_POST['email']) && trim((string) wp_unslash($_POST['email'])) !== '' && !is_email($email)) {
+            wp_send_json_error(['message' => 'Enter a valid email address.'], 400);
+        }
+    } else {
+        if (!preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/', $contact) && !preg_match('/^[+\d][\d\s-]{7,}$/', $contact)) {
+            wp_send_json_error(['message' => 'Please enter a valid phone number or email.'], 400);
+        }
+        if ($message === '') {
+            wp_send_json_error(['message' => 'Please enter your message.'], 400);
+        }
     }
 
     $is_feedback = ($mode === 'feedback');
@@ -274,6 +328,23 @@ function aamet_process_form_submission($mode) {
         update_post_meta($pid, '_aamet_sub_fbtype', $subject_val);
     } else {
         update_post_meta($pid, '_aamet_sub_course', $subject_val);
+        foreach ([
+            '_aamet_sub_father'       => $father,
+            '_aamet_sub_mother'       => $mother,
+            '_aamet_sub_guardian'     => $guardian,
+            '_aamet_sub_gender'       => $gender,
+            '_aamet_sub_dob'          => $dob,
+            '_aamet_sub_address'      => $address,
+            '_aamet_sub_state'        => $state,
+            '_aamet_sub_city'         => $city,
+            '_aamet_sub_constituency' => $constituency,
+            '_aamet_sub_email'        => $email,
+            '_aamet_sub_phone'        => $phone,
+        ] as $mk => $mv) {
+            if ($mv !== '') {
+                update_post_meta($pid, $mk, $mv);
+            }
+        }
     }
 
     // Send wp_mail to dynamic Contact emails from Trust Content
@@ -285,22 +356,45 @@ function aamet_process_form_submission($mode) {
     if ($cc && $cc !== $to) {
         $headers[] = 'Cc: ' . $cc;
     }
-    if (is_email($contact)) {
-        $headers[] = 'Reply-To: ' . $name . ' <' . $contact . '>';
+    $reply_email = $email !== '' ? $email : (is_email($contact) ? $contact : '');
+    if ($reply_email !== '') {
+        $headers[] = 'Reply-To: ' . $name . ' <' . $reply_email . '>';
     }
 
     $mail_subject = $is_feedback
         ? "[AAMET Website] New feedback ({$subject_val}) — {$name}"
         : ($kind === 'ct'
             ? "[AAMET Website] New contact message — {$name}"
-            : "[AAMET Website] New admission enquiry — {$name}");
+            : "[AAMET Website] New admission enquiry — {$name}" . ($course !== '' ? " ({$course})" : ''));
 
     $body_lines = [
         $is_feedback ? 'New website feedback received:' : ($kind === 'ct' ? 'New contact form message received:' : 'New admission enquiry received:'),
         '',
         'Name: ' . $name,
-        'Phone / Email: ' . $contact,
         ($is_feedback ? 'Feedback type: ' : 'Course / Topic: ') . $subject_val,
+    ];
+    if ($kind === 'enq') {
+        foreach ([
+            'Father name'   => $father,
+            'Mother name'   => $mother,
+            'Guardian'      => $guardian,
+            'Gender'        => $gender,
+            'Date of birth' => $dob,
+            'Address'       => $address,
+            'State / UT'    => $state,
+            'City / Town'   => $city,
+            'Constituency'  => $constituency,
+            'Email'         => $email,
+            'Phone'         => $phone,
+        ] as $lbl => $val) {
+            if ($val !== '') {
+                $body_lines[] = $lbl . ': ' . $val;
+            }
+        }
+    } else {
+        $body_lines[] = 'Phone / Email: ' . $contact;
+    }
+    $body_lines = array_merge($body_lines, [
         'Language: ' . strtoupper($lang),
         'Timestamp: ' . $now_str,
         '',
@@ -308,7 +402,7 @@ function aamet_process_form_submission($mode) {
         $message ?: '(none)',
         '',
         'View in WordPress Admin: ' . admin_url('post.php?post=' . $pid . '&action=edit'),
-    ];
+    ]);
     $mail_body = implode("\n", $body_lines);
 
     $mailed = false;

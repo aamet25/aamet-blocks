@@ -289,10 +289,15 @@ function aamet_nav_fallback() {
         . '<a href="' . esc_url(home_url('/activities/#past')) . '"><svg class="ic"><use href="#i-archive"/></svg>Past Activities</a>'
         . '</div></li>';
 
-    echo '<li><a class="top" href="' . esc_url(home_url('/academics/')) . '"><span>Academics</span>' . $caret . '</a><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/academics/#programmes')) . '"><svg class="ic"><use href="#i-book"/></svg>Programmes Offered</a>'
-        . '<a href="' . esc_url(home_url('/academics/#faculty')) . '"><svg class="ic"><use href="#i-users"/></svg>Faculty</a>'
-        . '<a href="' . esc_url(home_url('/academics/#admission')) . '"><svg class="ic"><use href="#i-grad"/></svg>Admission Enquiry</a>'
+    $acad_lbl = aamet_pick_lang(['en' => 'Academics', 'ta' => 'கல்வி', 'hi' => 'शैक्षणिक'], $lang);
+    $prog_lbl = aamet_pick_lang(['en' => 'Programmes Offered', 'ta' => 'பாடத்திட்டங்கள்', 'hi' => 'पाठ्यक्रम'], $lang);
+    $fac_lbl  = aamet_pick_lang(['en' => 'Faculty', 'ta' => 'ஆசிரியர்கள்', 'hi' => 'संकाय'], $lang);
+    $adm_lbl  = aamet_pick_lang(['en' => 'Admission Enquiry', 'ta' => 'சேர்க்கை விசாரணை', 'hi' => 'प्रवेश पूछताछ'], $lang);
+
+    echo '<li><a class="top" href="' . esc_url(aamet_page_url('academics')) . '"><span>' . esc_html($acad_lbl) . '</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(aamet_page_url('academics')) . '"><svg class="ic"><use href="#i-book"/></svg>' . esc_html($prog_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('academics/faculty', '/academics/faculty/')) . '"><svg class="ic"><use href="#i-users"/></svg>' . esc_html($fac_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('academics/admission', '/academics/admission/')) . '"><svg class="ic"><use href="#i-grad"/></svg>' . esc_html($adm_lbl) . '</a>'
         . '</div></li>';
 
     echo '<li><a class="top" href="' . esc_url(home_url('/inclusion/')) . '"><span>Inclusion &amp; Rehab</span>' . $caret . '</a><div class="ddp">'

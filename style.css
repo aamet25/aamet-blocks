@@ -982,13 +982,15 @@ body.lang-hi .en-only,body.lang-hi .ta-only{display:none}
 @media (max-width:1100px){.is-style-course-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.is-style-course-grid{grid-template-columns:1fr}}
 
-.is-style-course-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .2s,box-shadow .25s;display:flex;flex-direction:column;cursor:pointer;padding:0!important}
+.is-style-course-grid > .wp-block-group{height:100%}
+.is-style-course-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .2s,box-shadow .25s;display:flex;flex-direction:column;cursor:pointer;padding:0!important;position:relative;height:100%}
 .is-style-course-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(20,38,92,.16)}
 .is-style-course-card .wp-block-image{margin:0!important;aspect-ratio:16/11;overflow:hidden;width:100%}
 .is-style-course-card .wp-block-image img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .is-style-course-card .course-card-body,.is-style-course-card>.wp-block-group{padding:.85rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
 .is-style-course-card h3{font:700 .95rem/1.35 var(--serif);color:var(--text-heading);margin:0}
 .is-style-course-card p,.is-style-course-card a.course-go{font:600 .74rem var(--sans);color:var(--text-link);text-decoration:none;display:inline-flex;gap:.3rem;align-items:center;margin:0}
+.is-style-course-card a.course-go::after{content:"";position:absolute;inset:0;z-index:1}
 .is-style-course-card:hover a.course-go,.is-style-course-card a.course-go:hover{color:var(--text-accent)}
 
 .is-style-icon-tile,.is-style-vision-tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;gap:.45rem;color:var(--ink);transition:transform .2s,box-shadow .25s,border-color .2s;position:relative;overflow:hidden}
@@ -1034,3 +1036,10 @@ figure.wp-block-image.pr-photo{margin:0;flex:none}
 .wp-block-group.pr-grid.is-layout-flow > *,
 .wp-block-group.is-style-course-grid.is-layout-flow > *{margin-block-start:0!important}
 .wp-block-group.content .gurus{margin-top:.4rem}
+a.acd-back,a.acd-crumb{text-decoration:none}
+.acd-info h3.blk{align-self:flex-start;margin:0}
+.acd-info p.acd-sub,.acd-info p.acd-reg-note{margin:0}
+.wp-block-button.acd-reg-btn a.wp-block-button__link{background:linear-gradient(180deg,var(--yellow),var(--gold));color:var(--text-on-gold);border-radius:9px;padding:.62rem 1.15rem;font:700 .82rem var(--sans);display:inline-flex;gap:.4rem;align-items:center;text-decoration:none}
+.pr-body p.pr-subj,.pr-body p.pr-meta{margin:0}
+.content .noticebox{margin-bottom:1.2rem}
+.content .wp-block-aamet-enquiry-form{max-width:none;padding:0;margin:0 0 1.6rem}
