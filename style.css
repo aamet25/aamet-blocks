@@ -1030,4 +1030,7 @@ a.tab{text-decoration:none}
 figure.wp-block-image.pr-photo{margin:0;flex:none}
 .pr-body p.pr-role,.pr-body p.pr-name{margin:0}
 .grid.g3 .tile{height:100%}
+.wp-block-group.grid.is-layout-flow > *,
+.wp-block-group.pr-grid.is-layout-flow > *,
+.wp-block-group.is-style-course-grid.is-layout-flow > *{margin-block-start:0!important}
 .wp-block-group.content .gurus{margin-top:.4rem}
