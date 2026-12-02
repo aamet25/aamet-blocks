@@ -42,3 +42,6 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 
 ## Publications Explorer Deep-Link Contract (Phase 10)
 - `/publications/?folder=<key>` opens that publication category or folder directly on load (e.g. `?folder=journals`, `?folder=magazines`, `?folder=periodicals`, `?folder=articles`); invalid or absent keys fall back cleanly to the Publications root.
+
+## Facilities Anchor Contract (Phase 11)
+- `/facilities/#library` jumps to the Library card; `/facilities/#lab` jumps to the Musical Lab card & equipment list modal trigger.

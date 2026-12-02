@@ -820,3 +820,42 @@ function aamet_handle_phase10_publications_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase10_publications_seed', 'aamet_handle_phase10_publications_seed');
+
+function aamet_handle_phase11_facilities_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase11_facilities_action', 'aamet_phase11_facilities_nonce');
+
+    $fac_dir = get_template_directory() . '/inc/facilities-seed';
+    $count   = 0;
+
+    $defs = [
+        'en' => ['slug' => 'facilities',    'title' => 'Facilities', 'file' => $fac_dir . '/facilities_en.html'],
+        'ta' => ['slug' => 'facilities-ta', 'title' => 'வசதிகள்',    'file' => $fac_dir . '/facilities_ta.html'],
+        'hi' => ['slug' => 'facilities-hi', 'title' => 'सुविधाएँ',    'file' => $fac_dir . '/facilities_hi.html'],
+    ];
+    $pair = [];
+    foreach ($defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($pair);
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'           => 'aamet-content',
+        'phase11_seeded' => '1',
+        'p11_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase11_facilities_seed', 'aamet_handle_phase11_facilities_seed');
