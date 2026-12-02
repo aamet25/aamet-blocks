@@ -12,6 +12,14 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 - `<album-slug>` comes from the linked `aamet_album` post's `post_name` (or `_aamet_seed_id` fallback if unpublished).
 - Until the Gallery phase publishes `/gallery/`, `/gallery/?album=<album-slug>` returns HTTP `404` for visitors (expected on staging). The Gallery phase must read `?album=` to open/highlight that album directly.
 
+### Learn-Swayam Explorer Deep-Link Contract (Phase 8)
+- `aamet/explorer` supports `?folder=<key>` query deep-links on:
+  - `/learn-swayam/?folder=<key>` (Modules: `sw-m-beg`, `sw-m-int`)
+  - `/learn-swayam/recordings/?folder=<key>` (Recordings: `sw-r-voc`, `sw-r-ins`)
+  - `/learn-swayam/lectures/?folder=<key>` (Lectures / Demonstrations: `sw-l-dem`, `sw-l-lec`)
+  - `/learn-swayam/collections/?folder=<key>` (Collections: `sw-c-colA`, `sw-c-colB`, `sw-c-colC`, `sw-c-colD`)
+- Invalid or absent `?folder=` keys fall back cleanly to the explorer root.
+
 ### Library Explorer Deep-Link Contract (Phase 7)
 - `aamet/explorer` supports `?folder=<key>` query deep-links on:
   - `/library/?folder=<key>` (Tamil Music, e.g. `ta-tolkappiyam`, `ta-thirumurai`, `ta-thiruppugazh`, `ta-trinity`, `ta-siddhargal`, `ta-masthan`)

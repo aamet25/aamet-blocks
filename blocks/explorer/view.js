@@ -79,7 +79,7 @@
     }
 
     function countTree(nodes) {
-      var folders = 0, docs = 0, audios = 0;
+      var folders = 0, docs = 0, audios = 0, videos = 0;
       (nodes || []).forEach(function (n) {
         if (n.type === 'folder') {
           folders++;
@@ -87,20 +87,24 @@
           folders += sub.folders;
           docs += sub.docs;
           audios += sub.audios;
+          videos += sub.videos;
         } else if (n.type === 'audio') {
           audios++;
+        } else if (n.type === 'video') {
+          videos++;
         } else {
           docs++;
         }
       });
-      return { folders: folders, docs: docs, audios: audios };
+      return { folders: folders, docs: docs, audios: audios, videos: videos };
     }
 
-    function formatCountLabel(fCount, dCount, aCount) {
+    function formatCountLabel(fCount, dCount, aCount, vCount) {
       var parts = [];
       if (fCount > 0) parts.push(fCount + ' ' + (fCount === 1 ? (t.folder || 'folder') : (t.folders || 'folders')));
       if (dCount > 0) parts.push(dCount + ' ' + (dCount === 1 ? (t.document || 'document') : (t.documents || 'documents')));
       if (aCount > 0) parts.push(aCount + ' ' + (t.audio || 'audio'));
+      if (vCount > 0) parts.push(vCount + ' ' + (vCount === 1 ? (t.video || 'video') : (t.videos || 'videos')));
       if (parts.length > 0) return parts.join(' · ');
       return '0 ' + (t.items || 'items');
     }
@@ -145,13 +149,13 @@
       });
     }
 
-    function renderNodes(folders, docs, audios, esc, ic, artSVG) {
+    function renderNodes(folders, docs, audios, videos, esc, ic, artSVG) {
       var h = '';
       if (folders.length) {
         h += '<div class="grid g3 ar-grid-folders">';
         folders.forEach(function (f, idx) {
           var counts = countTree(f.children || []);
-          var meta = formatCountLabel(counts.folders, counts.docs, counts.audios);
+          var meta = formatCountLabel(counts.folders, counts.docs, counts.audios, counts.videos);
           var h1 = f.h1 || '#14265C', h2 = f.h2 || '#1E4FA3', gl = f.glyph || 'folder', sd = f.seed || (300 + idx);
           var artInner = artSVG ? artSVG(h1, h2, gl, sd) : '';
           h += '<div class="card ar-card clickcard" role="button" tabindex="0" data-open-folder="' + esc(f.id) + '" aria-label="' + esc((t.arOpenFolder || 'Open folder') + ': ' + f.title) + '">'
@@ -167,7 +171,7 @@
         h += '</div>';
       }
 
-      var files = docs.concat(audios);
+      var files = docs.concat(audios).concat(videos || []);
       if (files.length) {
         var visible = files.slice(0, shown);
         h += '<ul class="ar-file-list"' + (folders.length ? ' style="margin-top:.8rem"' : '') + '>';
@@ -177,8 +181,16 @@
               + '<div class="ar-file-main"><span class="ar-file-icon" style="color:var(--icon)">' + ic('headphones') + '</span>'
               + '<span class="ar-file-title">' + esc(item.title) + '</span></div>'
               + '<div class="ar-file-side"><span class="ar-file-pages">' + esc(t.audio || 'audio') + ' · <span class="tbc">' + esc(t.tbc || '[TBC]') + '</span></span>'
-              + '<button type="button" class="btn btn-navy btn-sm ar-read-btn" data-open-media="' + esc(item.id) + '" aria-label="' + esc((t.listen || 'Listen') + ' ' + item.title) + '">'
+              + '<button type="button" class="btn btn-navy btn-sm ar-read-btn" data-open-media="' + esc(item.id) + '" data-media-type="audio" aria-label="' + esc((t.listen || 'Listen') + ' ' + item.title) + '">'
               + ic('play') + ' ' + esc(t.listen || 'Listen') + '</button></div>'
+              + '</li>';
+          } else if (item.type === 'video') {
+            h += '<li class="ar-file-row">'
+              + '<div class="ar-file-main"><span class="ar-file-icon" style="color:var(--icon)">' + ic('video') + '</span>'
+              + '<span class="ar-file-title">' + esc(item.title) + '</span></div>'
+              + '<div class="ar-file-side"><span class="ar-file-pages">' + esc(t.video || 'video') + ' · <span class="tbc">' + esc(t.tbc || '[TBC]') + '</span></span>'
+              + '<button type="button" class="btn btn-navy btn-sm ar-read-btn" data-open-media="' + esc(item.id) + '" data-media-type="video" aria-label="' + esc((t.watchBtn || 'Watch') + ' ' + item.title) + '">'
+              + ic('play') + ' ' + esc(t.watchBtn || 'Watch') + '</button></div>'
               + '</li>';
           } else {
             var pages = Number(item.pages) || (Array.isArray(item.pageTexts) ? item.pageTexts.length : 1);
@@ -211,6 +223,7 @@
       var folders = hits.filter(function (n) { return n.type === 'folder'; });
       var docs = hits.filter(function (n) { return n.type === 'doc'; });
       var audios = hits.filter(function (n) { return n.type === 'audio'; });
+      var videos = hits.filter(function (n) { return n.type === 'video'; });
 
       var crumbs = currentCrumbs();
       var html = '<div class="ar-bar" style="margin-bottom:1rem">';
@@ -232,7 +245,7 @@
 
       html += '<div class="searchline" style="margin:1rem 0">'
         + '<input id="incSearch-' + esc(panelKey) + '" type="search" class="ar-search" placeholder="' + esc(t.arSearchFolder || 'Search within folder') + '" value="' + esc(query) + '" aria-label="' + esc(t.arSearchFolder || 'Search within folder') + '">'
-        + '<span class="count" id="incCount-' + esc(panelKey) + '">' + esc(formatCountLabel(folders.length, docs.length, audios.length)) + '</span>'
+        + '<span class="count" id="incCount-' + esc(panelKey) + '">' + esc(formatCountLabel(folders.length, docs.length, audios.length, videos.length)) + '</span>'
         + '</div>';
 
       html += '<div id="incContent-' + esc(panelKey) + '">';
@@ -241,7 +254,7 @@
       } else if (!hits.length) {
         html += '<div class="noticebox" style="margin:1rem 0">' + ic('search') + '<span>' + esc(t.noMatches || 'No matches — try another spelling.') + '</span></div>';
       } else {
-        html += renderNodes(folders, docs, audios, esc, ic, artSVG);
+        html += renderNodes(folders, docs, audios, videos, esc, ic, artSVG);
       }
       html += '</div>';
 
@@ -280,14 +293,15 @@
       var folders = hits.filter(function (n) { return n.type === 'folder'; });
       var docs = hits.filter(function (n) { return n.type === 'doc'; });
       var audios = hits.filter(function (n) { return n.type === 'audio'; });
-      if (cnt) cnt.textContent = formatCountLabel(folders.length, docs.length, audios.length);
+      var videos = hits.filter(function (n) { return n.type === 'video'; });
+      if (cnt) cnt.textContent = formatCountLabel(folders.length, docs.length, audios.length, videos.length);
       if (!wrap) return;
       if (!all.length) {
         wrap.innerHTML = '<div class="noticebox" style="margin:1rem 0">' + ic('info') + '<span>' + esc(t.libEmptyFolder || '') + '</span></div>';
       } else if (!hits.length) {
         wrap.innerHTML = '<div class="noticebox" style="margin:1rem 0">' + ic('search') + '<span>' + esc(t.noMatches || '') + '</span></div>';
       } else {
-        wrap.innerHTML = renderNodes(folders, docs, audios, esc, ic, artSVG);
+        wrap.innerHTML = renderNodes(folders, docs, audios, videos, esc, ic, artSVG);
       }
     }
 
@@ -341,13 +355,17 @@
       if (mediaBtn) {
         var hm = getUI();
         var mid = mediaBtn.getAttribute('data-open-media');
+        var mType = mediaBtn.getAttribute('data-media-type') || 'audio';
         var mf = findNodeById(tree, mid, [baseTitle]);
         if (mf && hm.UI && typeof hm.UI.openModal === 'function') {
+          var pendingMsg = mType === 'video'
+            ? (t.videoPending || 'Video will be published by the Trust')
+            : (t.audioPending || 'Audio will be published by the Trust.');
           var aBody = '<div style="text-align:center;padding:1.4rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1rem">'
             + '<div style="width:64px;height:64px;border-radius:50%;background:var(--alt);color:var(--text-accent);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)">'
-            + hm.ic('headphones')
+            + hm.ic(mType === 'video' ? 'video' : 'headphones')
             + '</div>'
-            + '<p class="tbc" style="margin:0;font-size:.92rem">' + hm.esc(t.audioPending || 'Audio will be published by the Trust.') + ' <span class="tbc">' + hm.esc(t.tbc || '[TBC]') + '</span></p>'
+            + '<p class="tbc" style="margin:0;font-size:.92rem">' + hm.esc(pendingMsg) + ' <span class="tbc">' + hm.esc(t.tbc || '[TBC]') + '</span></p>'
             + '</div>';
           hm.UI.openModal(hm.esc(mf.node.title), aBody, false);
         }

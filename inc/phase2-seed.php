@@ -631,3 +631,88 @@ function aamet_handle_phase7_library_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase7_library_seed', 'aamet_handle_phase7_library_seed');
+
+function aamet_handle_phase8_swayam_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase8_swayam_action', 'aamet_phase8_swayam_nonce');
+
+    $sw_dir   = get_template_directory() . '/inc/swayam-seed';
+    $home_dir = get_template_directory() . '/inc/home-seed';
+    $count    = 0;
+
+    $root_defs = [
+        'en' => ['slug' => 'learn-swayam',    'title' => 'Learn-Swayam', 'file' => $sw_dir . '/sw_modules_en.html'],
+        'ta' => ['slug' => 'learn-swayam-ta', 'title' => 'சுய கற்றல்',   'file' => $sw_dir . '/sw_modules_ta.html'],
+        'hi' => ['slug' => 'learn-swayam-hi', 'title' => 'लर्न-स्वयं',   'file' => $sw_dir . '/sw_modules_hi.html'],
+    ];
+    $root_pair = [];
+    foreach ($root_defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $root_pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($root_pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($root_pair);
+    }
+
+    $children = [
+        'recordings' => [
+            'en' => ['slug' => 'recordings',    'title' => 'Recordings',  'file' => $sw_dir . '/sw_recordings_en.html'],
+            'ta' => ['slug' => 'recordings-ta', 'title' => 'ஒலிப் பதிவுகள்', 'file' => $sw_dir . '/sw_recordings_ta.html'],
+            'hi' => ['slug' => 'recordings-hi', 'title' => 'रिकॉर्डिंग',    'file' => $sw_dir . '/sw_recordings_hi.html'],
+        ],
+        'lectures' => [
+            'en' => ['slug' => 'lectures',    'title' => 'Lectures / Demonstrations',    'file' => $sw_dir . '/sw_lectures_en.html'],
+            'ta' => ['slug' => 'lectures-ta', 'title' => 'விரிவுரைகள் / செயல்விளக்கங்கள்', 'file' => $sw_dir . '/sw_lectures_ta.html'],
+            'hi' => ['slug' => 'lectures-hi', 'title' => 'व्याख्यान / प्रदर्शन',          'file' => $sw_dir . '/sw_lectures_hi.html'],
+        ],
+        'collections' => [
+            'en' => ['slug' => 'collections',    'title' => 'Collections', 'file' => $sw_dir . '/sw_collections_en.html'],
+            'ta' => ['slug' => 'collections-ta', 'title' => 'தொகுப்புகள்',   'file' => $sw_dir . '/sw_collections_ta.html'],
+            'hi' => ['slug' => 'collections-hi', 'title' => 'संग्रह',       'file' => $sw_dir . '/sw_collections_hi.html'],
+        ],
+    ];
+    foreach ($children as $langs) {
+        $pair = [];
+        foreach ($langs as $lang => $meta) {
+            $parent_id = !empty($root_pair[$lang]) ? (int) $root_pair[$lang] : 0;
+            $content   = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+            $pid       = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, $parent_id, $content);
+            if ($pid > 0) {
+                $pair[$lang] = $pid;
+                $count++;
+            }
+        }
+        if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+            pll_save_post_translations($pair);
+        }
+    }
+
+    // Refresh Home pages so S5 Learn-Swayam tiles point to /learn-swayam/ (+ recordings, lectures, collections)
+    $home_defs = [
+        'en' => ['slug' => 'home',    'title' => 'Home',   'file' => $home_dir . '/home_en.html'],
+        'ta' => ['slug' => 'home-ta', 'title' => 'முகப்பு', 'file' => $home_dir . '/home_ta.html'],
+        'hi' => ['slug' => 'home-hi', 'title' => 'होम',    'file' => $home_dir . '/home_hi.html'],
+    ];
+    foreach ($home_defs as $lang => $hm) {
+        if (file_exists($hm['file'])) {
+            aamet_phase2_upsert_page($hm['slug'], $hm['title'], 'publish', $lang, 0, file_get_contents($hm['file']));
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'          => 'aamet-content',
+        'phase8_seeded' => '1',
+        'p8_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase8_swayam_seed', 'aamet_handle_phase8_swayam_seed');
