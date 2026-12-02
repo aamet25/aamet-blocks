@@ -45,3 +45,7 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 
 ## Facilities Anchor Contract (Phase 11)
 - `/facilities/#library` jumps to the Library card; `/facilities/#lab` jumps to the Musical Lab card & equipment list modal trigger.
+
+## Gallery Deep-Link Contracts (Phase 12)
+- `/gallery/?cat=<key>` (`pooja`, `govt`, `local`) filters the Gallery explorer to that category on load; invalid or absent keys fall back to `All categories`.
+- `/gallery/?album=<slug>` opens that `aamet_album` post's photo/video grid directly on load (used by Activities past-event `View photos` links); invalid keys fall back to the Gallery root.

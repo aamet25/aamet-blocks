@@ -83,6 +83,7 @@ if ($q->have_posts()) {
 
         $albums[] = [
             'id'        => 'album-' . $pid,
+            'slug'      => get_post_field('post_name', $pid),
             'title'     => $title,
             'date'      => get_post_meta($pid, '_aamet_album_date', true) ?: get_the_date('Y-m-d'),
             'cat'       => get_post_meta($pid, '_aamet_album_cat', true) ?: 'pooja',
@@ -96,6 +97,49 @@ if ($q->have_posts()) {
     wp_reset_postdata();
 }
 
+$str_all = [
+    'en' => [
+        'gallery' => 'Gallery', 'allCats' => 'All categories',
+        'pooja' => 'Guru Pooja / Swathi Pooja', 'govt' => 'Government Functions', 'local' => 'Local Functions',
+        'back' => '← Back', 'openFolder' => 'Open folder', 'openAlbum' => 'Open album',
+        'demoFolder' => 'Demo folder — contents from the Trust [TBC]', 'searchFolder' => 'Search within folder',
+        'loadMore' => 'Load more', 'allShown' => 'All photos shown',
+        'noMatches' => 'No matches — try another spelling.', 'noEvents' => 'No events here yet',
+        'events' => 'events', 'photos' => 'photos', 'video' => 'video', 'videos' => 'videos',
+        'videoPending' => 'Video will be published by the Trust', 'photoOf' => 'photo {i} of {n}',
+        'photosNote' => 'Real photographs will be supplied by the Trust; these are styled placeholders.', 'tbc' => '[TBC]',
+        'months' => ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    ],
+    'ta' => [
+        'gallery' => 'படத்தொகுப்பு', 'allCats' => 'அனைத்து பிரிவுகள்',
+        'pooja' => 'குரு பூஜை / ஸ்வாதி பூஜை', 'govt' => 'அரசு விழாக்கள்', 'local' => 'உள்ளூர் விழாக்கள்',
+        'back' => '← பின்செல்', 'openFolder' => 'கோப்புறையைத் திற', 'openAlbum' => 'ஆல்பத்தைத் திற',
+        'demoFolder' => 'மாதிரி கோப்புறை — அறக்கட்டளையிடமிருந்து ஆவணங்கள் [TBC]', 'searchFolder' => 'கோப்புறையினுள் தேட',
+        'loadMore' => 'மேலும் ஏற்றுக', 'allShown' => 'அனைத்து படங்களும் காட்டப்பட்டன',
+        'noMatches' => 'பொருத்தம் இல்லை — வேறு எழுத்துப்பிழை முயற்சிக்கவும்.', 'noEvents' => 'இங்கு இன்னும் நிகழ்வுகள் இல்லை',
+        'events' => 'நிகழ்வுகள்', 'photos' => 'புகைப்படங்கள்', 'video' => 'காணொளி', 'videos' => 'காணொளிகள்',
+        'videoPending' => 'காணொளி அறக்கட்டளையால் விரைவில் வெளியிடப்படும்', 'photoOf' => 'படம் {i} / {n}',
+        'photosNote' => 'உண்மையான புகைப்படங்கள் அறக்கட்டளையால் வழங்கப்படும்; இவை வடிவமைப்பு இடம்பிடிப்பிகள்.', 'tbc' => '[TBC]',
+        'months' => ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'],
+    ],
+    'hi' => [
+        'gallery' => 'गैलरी', 'allCats' => 'सभी श्रेणियां',
+        'pooja' => 'गुरु पूजा / स्वाति पूजा', 'govt' => 'सरकारी कार्यक्रम', 'local' => 'स्थानीय कार्यक्रम',
+        'back' => '← वापस', 'openFolder' => 'फ़ोल्डर खोलें', 'openAlbum' => 'एल्बम खोलें',
+        'demoFolder' => 'डेमो फ़ोल्डर — ट्रस्ट से सामग्री [TBC]', 'searchFolder' => 'फ़ोल्डर में खोजें',
+        'loadMore' => 'और लोड करें', 'allShown' => 'सभी फ़ोटो दिखाई गईं',
+        'noMatches' => 'कोई मिलान नहीं — दूसरी वर्तनी आज़माएँ।', 'noEvents' => 'यहाँ अभी कोई कार्यक्रम नहीं है',
+        'events' => 'कार्यक्रम', 'photos' => 'तस्वीरें', 'video' => 'वीडियो', 'videos' => 'वीडियो',
+        'videoPending' => 'वीडियो ट्रस्ट द्वारा जल्द प्रकाशित किया जाएगा', 'photoOf' => 'तस्वीर {i} / {n}',
+        'photosNote' => 'वास्तविक फ़ोटो ट्रस्ट द्वारा दिए जाएँगे; ये शैलीबद्ध प्लेसहोल्डर हैं।', 'tbc' => '[TBC]',
+        'months' => ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितम्बर','अक्टूबर','नवम्बर','दिसम्बर'],
+    ],
+];
+$strings = isset($str_all[$lang]) ? $str_all[$lang] : $str_all['en'];
+$base_url = home_url($lang === 'en' ? '/gallery/' : "/{$lang}/gallery-{$lang}/");
+$req_cat = isset($_GET['cat']) ? sanitize_key(wp_unslash($_GET['cat'])) : '';
+$req_album = isset($_GET['album']) ? sanitize_text_field(wp_unslash($_GET['album'])) : '';
+
 $wrapper_attrs = get_block_wrapper_attributes(['class' => 'wrap']);
 ?>
-<div <?php echo $wrapper_attrs; ?> data-aamet-gallery data-albums="<?php echo esc_attr(wp_json_encode($albums)); ?>"></div>
+<div <?php echo $wrapper_attrs; ?> data-aamet-gallery data-base-url="<?php echo esc_url($base_url); ?>" data-cat="<?php echo esc_attr($req_cat); ?>" data-album="<?php echo esc_attr($req_album); ?>" data-strings="<?php echo esc_attr(wp_json_encode($strings)); ?>" data-albums="<?php echo esc_attr(wp_json_encode($albums)); ?>"></div>

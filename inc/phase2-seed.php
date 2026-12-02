@@ -859,3 +859,42 @@ function aamet_handle_phase11_facilities_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase11_facilities_seed', 'aamet_handle_phase11_facilities_seed');
+
+function aamet_handle_phase12_gallery_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase12_gallery_action', 'aamet_phase12_gallery_nonce');
+
+    $gal_dir = get_template_directory() . '/inc/gallery-seed';
+    $count   = 0;
+
+    $defs = [
+        'en' => ['slug' => 'gallery',    'title' => 'Gallery',     'file' => $gal_dir . '/gallery_en.html'],
+        'ta' => ['slug' => 'gallery-ta', 'title' => 'படத்தொகுப்பு', 'file' => $gal_dir . '/gallery_ta.html'],
+        'hi' => ['slug' => 'gallery-hi', 'title' => 'गैलरी',       'file' => $gal_dir . '/gallery_hi.html'],
+    ];
+    $pair = [];
+    foreach ($defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($pair);
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'           => 'aamet-content',
+        'phase12_seeded' => '1',
+        'p12_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase12_gallery_seed', 'aamet_handle_phase12_gallery_seed');
