@@ -923,7 +923,9 @@ function aamet_link_past_activities_to_albums() {
     $linked = 0;
     $idx    = 0;
     foreach ($activities as $act) {
-        $end = (string) get_post_meta($act->ID, '_aamet_end_date', true);
+        $start = (string) get_post_meta($act->ID, '_aamet_act_start', true) ?: get_the_date('Y-m-d', $act->ID);
+        $end_r = (string) get_post_meta($act->ID, '_aamet_act_end', true);
+        $end   = ($end_r !== '') ? $end_r : $start;
         if (!$end || $end >= $today) {
             continue;
         }
