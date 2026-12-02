@@ -442,3 +442,12 @@
     fitAllTitles();
   }
 })();
+
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-open-equip]');
+  if (btn && window.aametUI && typeof window.aametUI.openModal === 'function') {
+    var title = btn.getAttribute('data-equip-title') || '';
+    var body = btn.getAttribute('data-equip-body') || '';
+    window.aametUI.openModal(title, '<p class="tbc">' + body + '</p>', false);
+  }
+});
