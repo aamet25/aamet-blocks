@@ -314,11 +314,17 @@ function aamet_nav_fallback() {
         . '<a href="' . esc_url(aamet_page_url('inclusion/vocational', '/inclusion/vocational/')) . '"><svg class="ic"><use href="#i-hand"/></svg>' . esc_html($voc_lbl) . '</a>'
         . '</div></li>';
 
-    echo '<li><a class="top" href="' . esc_url(home_url('/library/')) . '"><span>Heritage &amp; Archives</span>' . $caret . '</a><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/library/')) . '"><svg class="ic"><use href="#i-book"/></svg>Library</a>'
-        . '<a href="' . esc_url(home_url('/learn-swayam/')) . '"><svg class="ic"><use href="#i-bookopen"/></svg>Learn-Swayam</a>'
-        . '<a href="' . esc_url(home_url('/archives/')) . '"><svg class="ic"><use href="#i-archive"/></svg>Archives</a>'
-        . '<a href="' . esc_url(home_url('/publications/')) . '"><svg class="ic"><use href="#i-news"/></svg>Publications</a>'
+    $her_lbl = aamet_pick_lang(['en' => 'Heritage & Archives', 'ta' => 'பாரம்பரியம் & காப்பகம்', 'hi' => 'विरासत एवं अभिलेखागार'], $lang);
+    $lib_lbl = aamet_pick_lang(['en' => 'Library', 'ta' => 'நூலகம்', 'hi' => 'पुस्तकालय'], $lang);
+    $sw_lbl  = aamet_pick_lang(['en' => 'Learn-Swayam', 'ta' => 'சுய கற்றல்', 'hi' => 'लर्न-स्वयं'], $lang);
+    $arc_lbl = aamet_pick_lang(['en' => 'Archives', 'ta' => 'காப்பகம்', 'hi' => 'अभिलेखागार'], $lang);
+    $pub_lbl = aamet_pick_lang(['en' => 'Publications', 'ta' => 'வெளியீடுகள்', 'hi' => 'प्रकाशन'], $lang);
+
+    echo '<li><a class="top" href="' . esc_url(aamet_page_url('library')) . '"><span>' . esc_html($her_lbl) . '</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(aamet_page_url('library')) . '"><svg class="ic"><use href="#i-book"/></svg>' . esc_html($lib_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('learn-swayam')) . '"><svg class="ic"><use href="#i-bookopen"/></svg>' . esc_html($sw_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('archives')) . '"><svg class="ic"><use href="#i-archive"/></svg>' . esc_html($arc_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('publications')) . '"><svg class="ic"><use href="#i-news"/></svg>' . esc_html($pub_lbl) . '</a>'
         . '</div></li>';
 
     echo '<li><a class="top" href="' . esc_url(home_url('/facilities/')) . '"><span>Facilities</span>' . $caret . '</a><div class="ddp">'

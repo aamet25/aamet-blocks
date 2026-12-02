@@ -548,3 +548,86 @@ function aamet_handle_phase6_inclusion_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase6_inclusion_seed', 'aamet_handle_phase6_inclusion_seed');
+
+/**
+ * Publish Phase 7 Library pages (Tamil Music, Musical Elements, Sanskrit Works) in EN/TA/HI and refresh Home S8 links.
+ */
+function aamet_handle_phase7_library_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase7_library_action', 'aamet_phase7_library_nonce');
+
+    $lib_dir  = get_template_directory() . '/inc/library-seed';
+    $home_dir = get_template_directory() . '/inc/home-seed';
+    $count    = 0;
+
+    $tam_defs = [
+        'en' => ['slug' => 'library',    'title' => 'Library', 'file' => $lib_dir . '/lib_tamil_en.html'],
+        'ta' => ['slug' => 'library-ta', 'title' => 'நூலகம்',  'file' => $lib_dir . '/lib_tamil_ta.html'],
+        'hi' => ['slug' => 'library-hi', 'title' => 'पुस्तकालय', 'file' => $lib_dir . '/lib_tamil_hi.html'],
+    ];
+    $tam_pair = [];
+    foreach ($tam_defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $tam_pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($tam_pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($tam_pair);
+    }
+
+    $children = [
+        'elements' => [
+            'en' => ['slug' => 'elements',    'title' => 'Musical Elements of Tamil Literature', 'file' => $lib_dir . '/lib_elements_en.html'],
+            'ta' => ['slug' => 'elements-ta', 'title' => 'தமிழ் இலக்கிய இசைக் கூறுகள்',          'file' => $lib_dir . '/lib_elements_ta.html'],
+            'hi' => ['slug' => 'elements-hi', 'title' => 'तमिल साहित्य के संगीत तत्व',           'file' => $lib_dir . '/lib_elements_hi.html'],
+        ],
+        'sanskrit' => [
+            'en' => ['slug' => 'sanskrit',    'title' => 'Sanskrit Works',     'file' => $lib_dir . '/lib_sanskrit_en.html'],
+            'ta' => ['slug' => 'sanskrit-ta', 'title' => 'சமஸ்கிருத படைப்புகள்', 'file' => $lib_dir . '/lib_sanskrit_ta.html'],
+            'hi' => ['slug' => 'sanskrit-hi', 'title' => 'संस्कृत रचनाएँ',       'file' => $lib_dir . '/lib_sanskrit_hi.html'],
+        ],
+    ];
+    foreach ($children as $langs) {
+        $pair = [];
+        foreach ($langs as $lang => $meta) {
+            $parent_id = !empty($tam_pair[$lang]) ? (int) $tam_pair[$lang] : 0;
+            $content   = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+            $pid       = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, $parent_id, $content);
+            if ($pid > 0) {
+                $pair[$lang] = $pid;
+                $count++;
+            }
+        }
+        if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+            pll_save_post_translations($pair);
+        }
+    }
+
+    // Refresh Home pages so S8 Heritage tiles point to /library/, /library/elements/, /library/sanskrit/
+    $home_defs = [
+        'en' => ['slug' => 'home',    'title' => 'Home',   'file' => $home_dir . '/home_en.html'],
+        'ta' => ['slug' => 'home-ta', 'title' => 'முகப்பு', 'file' => $home_dir . '/home_ta.html'],
+        'hi' => ['slug' => 'home-hi', 'title' => 'होम',    'file' => $home_dir . '/home_hi.html'],
+    ];
+    foreach ($home_defs as $lang => $hm) {
+        if (file_exists($hm['file'])) {
+            aamet_phase2_upsert_page($hm['slug'], $hm['title'], 'publish', $lang, 0, file_get_contents($hm['file']));
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'          => 'aamet-content',
+        'phase7_seeded' => '1',
+        'p7_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase7_library_seed', 'aamet_handle_phase7_library_seed');

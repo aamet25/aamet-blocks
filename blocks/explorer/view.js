@@ -19,6 +19,7 @@
     var baseTitle = root.getAttribute('data-title') || 'Explorer';
     var rootLabel = root.getAttribute('data-root-label') || '';
     var panelKey = root.getAttribute('data-panel-key') || 'explorer';
+    var openBtnClass = root.getAttribute('data-open-btn-class') || 'btn-navy';
     var tree = [];
     var t = {};
     try { tree = JSON.parse(root.getAttribute('data-tree') || '[]'); } catch (e) { tree = []; }
@@ -160,7 +161,7 @@
             + '<div class="ar-card-meta"><span class="ar-count">' + esc(meta) + '</span>'
             + (f.demo ? '<span class="ar-demo-chip">' + esc(t.arDemoFolder || 'Demo folder — contents from the Trust [TBC]') + '</span>' : '')
             + '</div>'
-            + '<span class="btn btn-navy btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' ' + esc(t.arOpenFolder || 'Open folder') + '</span>'
+            + '<span class="btn ' + esc(openBtnClass) + ' btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' ' + esc(t.arOpenFolder || 'Open folder') + '</span>'
             + '</div></div>';
         });
         h += '</div>';

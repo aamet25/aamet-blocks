@@ -14,7 +14,8 @@ if (!defined('ABSPATH')) {
 $lang      = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
 $title     = !empty($attributes['title']) ? $attributes['title'] : 'Explorer';
 $root_lbl  = isset($attributes['rootLabel']) ? (string) $attributes['rootLabel'] : '';
-$panel_key = !empty($attributes['panelKey']) ? sanitize_key($attributes['panelKey']) : 'explorer';
+$panel_key     = !empty($attributes['panelKey']) ? sanitize_key($attributes['panelKey']) : 'explorer';
+$open_btn_cls  = !empty($attributes['openBtnClass']) ? sanitize_html_class($attributes['openBtnClass']) : 'btn-navy';
 $raw       = !empty($attributes['data']) ? $attributes['data'] : '';
 $tree      = json_decode((string) $raw, true);
 
@@ -121,6 +122,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'ar-folder-view']);
 <div <?php echo $wrapper_attrs; ?>
      data-aamet-explorer
      data-panel-key="<?php echo esc_attr($panel_key); ?>"
+     data-open-btn-class="<?php echo esc_attr($open_btn_cls); ?>"
      data-root-label="<?php echo esc_attr($root_lbl); ?>"
      data-title="<?php echo esc_attr($title); ?>"
      data-initial-folder="<?php echo esc_attr($folder_param); ?>"
