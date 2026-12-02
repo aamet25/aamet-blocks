@@ -1,7 +1,8 @@
 (function () {
   'use strict';
   function initGallery(root) {
-    var UI = window.AAMET_UI || {};
+    function getUI() { return window.AAMET_UI || {}; }
+    var UI = getUI();
     var esc = UI.esc || function (s) { return String(s || ''); };
     var ic = UI.ic || function () { return ''; };
     var artSVG = UI.artSVG || function () { return ''; };
@@ -320,7 +321,8 @@
       }
       if (e.target.closest('[data-gl-more]')) { state.shown += 12; render(); return; }
       var vTile = e.target.closest('[data-gl-video]');
-      if (vTile && typeof UI.openModal === 'function') {
+      var curUI = getUI();
+      if (vTile && typeof curUI.openModal === 'function') {
         var evV = albums.filter(function (x) { return x.id === state.eventId; })[0];
         var vIdx = parseInt(vTile.getAttribute('data-gl-video'), 10) || 0;
         var vTitle = (evV ? evV.title + ' — ' : '') + (t.video || 'video') + ' ' + (vIdx + 1);
@@ -328,11 +330,11 @@
           + '<div style="width:64px;height:64px;border-radius:50%;background:var(--alt);color:var(--text-accent);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)">'
           + ic('video') + '</div>'
           + '<p class="tbc" style="margin:0;font-size:.92rem">' + esc(t.videoPending || 'Video will be published by the Trust') + ' <span class="tbc">' + esc(t.tbc || '[TBC]') + '</span></p></div>';
-        UI.openModal(esc(vTitle), vBody, false);
+        curUI.openModal(esc(vTitle), vBody, false);
         return;
       }
       var tile = e.target.closest('[data-lb-idx]');
-      if (tile && typeof UI.openLightbox === 'function') {
+      if (tile && typeof curUI.openLightbox === 'function') {
         var evObj = albums.filter(function (x) { return x.id === state.eventId; })[0];
         if (!evObj) return;
         var pCount = evObj.photoUrls && evObj.photoUrls.length ? evObj.photoUrls.length : (Number(evObj.photos) || 0);
@@ -346,7 +348,7 @@
             seed: i + 1
           });
         }
-        UI.openLightbox(media, parseInt(tile.getAttribute('data-lb-idx'), 10) || 0);
+        curUI.openLightbox(media, parseInt(tile.getAttribute('data-lb-idx'), 10) || 0);
       }
     });
 
