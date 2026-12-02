@@ -438,6 +438,7 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--paper);border:1px
 .searchline input{flex:1;border:1px solid var(--line);border-radius:9px;padding:.6rem .9rem;font:500 .85rem var(--sans);background:var(--paper);color:var(--ink)}
 .searchline input:focus{border-color:var(--blue)}
 .searchline .count{font:600 .74rem var(--sans);color:var(--ink2);white-space:nowrap}
+@media(max-width:480px){.searchline{flex-wrap:wrap}.searchline input{flex:1 1 100%;width:100%}.searchline .count{white-space:normal}}
 form.fm{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--maroon);border-radius:12px;padding:1.2rem;display:grid;gap:.85rem}
 .fm label{font:700 .74rem var(--sans);color:var(--text-heading);display:block;margin-bottom:.25rem}
 .fm input,.fm select,.fm textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem;font:500 .85rem var(--sans);background:var(--bg);color:var(--ink);transition:border-color .2s}

@@ -36,3 +36,6 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 ### Activities ICS Calendar Endpoint
 - Endpoint: `admin-post.php?action=aamet_activity_ics&id=<post_id>&lang=<en|ta|hi>`
 - Emits `Content-Type: text/calendar; charset=utf-8` with `UID:<ev_id>@aametngopy.org.in`, `URL:https://aametngopy.org.in`, `DTSTART;VALUE=DATE`, `DTEND;VALUE=DATE`, and `AAMET-activity-<ev_id>.ics` download filename.
+
+## Archives Explorer Deep-Link Contract (Phase 9)
+- `/archives/?folder=<key>` opens that archive work folder directly on load (e.g. `?folder=lahari`, `?folder=rasa-manjari`, `?folder=bhaktha-vijayam`); invalid or absent keys fall back cleanly to the Archives root.

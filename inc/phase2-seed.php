@@ -716,3 +716,55 @@ function aamet_handle_phase8_swayam_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase8_swayam_seed', 'aamet_handle_phase8_swayam_seed');
+
+function aamet_handle_phase9_archives_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase9_archives_action', 'aamet_phase9_archives_nonce');
+
+    $arch_dir = get_template_directory() . '/inc/archives-seed';
+    $home_dir = get_template_directory() . '/inc/home-seed';
+    $count    = 0;
+
+    $defs = [
+        'en' => ['slug' => 'archives',    'title' => 'Archives',    'file' => $arch_dir . '/archives_en.html'],
+        'ta' => ['slug' => 'archives-ta', 'title' => 'காப்பகம்',    'file' => $arch_dir . '/archives_ta.html'],
+        'hi' => ['slug' => 'archives-hi', 'title' => 'अभिलेखागार', 'file' => $arch_dir . '/archives_hi.html'],
+    ];
+    $pair = [];
+    foreach ($defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($pair);
+    }
+
+    // Refresh Home pages so S8 Archives tile links cleanly to /archives/
+    $home_defs = [
+        'en' => ['slug' => 'home',    'title' => 'Home',   'file' => $home_dir . '/home_en.html'],
+        'ta' => ['slug' => 'home-ta', 'title' => 'முகப்பு', 'file' => $home_dir . '/home_ta.html'],
+        'hi' => ['slug' => 'home-hi', 'title' => 'होम',    'file' => $home_dir . '/home_hi.html'],
+    ];
+    foreach ($home_defs as $lang => $hm) {
+        if (file_exists($hm['file'])) {
+            aamet_phase2_upsert_page($hm['slug'], $hm['title'], 'publish', $lang, 0, file_get_contents($hm['file']));
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'          => 'aamet-content',
+        'phase9_seeded' => '1',
+        'p9_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase9_archives_seed', 'aamet_handle_phase9_archives_seed');
