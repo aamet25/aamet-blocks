@@ -1026,3 +1026,8 @@ h2.is-style-section-head::after{content:"";position:absolute;left:0;bottom:0;wid
 .tile h3.tile-title-sm{font-size:.8rem}
 h3.blk{font:700 1rem var(--serif);color:var(--text-heading);margin-bottom:.8rem}
 h3.blk.blk-mt{margin:1.6rem 0 .8rem}
+a.tab{text-decoration:none}
+figure.wp-block-image.pr-photo{margin:0;flex:none}
+.pr-body p.pr-role,.pr-body p.pr-name{margin:0}
+.grid.g3 .tile{height:100%}
+.wp-block-group.content .gurus{margin-top:.4rem}

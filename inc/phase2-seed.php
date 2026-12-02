@@ -195,3 +195,86 @@ function aamet_handle_phase2_cleanup() {
     exit;
 }
 add_action('admin_post_aamet_phase2_cleanup', 'aamet_handle_phase2_cleanup');
+
+/**
+ * Publish Phase 3 About pages (Biography, Authorities, Vision & Mission) in EN/TA/HI and refresh Home links.
+ */
+function aamet_handle_phase3_about_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase3_about_action', 'aamet_phase3_about_nonce');
+
+    $about_dir = get_template_directory() . '/inc/about-seed';
+    $home_dir  = get_template_directory() . '/inc/home-seed';
+    $count     = 0;
+
+    $bio_defs = [
+        'en' => ['slug' => 'about',    'title' => 'About Us',       'file' => $about_dir . '/about_bio_en.html'],
+        'ta' => ['slug' => 'about-ta', 'title' => 'எங்களைப் பற்றி', 'file' => $about_dir . '/about_bio_ta.html'],
+        'hi' => ['slug' => 'about-hi', 'title' => 'हमारे बारे में',  'file' => $about_dir . '/about_bio_hi.html'],
+    ];
+    $bio_pair = [];
+    foreach ($bio_defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $bio_pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($bio_pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($bio_pair);
+    }
+
+    $child_defs = [
+        'auth' => [
+            'en' => ['slug' => 'authorities',    'title' => 'Authorities',    'file' => $about_dir . '/about_auth_en.html'],
+            'ta' => ['slug' => 'authorities-ta', 'title' => 'நிர்வாகிகள்',     'file' => $about_dir . '/about_auth_ta.html'],
+            'hi' => ['slug' => 'authorities-hi', 'title' => 'पदाधिकारी',      'file' => $about_dir . '/about_auth_hi.html'],
+        ],
+        'vision' => [
+            'en' => ['slug' => 'vision',    'title' => 'Vision & Mission', 'file' => $about_dir . '/about_vision_en.html'],
+            'ta' => ['slug' => 'vision-ta', 'title' => 'பார்வை & பணி',     'file' => $about_dir . '/about_vision_ta.html'],
+            'hi' => ['slug' => 'vision-hi', 'title' => 'दृष्टि एवं मिशन',   'file' => $about_dir . '/about_vision_hi.html'],
+        ],
+    ];
+    foreach ($child_defs as $langs) {
+        $pair = [];
+        foreach ($langs as $lang => $meta) {
+            $parent_id = !empty($bio_pair[$lang]) ? (int) $bio_pair[$lang] : 0;
+            $content   = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+            $pid       = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, $parent_id, $content);
+            if ($pid > 0) {
+                $pair[$lang] = $pid;
+                $count++;
+            }
+        }
+        if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+            pll_save_post_translations($pair);
+        }
+    }
+
+    // Refresh Home pages so Gurus corner link and Vision tiles point to the new About URLs
+    $home_defs = [
+        'en' => ['slug' => 'home',    'title' => 'Home',   'file' => $home_dir . '/home_en.html'],
+        'ta' => ['slug' => 'home-ta', 'title' => 'முகப்பு', 'file' => $home_dir . '/home_ta.html'],
+        'hi' => ['slug' => 'home-hi', 'title' => 'होम',    'file' => $home_dir . '/home_hi.html'],
+    ];
+    foreach ($home_defs as $lang => $hm) {
+        if (file_exists($hm['file'])) {
+            aamet_phase2_upsert_page($hm['slug'], $hm['title'], 'publish', $lang, 0, file_get_contents($hm['file']));
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'          => 'aamet-content',
+        'phase3_seeded' => '1',
+        'p3_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase3_about_seed', 'aamet_handle_phase3_about_seed');

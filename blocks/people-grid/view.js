@@ -14,17 +14,30 @@
       var p = items[curIdx];
       if (!p) return;
 
-      // OWNER LOCK: bio modal = 4:5 portrait + name + real bio + counter only (no role line, no [TBC] placeholder).
-      var bioHtml = '';
-      if (p.bio && String(p.bio).trim() !== '' && String(p.bio).trim() !== '[TBC]') {
-        bioHtml = String(p.bio).split(/\r?\n\r?\n|\r?\n/).filter(Boolean).map(function (line) {
+      // OWNER LOCK: bio modal = 4:5 portrait + name + real bio (or Ganesan facts + verbatim Tamil) + counter only (no role line, no [TBC] placeholder).
+      var contentHtml = '<h3 style="font:700 1.25rem var(--serif);color:var(--text-heading);margin:0 0 .9rem">' + esc(p.name) + '</h3>';
+      if (Array.isArray(p.facts) && p.facts.length) {
+        var warnChip = ' <span class="tbc" style="font-size:.68rem;padding:.1rem .35rem;border-radius:4px;vertical-align:middle">[TBC spelling]</span>';
+        contentHtml += '<div class="acd-facts">' + p.facts.map(function (f) {
+          return '<div class="acd-fact-lbl">' + esc(f.lbl) + '</div>'
+            + '<div class="acd-fact-val">' + esc(f.val) + (f.warn ? warnChip : '') + '</div>';
+        }).join('') + '</div>';
+        if (p.tamilVerbatim) {
+          contentHtml += '<div style="margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--line)">'
+            + '<div style="font:700 .72rem var(--sans);text-transform:uppercase;color:var(--text-muted);letter-spacing:.04em;margin-bottom:.5rem">' + esc(p.asSuppliedLabel || 'As supplied by the Trust (Tamil)') + '</div>'
+            + '<div lang="ta" style="font:500 .85rem/1.6 var(--tamil);color:var(--text-body);background:var(--alt);padding:.8rem 1rem;border-radius:8px;border-left:3px solid var(--gold);white-space:pre-line">' + esc(p.tamilVerbatim) + '</div>'
+            + '</div>';
+        }
+      } else if (p.bio && String(p.bio).trim() !== '' && String(p.bio).trim() !== '[TBC]') {
+        contentHtml += String(p.bio).split(/\r?\n\r?\n|\r?\n/).filter(Boolean).map(function (line) {
           return '<p>' + esc(line) + '</p>';
         }).join('');
       }
-      var counter = '<div style="margin-top:.8rem;font:600 .74rem var(--sans);color:var(--text-muted)">' + (curIdx + 1) + ' / ' + items.length + '</div>';
+      var bioOf = esc(p.bioOfLabel || 'Biography');
+      contentHtml += '<p style="font-size:.74rem;color:var(--ink2);margin-top:1.2rem">' + bioOf + ' ' + (curIdx + 1) + ' / ' + items.length + '</p>';
       var body = '<div class="gb-grid">'
-        + '<div class="gb-photo">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">' : '') + '</div>'
-        + '<div class="gb-body">' + bioHtml + counter + '</div>'
+        + '<div class="gb-photo">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' — portrait" width="1080" height="1350" loading="lazy" decoding="async">' : '') + '</div>'
+        + '<div class="gb-body">' + contentHtml + '</div>'
         + '</div>';
       UI.openModal(esc(p.name), body, true);
 

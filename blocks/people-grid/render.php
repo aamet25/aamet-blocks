@@ -48,16 +48,45 @@ if (empty($items) && function_exists('aamet_get_content')) {
             ];
         }
     } elseif (!empty($content['gurus'])) {
-        foreach ($content['gurus'] as $gu) {
+        $bio_of_lbl = aamet_pick_lang(['en' => 'Biography', 'ta' => 'வாழ்க்கை வரலாறு', 'hi' => 'जीवन परिचय'], $lang);
+        $as_supplied_lbl = aamet_pick_lang([
+            'en' => 'As supplied by the Trust (Tamil)',
+            'ta' => 'அறக்கட்டளையால் வழங்கப்பட்ட விவரம் (தமிழ்)',
+            'hi' => 'ट्रस्ट द्वारा प्रदत्त विवरण (तमिल)',
+        ], $lang);
+        $ganesan_facts = [
+            ['lbl' => aamet_pick_lang(['en' => 'Birth name', 'ta' => 'இயற்பெயர்', 'hi' => 'मूल नाम'], $lang), 'val' => aamet_pick_lang(['en' => 'Ganesan', 'ta' => 'கணேசன்', 'hi' => 'गणेशन'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Special name', 'ta' => 'சிறப்புப் பெயர்', 'hi' => 'विशेष नाम'], $lang), 'val' => aamet_pick_lang(['en' => 'Ganapathi', 'ta' => 'கணபதி', 'hi' => 'गणपति'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Parents', 'ta' => 'பெற்றோர்', 'hi' => 'माता-पिता'], $lang), 'val' => aamet_pick_lang(['en' => 'Raju & Santha Ammal', 'ta' => 'ராஜூ, சாந்தா அம்மாள்', 'hi' => 'राजू और शांता अम्माल'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Born', 'ta' => 'பிறந்த நாள்', 'hi' => 'जन्म तिथि'], $lang), 'val' => aamet_pick_lang(['en' => '13 Feb 1969', 'ta' => '13.2.1969', 'hi' => '13 फ़रवरी 1969'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Birthplace', 'ta' => 'பிறந்த ஊர்', 'hi' => 'जन्म स्थान'], $lang), 'val' => aamet_pick_lang(['en' => 'Nallatrur', 'ta' => 'நல்லாற்றுார்', 'hi' => 'नल्लात्रूर'], $lang), 'warn' => true],
+            ['lbl' => aamet_pick_lang(['en' => 'Spouse', 'ta' => 'மனைவி', 'hi' => 'जीवनसाथी'], $lang), 'val' => aamet_pick_lang(['en' => 'Renuka Ammal', 'ta' => 'ரேணுகா அம்மா', 'hi' => 'रेणुका अम्माल'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Children', 'ta' => 'பிள்ளைகள்', 'hi' => 'संतान'], $lang), 'val' => aamet_pick_lang(['en' => 'Prasanna Kumar & Guru Prasad', 'ta' => 'பிரசன்ன குமார், குரு பிரசாத்', 'hi' => 'प्रसन्न कुमार और गुरु प्रसाद'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Profession', 'ta' => 'பணி', 'hi' => 'व्यवसाय'], $lang), 'val' => aamet_pick_lang(['en' => 'Teacher', 'ta' => 'ஆசிரியர்', 'hi' => 'शिक्षक'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Guru', 'ta' => 'குரு', 'hi' => 'गुरु'], $lang), 'val' => aamet_pick_lang(['en' => 'Sadhguru Mahan Sri Ganapathy Swamigal', 'ta' => 'சத்குரு மகான் ஸ்ரீ கணபதி சுவாமிகள்', 'hi' => 'सद्गुरु महान श्री गणपति स्वामीगल'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Initiation', 'ta' => 'தீட்சை பெற்ற நாள்', 'hi' => 'दीक्षा दिवस'], $lang), 'val' => aamet_pick_lang(['en' => '19 Jun 1997, Arumbathapuram, Puducherry', 'ta' => '19.6.1997, அரும்பார்த்தபுரம், புதுச்சேரி', 'hi' => '19 जून 1997, अरुम्बाथपुरम, पुदुचेरी'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Jeeva samadhi', 'ta' => 'ஜீவ சமாதி அடைந்த நாள்', 'hi' => 'जीव समाधि दिवस'], $lang), 'val' => aamet_pick_lang(['en' => '19 Jan 2016 (Thai month, Karthigai star)', 'ta' => '19.1.2016 (தை மாதம், கார்த்திகை நட்சத்திரம்)', 'hi' => '19 जनवरी 2016 (थाई मास, कार्तिगई नक्षत्र)'], $lang)],
+            ['lbl' => aamet_pick_lang(['en' => 'Samadhi place', 'ta' => 'ஜீவ சமாதி அமைவிடம்', 'hi' => 'समाधि स्थल'], $lang), 'val' => aamet_pick_lang(['en' => 'Sri Saranam, Nallavur', 'ta' => 'ஸ்ரீ சரணம், நல்லாவூர்', 'hi' => 'श्री शरणम्, नल्लावूर'], $lang), 'warn' => true],
+        ];
+        $ganesan_tamil = "பெயர் : கணேசன்\nசிறப்புப் பெயர் : கணபதி\nபெற்றோர் : ராஜூ, சாந்தா அம்மாள்\nபிறந்த நாள் : 13.2.1969\nபிறந்த ஊர் : நல்லாற்றுார்\nமனைவி : ரேணுகா அம்மா\nபிள்ளைகள் : பிரசன்ன குமார், குரு பிரசாத்\nபணி : ஆசிரியர்\nகுரு : சத்குரு மகான் ஸ்ரீ கணபதி சுவாமிகள்\nதீட்சை பெற்ற நாள் : 19.6.1997, அரும்பார்த்தபுரம், புதுச்சேரி\nஜீவ சமாதி அடைந்த நாள் : 19.1.2016 (தை மாதம், கார்த்திகை நட்சத்திரம்)\nஜீவ சமாதி அமைவிடம் : ஸ்ரீ சரணம், நல்லாவூர்";
+
+        foreach ($content['gurus'] as $gi => $gu) {
             $bio = !empty($gu['bio']) ? aamet_pick_lang($gu['bio'], $lang) : '';
             if ($bio === '' && !empty($gu['note'])) {
                 $bio = (string) $gu['note'];
             }
-            $items[] = [
-                'name'  => $gu['name'] ?? '',
-                'photo' => $gu['photo'] ?? '',
-                'bio'   => $bio,
+            $row = [
+                'name'       => $gu['name'] ?? '',
+                'photo'      => $gu['photo'] ?? '',
+                'bio'        => $bio,
+                'bioOfLabel' => $bio_of_lbl,
             ];
+            if ($gi === 5 || stripos((string) ($gu['name'] ?? ''), 'Ganesan') !== false) {
+                $row['facts']           = $ganesan_facts;
+                $row['asSuppliedLabel'] = $as_supplied_lbl;
+                $row['tamilVerbatim']   = $ganesan_tamil;
+            }
+            $items[] = $row;
         }
     }
 }
@@ -94,7 +123,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => $cls]);
         </button>
       <?php endforeach; ?>
     </div>
-  <?php elseif ($variant === 'gurus') : ?>
+  <?php elseif ($variant === 'gurus' || $variant === 'gurus-grid') : ?>
     <?php foreach ($items as $i => $p) : ?>
       <button type="button" class="guru" data-person-idx="<?php echo (int) $i; ?>">
         <span class="halo guru-photo">

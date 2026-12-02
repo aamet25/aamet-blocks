@@ -231,17 +231,56 @@ function aamet_render_lang_switcher() {
 }
 
 /**
+ * Resolve a localized page URL from its English slug via Polylang.
+ */
+function aamet_page_url($en_slug, $fallback_path = '') {
+    $lang = aamet_current_lang();
+    $page = get_page_by_path($en_slug);
+    if ($page && function_exists('pll_get_post')) {
+        $tr_id = pll_get_post($page->ID, $lang);
+        if ($tr_id && get_post_status($tr_id) === 'publish') {
+            $url = get_permalink($tr_id);
+            if ($url) {
+                return $url;
+            }
+        }
+    }
+    if ($page && get_post_status($page->ID) === 'publish') {
+        $url = get_permalink($page->ID);
+        if ($url) {
+            return $url;
+        }
+    }
+    $path = $fallback_path !== '' ? $fallback_path : '/' . trim($en_slug, '/') . '/';
+    if ($lang !== 'en') {
+        $segs = array_filter(explode('/', trim($path, '/')));
+        $suffixed = implode('/', array_map(static function ($s) use ($lang) {
+            return $s . '-' . $lang;
+        }, $segs));
+        return home_url('/' . $lang . '/' . $suffixed . '/');
+    }
+    return home_url($path);
+}
+
+/**
  * Fallback navigation markup matching the approved AAMET reference structure.
  */
 function aamet_nav_fallback() {
-    $home  = home_url('/');
+    $lang  = aamet_current_lang();
+    $home  = function_exists('pll_home_url') ? pll_home_url($lang) : home_url('/');
     $caret = '<span class="caret" data-act="dd" aria-hidden="true"><svg class="ic car"><use href="#i-car"/></svg></span>';
-    echo '<li class="' . (is_front_page() ? 'active' : '') . '"><a class="top" href="' . esc_url($home) . '"' . (is_front_page() ? ' aria-current="page"' : '') . '>Home</a></li>';
+    $home_lbl = aamet_pick_lang(['en' => 'Home', 'ta' => 'முகப்பு', 'hi' => 'होम'], $lang);
+    echo '<li class="' . (is_front_page() ? 'active' : '') . '"><a class="top" href="' . esc_url($home) . '"' . (is_front_page() ? ' aria-current="page"' : '') . '>' . esc_html($home_lbl) . '</a></li>';
 
-    echo '<li><a class="top" href="' . esc_url(home_url('/about/')) . '"><span>About Us</span>' . $caret . '</a><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/about/#biography')) . '"><svg class="ic"><use href="#i-user"/></svg>Biography — Guru Lineage</a>'
-        . '<a href="' . esc_url(home_url('/about/#authorities')) . '"><svg class="ic"><use href="#i-users"/></svg>Authorities</a>'
-        . '<a href="' . esc_url(home_url('/about/#vision')) . '"><svg class="ic"><use href="#i-lotus"/></svg>Vision &amp; Mission</a>'
+    $about_lbl = aamet_pick_lang(['en' => 'About Us', 'ta' => 'எங்களைப் பற்றி', 'hi' => 'हमारे बारे में'], $lang);
+    $bio_lbl   = aamet_pick_lang(['en' => 'Biography — Guru Lineage', 'ta' => 'வாழ்க்கை வரலாறு — குரு பரம்பரை', 'hi' => 'जीवन परिचय — गुरु परंपरा'], $lang);
+    $auth_lbl  = aamet_pick_lang(['en' => 'Authorities', 'ta' => 'நிர்வாகிகள்', 'hi' => 'पदाधिकारी'], $lang);
+    $vis_lbl   = aamet_pick_lang(['en' => 'Vision & Mission', 'ta' => 'பார்வை & பணி', 'hi' => 'दृष्टि एवं मिशन'], $lang);
+
+    echo '<li><a class="top" href="' . esc_url(aamet_page_url('about')) . '"><span>' . esc_html($about_lbl) . '</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(aamet_page_url('about')) . '"><svg class="ic"><use href="#i-user"/></svg>' . esc_html($bio_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('about/authorities', '/about/authorities/')) . '"><svg class="ic"><use href="#i-users"/></svg>' . esc_html($auth_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('about/vision', '/about/vision/')) . '"><svg class="ic"><use href="#i-lotus"/></svg>' . esc_html($vis_lbl) . '</a>'
         . '</div></li>';
 
     echo '<li><a class="top" href="' . esc_url(home_url('/activities/')) . '"><span>Activities</span>' . $caret . '</a><div class="ddp">'
