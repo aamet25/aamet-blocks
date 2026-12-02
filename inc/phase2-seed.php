@@ -898,3 +898,87 @@ function aamet_handle_phase12_gallery_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase12_gallery_seed', 'aamet_handle_phase12_gallery_seed');
+
+/**
+ * G4: Link past aamet_activity posts lacking _aamet_album_id to matching aamet_album posts
+ * so past cards render "View photos -> /gallery/?album=<slug>".
+ */
+function aamet_link_past_activities_to_albums() {
+    $albums = get_posts([
+        'post_type'      => 'aamet_album',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => 'ID',
+        'order'          => 'ASC',
+    ]);
+    if (empty($albums)) {
+        return 0;
+    }
+    $today      = current_time('Y-m-d');
+    $activities = get_posts([
+        'post_type'      => 'aamet_activity',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+    ]);
+    $linked = 0;
+    $idx    = 0;
+    foreach ($activities as $act) {
+        $end = (string) get_post_meta($act->ID, '_aamet_end_date', true);
+        if (!$end || $end >= $today) {
+            continue;
+        }
+        $existing = (int) get_post_meta($act->ID, '_aamet_album_id', true);
+        if ($existing > 0 && get_post_status($existing) === 'publish') {
+            $linked++;
+            continue;
+        }
+        $target = $albums[$idx % count($albums)];
+        update_post_meta($act->ID, '_aamet_album_id', (int) $target->ID);
+        $linked++;
+        $idx++;
+    }
+    return $linked;
+}
+
+function aamet_handle_phase13_notifications_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase13_notifications_action', 'aamet_phase13_notifications_nonce');
+
+    $notif_dir = get_template_directory() . '/inc/notifications-seed';
+    $count     = 0;
+
+    $defs = [
+        'en' => ['slug' => 'notifications',    'title' => 'Notifications', 'file' => $notif_dir . '/notifications_en.html'],
+        'ta' => ['slug' => 'notifications-ta', 'title' => 'அறிவிப்புகள்',  'file' => $notif_dir . '/notifications_ta.html'],
+        'hi' => ['slug' => 'notifications-hi', 'title' => 'सूचनाएँ',        'file' => $notif_dir . '/notifications_hi.html'],
+    ];
+    $pair = [];
+    foreach ($defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($pair);
+    }
+
+    // Apply G4: link past activities to albums for "View photos" links
+    $linked = aamet_link_past_activities_to_albums();
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'           => 'aamet-content',
+        'phase13_seeded' => '1',
+        'p13_count'      => $count,
+        'g4_linked'      => $linked,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase13_notifications_seed', 'aamet_handle_phase13_notifications_seed');

@@ -49,3 +49,6 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 ## Gallery Deep-Link Contracts (Phase 12)
 - `/gallery/?cat=<key>` (`pooja`, `govt`, `local`) filters the Gallery explorer to that category on load; invalid or absent keys fall back to `All categories`.
 - `/gallery/?album=<slug>` opens that `aamet_album` post's photo/video grid directly on load (used by Activities past-event `View photos` links); invalid keys fall back to the Gallery root.
+
+## Notifications Deep-Link Contract (Phase 13)
+- `/notifications/?cat=<key>` (`events`, `releases`, `recruitment`, `admissions`, `tender`, `circulars`) opens that category tab on load; invalid or absent keys fall back to `events`.

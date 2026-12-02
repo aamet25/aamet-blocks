@@ -2,10 +2,18 @@
   'use strict';
   function initGallery(root) {
     function getUI() { return window.AAMET_UI || {}; }
-    var UI = getUI();
-    var esc = UI.esc || function (s) { return String(s || ''); };
-    var ic = UI.ic || function () { return ''; };
-    var artSVG = UI.artSVG || function () { return ''; };
+    function esc(s) { var fn = getUI().esc; return fn ? fn(s) : String(s || ''); }
+    function ic(name) { var fn = getUI().ic; return fn ? fn(name) : ''; }
+    function artSVG(c1, c2, g, s) {
+      var fn = getUI().artSVG;
+      if (fn) return fn(c1, c2, g, s);
+      return '<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+        + '<rect width="400" height="250" fill="' + esc(c1 || '#14265C') + '"/>'
+        + '<circle cx="330" cy="45" r="70" fill="#F0B429" fill-opacity="0.16"/>'
+        + '<circle cx="65" cy="215" r="85" fill="#ffffff" fill-opacity="0.08"/>'
+        + '<use href="#i-' + esc(g || 'cam') + '" x="152" y="77" width="96" height="96" fill="#ffffff" fill-opacity="0.24"/>'
+        + '</svg>';
+    }
 
     var albums = [];
     var t = {};
@@ -53,9 +61,15 @@
 
     function formatCounts(evCount, pCount, vCount) {
       var parts = [];
-      if (evCount !== null) parts.push(evCount + ' ' + (t.events || 'events'));
-      if (pCount > 0 || evCount === null) parts.push(pCount + ' ' + (t.photos || 'photos'));
-      if (vCount > 0) parts.push(vCount + ' ' + (t.videos || 'videos'));
+      if (evCount !== null) {
+        parts.push(evCount + ' ' + (evCount === 1 ? (t.event || 'event') : (t.eventsCount || t.events || 'events')));
+      }
+      if (pCount > 0 || evCount === null) {
+        parts.push(pCount + ' ' + (pCount === 1 ? (t.photo || 'photo') : (t.photos || 'photos')));
+      }
+      if (vCount > 0) {
+        parts.push(vCount + ' ' + (vCount === 1 ? (t.video || 'video') : (t.videos || 'videos')));
+      }
       return parts.join(' · ');
     }
 
