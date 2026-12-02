@@ -39,3 +39,6 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 
 ## Archives Explorer Deep-Link Contract (Phase 9)
 - `/archives/?folder=<key>` opens that archive work folder directly on load (e.g. `?folder=lahari`, `?folder=rasa-manjari`, `?folder=bhaktha-vijayam`); invalid or absent keys fall back cleanly to the Archives root.
+
+## Publications Explorer Deep-Link Contract (Phase 10)
+- `/publications/?folder=<key>` opens that publication category or folder directly on load (e.g. `?folder=journals`, `?folder=magazines`, `?folder=periodicals`, `?folder=articles`); invalid or absent keys fall back cleanly to the Publications root.

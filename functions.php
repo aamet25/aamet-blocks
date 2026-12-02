@@ -240,5 +240,6 @@ function aamet_blocks_register_styles() {
     register_block_style('core/column', ['name' => 'notice-col', 'label' => __('Notice Column', 'aamet-blocks')]);
     register_block_style('core/group', ['name' => 'band-gradient', 'label' => __('Maroon Admissions Band', 'aamet-blocks')]);
     register_block_style('core/group', ['name' => 'stats-band', 'label' => __('Dark Stats Band', 'aamet-blocks')]);
+    register_block_style('core/columns', ['name' => 'pub-covers', 'label' => __('Publications Cover Grid', 'aamet-blocks')]);
 }
 add_action('init', 'aamet_blocks_register_styles');

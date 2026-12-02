@@ -1045,3 +1045,10 @@ a.acd-back,a.acd-crumb{text-decoration:none}
 .content .noticebox{margin-bottom:1.2rem}
 .content .wp-block-aamet-enquiry-form{max-width:none;padding:0;margin:0 0 1.6rem}
 .wp-block-aamet-activity-list .grid.g3 .card{height:100%}
+
+/* Phase 10: Publications latest-issue cover grid (4 -> 2 -> 1 at <=380px) */
+.pub-covers,.is-style-pub-covers{display:grid!important;grid-template-columns:repeat(4,1fr);gap:1rem}
+@media(max-width:992px){.pub-covers,.is-style-pub-covers{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.pub-covers,.is-style-pub-covers{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:380px){.pub-covers,.is-style-pub-covers{grid-template-columns:1fr}}
+.pub-cover-card{display:flex;flex-direction:column;height:100%}
