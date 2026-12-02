@@ -305,9 +305,13 @@ function aamet_nav_fallback() {
         . '<a href="' . esc_url(aamet_page_url('academics/admission', '/academics/admission/')) . '"><svg class="ic"><use href="#i-grad"/></svg>' . esc_html($adm_lbl) . '</a>'
         . '</div></li>';
 
-    echo '<li><a class="top" href="' . esc_url(home_url('/inclusion/')) . '"><span>Inclusion &amp; Rehab</span>' . $caret . '</a><div class="ddp">'
-        . '<a href="' . esc_url(home_url('/inclusion/#services')) . '"><svg class="ic"><use href="#i-wheel"/></svg>VI / PWD / Rehabilitation Students</a>'
-        . '<a href="' . esc_url(home_url('/inclusion/#vocational')) . '"><svg class="ic"><use href="#i-hand"/></svg>Vocational Activities with Music</a>'
+    $inc_lbl = aamet_pick_lang(['en' => 'Inclusion & Rehab', 'ta' => 'உள்ளடக்கம் & மறுவாழ்வு', 'hi' => 'समावेशन एवं पुनर्वास'], $lang);
+    $svc_lbl = aamet_pick_lang(['en' => 'VI / PWD / Rehabilitation Students', 'ta' => 'பார்வையற்ற / மாற்றுத்திறனாளி / மறுவாழ்வு மாணவர்கள்', 'hi' => 'दृष्टिबाधित / दिव्यांग / पुनर्वास छात्र'], $lang);
+    $voc_lbl = aamet_pick_lang(['en' => 'Vocational Activities with Music', 'ta' => 'இசையுடன் தொழில் பயிற்சி', 'hi' => 'संगीत के साथ व्यावसायिक गतिविधियाँ'], $lang);
+
+    echo '<li><a class="top" href="' . esc_url(aamet_page_url('inclusion')) . '"><span>' . esc_html($inc_lbl) . '</span>' . $caret . '</a><div class="ddp">'
+        . '<a href="' . esc_url(aamet_page_url('inclusion')) . '"><svg class="ic"><use href="#i-wheel"/></svg>' . esc_html($svc_lbl) . '</a>'
+        . '<a href="' . esc_url(aamet_page_url('inclusion/vocational', '/inclusion/vocational/')) . '"><svg class="ic"><use href="#i-hand"/></svg>' . esc_html($voc_lbl) . '</a>'
         . '</div></li>';
 
     echo '<li><a class="top" href="' . esc_url(home_url('/library/')) . '"><span>Heritage &amp; Archives</span>' . $caret . '</a><div class="ddp">'

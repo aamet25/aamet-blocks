@@ -474,3 +474,77 @@ function aamet_handle_phase5_activities_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase5_activities_seed', 'aamet_handle_phase5_activities_seed');
+
+/**
+ * Publish Phase 6 Inclusion & Rehab pages (Services, Vocational) in EN/TA/HI and refresh Home deep links.
+ */
+function aamet_handle_phase6_inclusion_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase6_inclusion_action', 'aamet_phase6_inclusion_nonce');
+
+    $inc_dir  = get_template_directory() . '/inc/inclusion-seed';
+    $home_dir = get_template_directory() . '/inc/home-seed';
+    $count    = 0;
+
+    $svc_defs = [
+        'en' => ['slug' => 'inclusion',    'title' => 'Inclusion & Rehab',      'file' => $inc_dir . '/inc_services_en.html'],
+        'ta' => ['slug' => 'inclusion-ta', 'title' => 'உள்ளடக்கம் & மறுவாழ்வு', 'file' => $inc_dir . '/inc_services_ta.html'],
+        'hi' => ['slug' => 'inclusion-hi', 'title' => 'समावेशन एवं पुनर्वास',     'file' => $inc_dir . '/inc_services_hi.html'],
+    ];
+    $svc_pair = [];
+    foreach ($svc_defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $svc_pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($svc_pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($svc_pair);
+    }
+
+    $voc_defs = [
+        'en' => ['slug' => 'vocational',    'title' => 'Vocational Activities with Music', 'file' => $inc_dir . '/inc_vocational_en.html'],
+        'ta' => ['slug' => 'vocational-ta', 'title' => 'இசையுடன் தொழில் பயிற்சி',           'file' => $inc_dir . '/inc_vocational_ta.html'],
+        'hi' => ['slug' => 'vocational-hi', 'title' => 'संगीत के साथ व्यावसायिक गतिविधियाँ',  'file' => $inc_dir . '/inc_vocational_hi.html'],
+    ];
+    $voc_pair = [];
+    foreach ($voc_defs as $lang => $meta) {
+        $parent_id = !empty($svc_pair[$lang]) ? (int) $svc_pair[$lang] : 0;
+        $content   = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid       = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, $parent_id, $content);
+        if ($pid > 0) {
+            $voc_pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($voc_pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($voc_pair);
+    }
+
+    // Refresh Home pages so S6 service/trade tiles deep-link to ?folder=<key>
+    $home_defs = [
+        'en' => ['slug' => 'home',    'title' => 'Home',   'file' => $home_dir . '/home_en.html'],
+        'ta' => ['slug' => 'home-ta', 'title' => 'முகப்பு', 'file' => $home_dir . '/home_ta.html'],
+        'hi' => ['slug' => 'home-hi', 'title' => 'होम',    'file' => $home_dir . '/home_hi.html'],
+    ];
+    foreach ($home_defs as $lang => $hm) {
+        if (file_exists($hm['file'])) {
+            aamet_phase2_upsert_page($hm['slug'], $hm['title'], 'publish', $lang, 0, file_get_contents($hm['file']));
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'          => 'aamet-content',
+        'phase6_seeded' => '1',
+        'p6_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase6_inclusion_seed', 'aamet_handle_phase6_inclusion_seed');

@@ -1,34 +1,107 @@
 (function () {
   'use strict';
-  function initExplorer(root) {
-    var UI = window.AAMET_UI || {};
-    var esc = UI.esc || function (s) { return String(s || ''); };
-    var ic = UI.ic || function () { return ''; };
-    var artSVG = UI.artSVG || function () { return ''; };
 
+  var FOLDER_ALIASES = {
+    s1: 'inc-rec',
+    s2: 'inc-notes',
+    s3: 'inc-ot',
+    s4: 'inc-mh',
+    s5: 'inc-mt',
+    voc1: 'inc-voc-mridangam',
+    voc2: 'inc-voc-veena',
+    voc3: 'inc-voc-computer',
+    voc4: 'inc-voc-tailoring',
+    voc5: 'inc-voc-chair',
+    voc6: 'inc-voc-recording'
+  };
+
+  function initExplorer(root) {
     var baseTitle = root.getAttribute('data-title') || 'Explorer';
+    var rootLabel = root.getAttribute('data-root-label') || '';
+    var panelKey = root.getAttribute('data-panel-key') || 'explorer';
     var tree = [];
-    try {
-      tree = JSON.parse(root.getAttribute('data-tree') || '[]');
-    } catch (e) { tree = []; }
+    var t = {};
+    try { tree = JSON.parse(root.getAttribute('data-tree') || '[]'); } catch (e) { tree = []; }
+    try { t = JSON.parse(root.getAttribute('data-i18n') || '{}'); } catch (e) { t = {}; }
 
     var path = [];
     var query = '';
     var shown = 24;
 
+    function getUI() {
+      var UI = window.AAMET_UI || {};
+      var esc = UI.esc || function (s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      };
+      var ic = UI.ic || function (name) {
+        return '<svg class="ic" aria-hidden="true"><use href="#i-' + esc(name) + '"/></svg>';
+      };
+      var artSVG = UI.artSVG || null;
+      return { UI: UI, esc: esc, ic: ic, artSVG: artSVG };
+    }
+
+    function findFolderPath(nodes, targetId, acc) {
+      for (var i = 0; i < (nodes || []).length; i++) {
+        var n = nodes[i];
+        if (n.type === 'folder') {
+          var nextAcc = acc.concat([n.id]);
+          if (n.id === targetId) return nextAcc;
+          if (n.children && n.children.length) {
+            var sub = findFolderPath(n.children, targetId, nextAcc);
+            if (sub) return sub;
+          }
+        }
+      }
+      return null;
+    }
+
+    function findNodeById(nodes, id, pathTitles) {
+      for (var i = 0; i < (nodes || []).length; i++) {
+        var n = nodes[i];
+        if (n.id === id) return { node: n, pathTitles: pathTitles };
+        if (n.type === 'folder' && n.children) {
+          var sub = findNodeById(n.children, id, pathTitles.concat([n.title || n.id]));
+          if (sub) return sub;
+        }
+      }
+      return null;
+    }
+
+    // Apply deep-link ?folder=<key> if valid
+    var qFolder = '';
+    try { qFolder = (new URLSearchParams(window.location.search).get('folder') || '').trim(); } catch (e) {}
+    if (!qFolder) qFolder = (root.getAttribute('data-initial-folder') || '').trim();
+    if (qFolder) {
+      var resolved = FOLDER_ALIASES[qFolder] || qFolder;
+      var foundPath = findFolderPath(tree, resolved, []);
+      if (foundPath) path = foundPath;
+    }
+
     function countTree(nodes) {
-      var folders = 0, docs = 0;
+      var folders = 0, docs = 0, audios = 0;
       (nodes || []).forEach(function (n) {
         if (n.type === 'folder') {
           folders++;
           var sub = countTree(n.children || []);
           folders += sub.folders;
           docs += sub.docs;
+          audios += sub.audios;
+        } else if (n.type === 'audio') {
+          audios++;
         } else {
           docs++;
         }
       });
-      return { folders: folders, docs: docs };
+      return { folders: folders, docs: docs, audios: audios };
+    }
+
+    function formatCountLabel(fCount, dCount, aCount) {
+      var parts = [];
+      if (fCount > 0) parts.push(fCount + ' ' + (fCount === 1 ? (t.folder || 'folder') : (t.folders || 'folders')));
+      if (dCount > 0) parts.push(dCount + ' ' + (dCount === 1 ? (t.document || 'document') : (t.documents || 'documents')));
+      if (aCount > 0) parts.push(aCount + ' ' + (t.audio || 'audio'));
+      if (parts.length > 0) return parts.join(' · ');
+      return '0 ' + (t.items || 'items');
     }
 
     function currentNodes() {
@@ -44,7 +117,9 @@
     }
 
     function currentCrumbs() {
-      var crumbs = [{ label: baseTitle, depth: 0 }];
+      var crumbs = [];
+      if (rootLabel) crumbs.push({ label: rootLabel, depth: -1 });
+      crumbs.push({ label: baseTitle, depth: 0 });
       var list = tree;
       for (var i = 0; i < path.length; i++) {
         var found = null;
@@ -59,90 +134,159 @@
       return crumbs;
     }
 
-    function render() {
-      var all = currentNodes();
-      var q = query.trim().toLowerCase();
-      var filtered = q ? all.filter(function (n) {
-        return (n.title || '').toLowerCase().indexOf(q) > -1;
-      }) : all;
+    function hydrateArt() {
+      var h = getUI();
+      if (!h.artSVG) return;
+      root.querySelectorAll('[data-exp-art]').forEach(function (el) {
+        if (el.querySelector('svg')) return;
+        var parts = (el.getAttribute('data-exp-art') || '').split('|');
+        el.innerHTML = h.artSVG(parts[0] || '#14265C', parts[1] || '#1E4FA3', parts[2] || 'folder', parseInt(parts[3], 10) || 300);
+      });
+    }
 
-      var folders = filtered.filter(function (n) { return n.type === 'folder'; });
-      var docs = filtered.filter(function (n) { return n.type !== 'folder'; });
-
-      var html = '';
-      if (path.length > 0) {
-        var crumbs = currentCrumbs();
-        html += '<div class="ar-bar">';
-        html += '<button type="button" class="btn btn-sm btn-alt ar-back">' + ic('prev') + ' Back</button>';
-        html += '<nav class="ar-crumbs" aria-label="Explorer breadcrumb">';
-        crumbs.forEach(function (c, idx) {
-          if (idx > 0) html += '<span class="ar-sep">›</span>';
-          if (idx === crumbs.length - 1) {
-            html += '<span class="ar-crumb-current">' + esc(c.label) + '</span>';
-          } else {
-            html += '<button type="button" class="ar-crumb" data-depth="' + c.depth + '">' + esc(c.label) + '</button>';
-          }
-        });
-        html += '</nav></div>';
-      }
-
-      html += '<div class="searchline" style="margin:.4rem 0">'
-        + '<input type="search" class="ar-search" placeholder="Filter folders &amp; documents…" value="' + esc(query) + '" aria-label="Filter explorer items">'
-        + '<span class="count">' + filtered.length + ' ' + (filtered.length === 1 ? 'item' : 'items') + '</span>'
-        + '</div>';
-
+    function renderNodes(folders, docs, audios, esc, ic, artSVG) {
+      var h = '';
       if (folders.length) {
-        html += '<div class="grid g3 ar-grid-folders">';
-        folders.slice(0, shown).forEach(function (f, idx) {
+        h += '<div class="grid g3 ar-grid-folders">';
+        folders.forEach(function (f, idx) {
           var counts = countTree(f.children || []);
-          var meta = counts.folders + ' ' + (counts.folders === 1 ? 'folder' : 'folders')
-            + ' · ' + counts.docs + ' ' + (counts.docs === 1 ? 'document' : 'documents');
-          html += '<div class="card ar-card clickcard" role="button" tabindex="0" data-open-folder="' + esc(f.id) + '">'
-            + '<div class="art">' + artSVG('#16384d', '#1E4FA3', 'folder', idx + 1) + '</div>'
+          var meta = formatCountLabel(counts.folders, counts.docs, counts.audios);
+          var h1 = f.h1 || '#14265C', h2 = f.h2 || '#1E4FA3', gl = f.glyph || 'folder', sd = f.seed || (300 + idx);
+          var artInner = artSVG ? artSVG(h1, h2, gl, sd) : '';
+          h += '<div class="card ar-card clickcard" role="button" tabindex="0" data-open-folder="' + esc(f.id) + '" aria-label="' + esc((t.arOpenFolder || 'Open folder') + ': ' + f.title) + '">'
+            + '<div class="art" data-exp-art="' + esc(h1 + '|' + h2 + '|' + gl + '|' + sd) + '">' + artInner + '</div>'
             + '<div class="body">'
             + '<h3>' + esc(f.title) + '</h3>'
             + '<div class="ar-card-meta"><span class="ar-count">' + esc(meta) + '</span>'
-            + (f.demo ? '<span class="ar-demo-chip">[TBC demo]</span>' : '')
+            + (f.demo ? '<span class="ar-demo-chip">' + esc(t.arDemoFolder || 'Demo folder — contents from the Trust [TBC]') + '</span>' : '')
             + '</div>'
-            + '<span class="btn btn-navy btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' Open folder</span>'
+            + '<span class="btn btn-navy btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' ' + esc(t.arOpenFolder || 'Open folder') + '</span>'
             + '</div></div>';
         });
-        html += '</div>';
+        h += '</div>';
       }
 
-      if (docs.length) {
-        html += '<ul class="ar-file-list">';
-        docs.slice(0, shown).forEach(function (d) {
-          var pages = Number(d.pages) || (Array.isArray(d.pageTexts) ? d.pageTexts.length : 1);
-          html += '<li class="ar-file-row">'
-            + '<div class="ar-file-main"><span class="ar-file-icon">' + ic(d.type === 'audio' ? 'headphones' : 'file') + '</span>'
-            + '<span class="ar-file-title">' + esc(d.title) + '</span></div>'
-            + '<div class="ar-file-side"><span class="ar-file-pages">' + pages + ' pages</span>'
-            + '<button type="button" class="btn btn-navy btn-sm ar-read-btn" data-open-doc="' + esc(d.id) + '">'
-            + (d.type === 'audio' ? 'Listen' : 'Read') + '</button></div>'
-            + '</li>';
+      var files = docs.concat(audios);
+      if (files.length) {
+        var visible = files.slice(0, shown);
+        h += '<ul class="ar-file-list"' + (folders.length ? ' style="margin-top:.8rem"' : '') + '>';
+        visible.forEach(function (item) {
+          if (item.type === 'audio') {
+            h += '<li class="ar-file-row">'
+              + '<div class="ar-file-main"><span class="ar-file-icon" style="color:var(--icon)">' + ic('headphones') + '</span>'
+              + '<span class="ar-file-title">' + esc(item.title) + '</span></div>'
+              + '<div class="ar-file-side"><span class="ar-file-pages">' + esc(t.audio || 'audio') + ' · <span class="tbc">' + esc(t.tbc || '[TBC]') + '</span></span>'
+              + '<button type="button" class="btn btn-navy btn-sm ar-read-btn" data-open-media="' + esc(item.id) + '" aria-label="' + esc((t.listen || 'Listen') + ' ' + item.title) + '">'
+              + ic('play') + ' ' + esc(t.listen || 'Listen') + '</button></div>'
+              + '</li>';
+          } else {
+            var pages = Number(item.pages) || (Array.isArray(item.pageTexts) ? item.pageTexts.length : 1);
+            h += '<li class="ar-file-row">'
+              + '<div class="ar-file-main"><span class="ar-file-icon">' + ic('file') + '</span>'
+              + '<span class="ar-file-title">' + esc(item.title) + '</span></div>'
+              + '<div class="ar-file-side"><span class="ar-file-pages">' + pages + ' ' + esc(t.pages || 'pages') + '</span>'
+              + '<button type="button" class="btn btn-navy btn-sm ar-read-btn" data-open-doc="' + esc(item.id) + '" aria-label="' + esc((t.arRead || 'Read') + ' ' + item.title) + '">'
+              + ic('bookopen') + ' ' + esc(t.arRead || 'Read') + '</button></div>'
+              + '</li>';
+          }
         });
-        html += '</ul>';
+        h += '</ul>';
+        if (files.length > shown) {
+          h += '<div style="text-align:center;margin-top:1.2rem"><button type="button" class="btn btn-alt loadmore" data-exp-more>' + esc(t.loadmore || 'Load more') + '</button></div>';
+        }
       }
+      return h;
+    }
 
-      if (!folders.length && !docs.length) {
-        html += '<div class="noticebox">' + ic('info') + '<div>No matching folders or documents at this level.</div></div>';
+    function render(focusHeading) {
+      var h = getUI();
+      var esc = h.esc, ic = h.ic, artSVG = h.artSVG;
+      var all = currentNodes();
+      var q = query.trim().toLowerCase();
+      var hits = q ? all.filter(function (n) {
+        return (n.title || '').toLowerCase().indexOf(q) > -1;
+      }) : all;
+
+      var folders = hits.filter(function (n) { return n.type === 'folder'; });
+      var docs = hits.filter(function (n) { return n.type === 'doc'; });
+      var audios = hits.filter(function (n) { return n.type === 'audio'; });
+
+      var crumbs = currentCrumbs();
+      var html = '<div class="ar-bar" style="margin-bottom:1rem">';
+      if (path.length > 0) {
+        html += '<button type="button" class="btn btn-sm btn-alt ar-back">' + esc(t.back || '← Back') + '</button>';
       }
+      html += '<nav class="ar-crumbs" aria-label="Explorer breadcrumb">';
+      crumbs.forEach(function (c, idx) {
+        if (idx > 0) html += '<span class="ar-sep">›</span>';
+        if (idx === crumbs.length - 1) {
+          html += '<span class="ar-crumb-current" id="incHeading-' + esc(panelKey) + '" tabindex="-1" aria-current="page">' + esc(c.label) + '</span>';
+        } else if (c.depth < 0) {
+          html += '<button type="button" class="ar-crumb" data-depth="0">' + esc(c.label) + '</button>';
+        } else {
+          html += '<button type="button" class="ar-crumb" data-depth="' + c.depth + '">' + esc(c.label) + '</button>';
+        }
+      });
+      html += '</nav></div>';
+
+      html += '<div class="searchline" style="margin:1rem 0">'
+        + '<input id="incSearch-' + esc(panelKey) + '" type="search" class="ar-search" placeholder="' + esc(t.arSearchFolder || 'Search within folder') + '" value="' + esc(query) + '" aria-label="' + esc(t.arSearchFolder || 'Search within folder') + '">'
+        + '<span class="count" id="incCount-' + esc(panelKey) + '">' + esc(formatCountLabel(folders.length, docs.length, audios.length)) + '</span>'
+        + '</div>';
+
+      html += '<div id="incContent-' + esc(panelKey) + '">';
+      if (!all.length) {
+        html += '<div class="noticebox" style="margin:1rem 0">' + ic('info') + '<span>' + esc(t.libEmptyFolder || 'This folder is empty — contents from the Trust [TBC]') + '</span></div>';
+      } else if (!hits.length) {
+        html += '<div class="noticebox" style="margin:1rem 0">' + ic('search') + '<span>' + esc(t.noMatches || 'No matches — try another spelling.') + '</span></div>';
+      } else {
+        html += renderNodes(folders, docs, audios, esc, ic, artSVG);
+      }
+      html += '</div>';
 
       root.innerHTML = html;
 
-      var sInput = root.querySelector('.ar-search');
+      var sInput = root.querySelector('#incSearch-' + panelKey);
       if (sInput) {
         sInput.addEventListener('input', function () {
           var pos = sInput.selectionStart;
           query = sInput.value;
-          render();
-          var nextIn = root.querySelector('.ar-search');
+          updateContentOnly();
+          var nextIn = root.querySelector('#incSearch-' + panelKey);
           if (nextIn) {
             nextIn.focus();
             try { nextIn.setSelectionRange(pos, pos); } catch (e) {}
           }
         });
+      }
+
+      if (focusHeading) {
+        var hd = root.querySelector('#incHeading-' + panelKey);
+        if (hd && hd.focus) hd.focus();
+      }
+    }
+
+    function updateContentOnly() {
+      var h = getUI();
+      var esc = h.esc, ic = h.ic, artSVG = h.artSVG;
+      var wrap = root.querySelector('#incContent-' + panelKey);
+      var cnt = root.querySelector('#incCount-' + panelKey);
+      var all = currentNodes();
+      var q = query.trim().toLowerCase();
+      var hits = q ? all.filter(function (n) {
+        return (n.title || '').toLowerCase().indexOf(q) > -1;
+      }) : all;
+      var folders = hits.filter(function (n) { return n.type === 'folder'; });
+      var docs = hits.filter(function (n) { return n.type === 'doc'; });
+      var audios = hits.filter(function (n) { return n.type === 'audio'; });
+      if (cnt) cnt.textContent = formatCountLabel(folders.length, docs.length, audios.length);
+      if (!wrap) return;
+      if (!all.length) {
+        wrap.innerHTML = '<div class="noticebox" style="margin:1rem 0">' + ic('info') + '<span>' + esc(t.libEmptyFolder || '') + '</span></div>';
+      } else if (!hits.length) {
+        wrap.innerHTML = '<div class="noticebox" style="margin:1rem 0">' + ic('search') + '<span>' + esc(t.noMatches || '') + '</span></div>';
+      } else {
+        wrap.innerHTML = renderNodes(folders, docs, audios, esc, ic, artSVG);
       }
     }
 
@@ -151,33 +295,60 @@
       if (fCard) {
         path.push(fCard.getAttribute('data-open-folder'));
         query = '';
-        render();
+        shown = 24;
+        render(true);
         return;
       }
       var back = e.target.closest('.ar-back');
       if (back && path.length > 0) {
         path.pop();
         query = '';
-        render();
+        shown = 24;
+        render(true);
         return;
       }
       var crumb = e.target.closest('.ar-crumb[data-depth]');
       if (crumb) {
         var d = parseInt(crumb.getAttribute('data-depth'), 10) || 0;
-        path = path.slice(0, d);
+        path = d <= 0 ? [] : path.slice(0, d);
         query = '';
-        render();
+        shown = 24;
+        render(true);
+        return;
+      }
+      var moreBtn = e.target.closest('[data-exp-more]');
+      if (moreBtn) {
+        shown += 24;
+        updateContentOnly();
         return;
       }
       var docBtn = e.target.closest('[data-open-doc]');
       if (docBtn) {
+        var h = getUI();
         var id = docBtn.getAttribute('data-open-doc');
-        var doc = currentNodes().filter(function (n) { return n.id === id; })[0];
-        if (doc && typeof UI.openReader === 'function') {
+        var found = findNodeById(tree, id, [baseTitle]);
+        if (found && h.UI && typeof h.UI.openReader === 'function') {
+          var doc = found.node;
           var pages = Array.isArray(doc.pageTexts) && doc.pageTexts.length
             ? doc.pageTexts
-            : new Array(Math.max(1, Number(doc.pages) || 1)).fill({});
-          UI.openReader(baseTitle, doc.title, pages);
+            : new Array(Math.max(1, Number(doc.pages) || 1)).fill({ tbc: t.arTbcText || '[TBC]' });
+          h.UI.openReader(found.pathTitles.join(' › '), doc.title, pages);
+        }
+        return;
+      }
+      var mediaBtn = e.target.closest('[data-open-media]');
+      if (mediaBtn) {
+        var hm = getUI();
+        var mid = mediaBtn.getAttribute('data-open-media');
+        var mf = findNodeById(tree, mid, [baseTitle]);
+        if (mf && hm.UI && typeof hm.UI.openModal === 'function') {
+          var aBody = '<div style="text-align:center;padding:1.4rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1rem">'
+            + '<div style="width:64px;height:64px;border-radius:50%;background:var(--alt);color:var(--text-accent);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)">'
+            + hm.ic('headphones')
+            + '</div>'
+            + '<p class="tbc" style="margin:0;font-size:.92rem">' + hm.esc(t.audioPending || 'Audio will be published by the Trust.') + ' <span class="tbc">' + hm.esc(t.tbc || '[TBC]') + '</span></p>'
+            + '</div>';
+          hm.UI.openModal(hm.esc(mf.node.title), aBody, false);
         }
       }
     });
@@ -192,7 +363,12 @@
       }
     });
 
-    render();
+    render(false);
+    if (!window.AAMET_UI || typeof window.AAMET_UI.artSVG !== 'function') {
+      window.addEventListener('load', hydrateArt);
+      setTimeout(hydrateArt, 0);
+      setTimeout(hydrateArt, 120);
+    }
   }
 
   function boot() {

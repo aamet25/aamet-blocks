@@ -12,6 +12,12 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 - `<album-slug>` comes from the linked `aamet_album` post's `post_name` (or `_aamet_seed_id` fallback if unpublished).
 - Until the Gallery phase publishes `/gallery/`, `/gallery/?album=<album-slug>` returns HTTP `404` for visitors (expected on staging). The Gallery phase must read `?album=` to open/highlight that album directly.
 
+### Inclusion & Rehab Explorer Deep-Link Contract (Phase 6)
+- `aamet/explorer` supports `?folder=<key>` query deep-links on:
+  - `/inclusion/?folder=<key>` (Services: `inc-rec`, `inc-notes`, `inc-ot`, `inc-mh`, `inc-mt` or aliases `s1`–`s5`)
+  - `/inclusion/vocational/?folder=<key>` (Vocational: `inc-voc-mridangam`, `inc-voc-veena`, `inc-voc-computer`, `inc-voc-tailoring`, `inc-voc-chair`, `inc-voc-recording` or aliases `voc1`–`voc6`)
+- Invalid or absent `?folder=` keys fall back cleanly to the explorer root.
+
 ### Activities ICS Calendar Endpoint
 - Endpoint: `admin-post.php?action=aamet_activity_ics&id=<post_id>&lang=<en|ta|hi>`
 - Emits `Content-Type: text/calendar; charset=utf-8` with `UID:<ev_id>@aametngopy.org.in`, `URL:https://aametngopy.org.in`, `DTSTART;VALUE=DATE`, `DTEND;VALUE=DATE`, and `AAMET-activity-<ev_id>.ics` download filename.
