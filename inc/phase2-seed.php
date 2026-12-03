@@ -1101,3 +1101,51 @@ function aamet_handle_phase16_feedback_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase16_feedback_seed', 'aamet_handle_phase16_feedback_seed');
+
+function aamet_handle_phase17_p17_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase17_p17_action', 'aamet_phase17_p17_nonce');
+
+    $p17_dir = get_template_directory() . '/inc/p17-seed';
+    $count   = 0;
+
+    $sets = [
+        'sitemap' => [
+            'en' => ['slug' => 'sitemap',    'title' => 'Sitemap',         'file' => $p17_dir . '/sitemap_en.html'],
+            'ta' => ['slug' => 'sitemap-ta', 'title' => 'தள வரைபடம்',      'file' => $p17_dir . '/sitemap_ta.html'],
+            'hi' => ['slug' => 'sitemap-hi', 'title' => 'साइटमैप',         'file' => $p17_dir . '/sitemap_hi.html'],
+        ],
+        'policies' => [
+            'en' => ['slug' => 'policies',    'title' => 'Website Policies', 'file' => $p17_dir . '/policies_en.html'],
+            'ta' => ['slug' => 'policies-ta', 'title' => 'இணையதள கொள்கைகள்', 'file' => $p17_dir . '/policies_ta.html'],
+            'hi' => ['slug' => 'policies-hi', 'title' => 'वेबसाइट नीतियाँ',  'file' => $p17_dir . '/policies_hi.html'],
+        ],
+    ];
+    foreach ($sets as $defs) {
+        $pair = [];
+        foreach ($defs as $lang => $meta) {
+            $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+            $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+            if ($pid > 0) {
+                $pair[$lang] = $pid;
+                $count++;
+            }
+        }
+        if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+            pll_save_post_translations($pair);
+        }
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'           => 'aamet-content',
+        'phase17_seeded' => '1',
+        'p17_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase17_p17_seed', 'aamet_handle_phase17_p17_seed');

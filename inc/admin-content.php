@@ -264,7 +264,12 @@ function aamet_render_admin_page() {
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0">
                     <input type="hidden" name="action" value="aamet_phase16_feedback_seed">
                     <?php wp_nonce_field('aamet_phase16_feedback_action', 'aamet_phase16_feedback_nonce'); ?>
-                    <button type="submit" class="button button-primary"><?php esc_html_e('Seed Phase 16 Feedback (3 Pages)', 'aamet-blocks'); ?></button>
+                    <button type="submit" class="button button-secondary"><?php esc_html_e('Seed Phase 16 Feedback (3 Pages)', 'aamet-blocks'); ?></button>
+                </form>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0">
+                    <input type="hidden" name="action" value="aamet_phase17_p17_seed">
+                    <?php wp_nonce_field('aamet_phase17_p17_action', 'aamet_phase17_p17_nonce'); ?>
+                    <button type="submit" class="button button-primary"><?php esc_html_e('Seed Phase 17 Sitemap + Policies (6 Pages)', 'aamet-blocks'); ?></button>
                 </form>
                 <a class="button button-secondary" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site ↗', 'aamet'); ?></a>
             </div>
@@ -272,6 +277,12 @@ function aamet_render_admin_page() {
         <p class="aamet-admin-lead">
             <?php esc_html_e('Every field starts pre-filled with current Trust content. Clear any text field (or click "Use default" on any photo) and save to restore the built-in default.', 'aamet'); ?>
         </p>
+
+        <?php if (!empty($_GET['phase17_seeded'])) : ?>
+            <div class="notice notice-success is-dismissible">
+                <p><strong><?php echo esc_html(sprintf('Phase 17 Sitemap + Policies pages published (%d pages synced across EN/TA/HI).', isset($_GET['p17_count']) ? absint($_GET['p17_count']) : 0)); ?></strong></p>
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($_GET['phase16_seeded'])) : ?>
             <div class="notice notice-success is-dismissible">

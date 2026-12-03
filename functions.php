@@ -243,3 +243,7 @@ function aamet_blocks_register_styles() {
     register_block_style('core/columns', ['name' => 'pub-covers', 'label' => __('Publications Cover Grid', 'aamet-blocks')]);
 }
 add_action('init', 'aamet_blocks_register_styles');
+
+add_action('wp_head', function () {
+    echo '<link rel="sitemap" type="application/xml" title="Sitemap" href="' . esc_url(home_url('/wp-sitemap.xml')) . '">' . "\n";
+}, 5);
