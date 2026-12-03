@@ -34,7 +34,9 @@
         });
 
         var isPaused = false, rafId = null, pos = 0, speed = 25, lastTime = performance.now();
-        function onScroll() { pos = box.scrollTop; }
+        function onScroll() {
+          if (Math.abs(box.scrollTop - pos) > 2) pos = box.scrollTop;
+        }
         function onEnter() { isPaused = true; }
         function onLeave() { isPaused = false; pos = box.scrollTop; lastTime = performance.now(); }
 
