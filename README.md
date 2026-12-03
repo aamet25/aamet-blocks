@@ -52,3 +52,6 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 
 ## Notifications Deep-Link Contract (Phase 13)
 - `/notifications/?cat=<key>` (`events`, `releases`, `recruitment`, `admissions`, `tender`, `circulars`) opens that category tab on load; invalid or absent keys fall back to `events`.
+
+## Contact Anchor Contract (Phase 14)
+- `/contact/#address`, `/contact/#phone`, `/contact/#hours`, and `/contact/#map` jump directly to the corresponding Contact sections.
