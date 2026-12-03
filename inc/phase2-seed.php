@@ -1062,3 +1062,42 @@ function aamet_handle_phase15_donate_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase15_donate_seed', 'aamet_handle_phase15_donate_seed');
+
+function aamet_handle_phase16_feedback_seed() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('Permission denied.', 'aamet-blocks'));
+    }
+    check_admin_referer('aamet_phase16_feedback_action', 'aamet_phase16_feedback_nonce');
+
+    $fb_dir = get_template_directory() . '/inc/feedback-seed';
+    $count  = 0;
+
+    $defs = [
+        'en' => ['slug' => 'feedback',    'title' => 'Feedback', 'file' => $fb_dir . '/feedback_en.html'],
+        'ta' => ['slug' => 'feedback-ta', 'title' => 'கருத்து',   'file' => $fb_dir . '/feedback_ta.html'],
+        'hi' => ['slug' => 'feedback-hi', 'title' => 'प्रतिक्रिया', 'file' => $fb_dir . '/feedback_hi.html'],
+    ];
+    $pair = [];
+    foreach ($defs as $lang => $meta) {
+        $content = file_exists($meta['file']) ? file_get_contents($meta['file']) : '';
+        $pid     = aamet_phase2_upsert_page($meta['slug'], $meta['title'], 'publish', $lang, 0, $content);
+        if ($pid > 0) {
+            $pair[$lang] = $pid;
+            $count++;
+        }
+    }
+    if (count($pair) === 3 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($pair);
+    }
+
+    flush_rewrite_rules(false);
+
+    $redirect = add_query_arg([
+        'page'           => 'aamet-content',
+        'phase16_seeded' => '1',
+        'p16_count'      => $count,
+    ], admin_url('admin.php'));
+    wp_safe_redirect($redirect);
+    exit;
+}
+add_action('admin_post_aamet_phase16_feedback_seed', 'aamet_handle_phase16_feedback_seed');
