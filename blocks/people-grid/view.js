@@ -52,31 +52,156 @@
     }
 
     root.addEventListener('click', function (e) {
+      if (root.__aametMoved) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       var btn = e.target.closest('[data-person-idx]');
       if (!btn) return;
       showBio(parseInt(btn.getAttribute('data-person-idx'), 10) || 0);
-    });
+    }, true);
 
-    // Drag/wheel horizontal scroll for strip variants
+    // Ported reference createCarousel() for strip variants (gurus-strip, faculty-strip)
     var track = root.querySelector('.carousel-track');
     if (track) {
-      var down = false, startX = 0, scrollLeft = 0;
-      root.addEventListener('mousedown', function (e) {
-        if (e.target.closest('button')) return;
-        down = true;
-        track.classList.add('grabbing');
-        startX = e.pageX - root.offsetLeft;
-        scrollLeft = root.scrollLeft;
-      });
-      window.addEventListener('mouseup', function () {
-        down = false;
-        track.classList.remove('grabbing');
-      });
-      root.addEventListener('mousemove', function (e) {
-        if (!down) return;
-        e.preventDefault();
-        root.scrollLeft = scrollLeft - ((e.pageX - root.offsetLeft) - startX);
-      });
+      var origItems = Array.prototype.slice.call(track.children);
+      var origCount = origItems.length;
+      if (origCount > 0) {
+        var firstCard = origItems[0];
+        var lastCard = origItems[origCount - 1];
+        var totalWidth = (lastCard.offsetLeft + lastCard.offsetWidth) - firstCard.offsetLeft;
+        if (totalWidth > root.clientWidth + 2) {
+          var beforeFrag = document.createDocumentFragment();
+          var afterFrag = document.createDocumentFragment();
+          origItems.forEach(function (ch) {
+            var c1 = ch.cloneNode(true);
+            c1.setAttribute('aria-hidden', 'true');
+            c1.querySelectorAll('a,button').forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+            beforeFrag.appendChild(c1);
+            var c2 = ch.cloneNode(true);
+            c2.setAttribute('aria-hidden', 'true');
+            c2.querySelectorAll('a,button').forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+            afterFrag.appendChild(c2);
+          });
+          track.insertBefore(beforeFrag, track.firstChild);
+          track.appendChild(afterFrag);
+
+          var currentIndex = origCount;
+          var isAnimating = false, isPaused = false, isDown = false;
+          var startX = 0, currentTranslateX = 0, timer = null;
+
+          function getCardOffset(k) {
+            var cards = track.children;
+            if (!cards[k] || !cards[0]) return 0;
+            return cards[k].offsetLeft - cards[0].offsetLeft;
+          }
+          function setTransform(x) {
+            track.style.transform = 'translate3d(' + x + 'px,0,0)';
+          }
+          function stopAuto() {
+            if (timer) { clearTimeout(timer); timer = null; }
+          }
+          function startAuto() {
+            stopAuto();
+            if (!isPaused && !isDown) {
+              timer = setTimeout(autoTick, 2200);
+            }
+          }
+          function stepNext() {
+            if (isAnimating || isDown) return;
+            stopAuto();
+            isAnimating = true;
+            currentIndex++;
+            track.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+            setTransform(-getCardOffset(currentIndex));
+          }
+          function autoTick() {
+            if (isPaused || isDown || isAnimating) return;
+            stepNext();
+          }
+
+          track.style.transition = 'none';
+          setTransform(-getCardOffset(currentIndex));
+          void track.offsetWidth;
+          track.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+
+          track.addEventListener('transitionend', function (e) {
+            if (e.target !== track || e.propertyName !== 'transform') return;
+            isAnimating = false;
+            if (currentIndex >= 2 * origCount) {
+              currentIndex -= origCount;
+              track.style.transition = 'none';
+              setTransform(-getCardOffset(currentIndex));
+              void track.offsetWidth;
+              track.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+            } else if (currentIndex < origCount) {
+              currentIndex += origCount;
+              track.style.transition = 'none';
+              setTransform(-getCardOffset(currentIndex));
+              void track.offsetWidth;
+              track.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+            }
+            if (!isPaused && !isDown) startAuto();
+          });
+
+          function onDragStart(pageX) {
+            if (isAnimating) {
+              var st = window.getComputedStyle(track);
+              var m = new DOMMatrixReadOnly(st.transform);
+              currentTranslateX = m.m41;
+              isAnimating = false;
+            } else {
+              currentTranslateX = -getCardOffset(currentIndex);
+            }
+            isDown = true;
+            root.__aametMoved = false;
+            startX = pageX;
+            stopAuto();
+            track.style.transition = 'none';
+            track.classList.add('grabbing');
+            setTransform(currentTranslateX);
+          }
+          function onDragMove(pageX) {
+            if (!isDown) return;
+            var dx = pageX - startX;
+            if (Math.abs(dx) > 5) root.__aametMoved = true;
+            setTransform(currentTranslateX + dx);
+          }
+          function onDragEnd(pageX) {
+            if (!isDown) return;
+            isDown = false;
+            track.classList.remove('grabbing');
+            var dx = pageX !== undefined ? (pageX - startX) : 0;
+            var finalX = currentTranslateX + dx;
+            var nearest = currentIndex, minDiff = Infinity, cards = track.children;
+            for (var j = 0; j < cards.length; j++) {
+              var diff = Math.abs(-getCardOffset(j) - finalX);
+              if (diff < minDiff) { minDiff = diff; nearest = j; }
+            }
+            currentIndex = nearest;
+            isAnimating = true;
+            track.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
+            setTransform(-getCardOffset(currentIndex));
+            setTimeout(function () { root.__aametMoved = false; }, 50);
+          }
+
+          root.addEventListener('mouseenter', function () { isPaused = true; stopAuto(); });
+          root.addEventListener('mouseleave', function () { isPaused = false; startAuto(); });
+          root.addEventListener('focusin', function () { isPaused = true; stopAuto(); });
+          root.addEventListener('focusout', function () { isPaused = false; startAuto(); });
+          track.addEventListener('mousedown', function (e) { if (e.button === 0) onDragStart(e.pageX); });
+          window.addEventListener('mousemove', function (e) { if (isDown) { e.preventDefault(); onDragMove(e.pageX); } });
+          window.addEventListener('mouseup', function (e) { if (isDown) onDragEnd(e.pageX); });
+          track.addEventListener('touchstart', function (e) { isPaused = true; if (e.touches.length === 1) onDragStart(e.touches[0].pageX); }, { passive: true });
+          track.addEventListener('touchmove', function (e) { if (isDown && e.touches.length === 1) onDragMove(e.touches[0].pageX); }, { passive: true });
+          track.addEventListener('touchend', function (e) { isPaused = false; onDragEnd(e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].pageX : undefined); startAuto(); });
+          track.addEventListener('touchcancel', function () { isPaused = false; onDragEnd(undefined); startAuto(); });
+
+          window.addEventListener('pagehide', stopAuto, { once: true });
+          startAuto();
+        }
+      }
     }
   }
   function boot() {

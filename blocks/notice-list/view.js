@@ -13,19 +13,62 @@
     try { t = JSON.parse(root.getAttribute('data-strings') || '{}'); } catch (e) {}
 
     if (layout === 'band') {
-      root.querySelectorAll('.nb-list').forEach(function (box) {
-        var paused = false;
-        function step() {
-          if (paused || box.scrollHeight <= box.clientHeight + 4) return;
-          box.scrollTop += 1;
-          if (box.scrollTop + box.clientHeight >= box.scrollHeight - 1) box.scrollTop = 0;
+      var cleanups = [];
+      root.querySelectorAll('.nb-col').forEach(function (col) {
+        var box = col.querySelector('.nb-list');
+        var track = col.querySelector('.nb-track');
+        if (!box || !track) return;
+        box.classList.remove('nb-scroll');
+        box.scrollTop = 0;
+        var origH = track.scrollHeight;
+        var clientH = box.clientHeight;
+        if (origH <= clientH + 2) return;
+
+        box.classList.add('nb-scroll');
+        var origChildren = Array.prototype.slice.call(track.children);
+        origChildren.forEach(function (ch) {
+          var clone = ch.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          clone.querySelectorAll('a,button').forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+          track.appendChild(clone);
+        });
+
+        var isPaused = false, rafId = null, pos = 0, speed = 25, lastTime = performance.now();
+        function onScroll() { pos = box.scrollTop; }
+        function onEnter() { isPaused = true; }
+        function onLeave() { isPaused = false; pos = box.scrollTop; lastTime = performance.now(); }
+
+        col.addEventListener('mouseenter', onEnter);
+        col.addEventListener('mouseleave', onLeave);
+        col.addEventListener('focusin', onEnter);
+        col.addEventListener('focusout', onLeave);
+        col.addEventListener('touchstart', onEnter, { passive: true });
+        col.addEventListener('touchend', onLeave, { passive: true });
+        col.addEventListener('touchcancel', onLeave, { passive: true });
+        col.addEventListener('pointercancel', onLeave, { passive: true });
+        box.addEventListener('scroll', onScroll, { passive: true });
+
+        function tick(now) {
+          var dt = (now - lastTime) / 1000;
+          lastTime = now;
+          if (dt > 0.1) dt = 0.1;
+          if (!isPaused && !document.hidden) {
+            var wrap = (track.scrollHeight / 2) || origH;
+            pos += speed * dt;
+            while (pos >= wrap && wrap > 0) pos -= wrap;
+            box.scrollTop = pos;
+          }
+          rafId = requestAnimationFrame(tick);
         }
-        setInterval(step, 55);
-        box.addEventListener('mouseenter', function () { paused = true; });
-        box.addEventListener('mouseleave', function () { paused = false; });
-        box.addEventListener('focusin', function () { paused = true; });
-        box.addEventListener('focusout', function () { paused = false; });
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+        cleanups.push(function () {
+          if (rafId) cancelAnimationFrame(rafId);
+        });
       });
+      window.addEventListener('pagehide', function () {
+        cleanups.forEach(function (fn) { fn(); });
+      }, { once: true });
       return;
     }
 

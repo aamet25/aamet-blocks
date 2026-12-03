@@ -58,3 +58,7 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 
 ## Donate Anchor Contract (Phase 15)
 - `/donate/#donate-hero`, `/donate/#impact`, `/donate/#story`, `/donate/#certificates`, and `/donate/#faq` jump to the respective Donate sections.
+
+## Home Scroller Engines Fix Log
+- **Notice Columns (`blocks/notice-list/view.js`)**: Ported reference `initNotifTickers()` rAF loop (`speed=25` px/s) with duplicated `aria-hidden="true"` track, seamless wrap, `mouseenter`/`focusin`/`touchstart` pause & `mouseleave`/`focusout`/`touchend` resume, and `pagehide` cleanup. Always-on (no `prefers-reduced-motion` gate, no pause buttons).
+- **Gurus & Faculty Strips (`blocks/people-grid/view.js`)**: Ported reference `createCarousel()` 3× cloned `translate3d` stepped auto-advance (`2.2s` interval + `0.6s` ease), mouse/touch drag/swipe, `mouseenter`/`focusin`/`touchstart` pause & resume, and `pagehide` cleanup. Always-on (no `prefers-reduced-motion` gate, no pause buttons).
