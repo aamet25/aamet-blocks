@@ -351,11 +351,13 @@ function aamet_render_order_page() {
         return;
     }
     $tabs = [
-        'slides'    => __('Slides', 'aamet-blocks'),
-        'gurus'     => __('Gurus', 'aamet-blocks'),
-        'faculty'   => __('Faculty', 'aamet-blocks'),
-        'academics' => __('Academics Courses', 'aamet-blocks'),
-        'folders'   => __('Folders & Docs', 'aamet-blocks'),
+        'slides'        => __('Slides', 'aamet-blocks'),
+        'gurus'         => __('Gurus', 'aamet-blocks'),
+        'faculty'       => __('Faculty', 'aamet-blocks'),
+        'academics'     => __('Academics Courses', 'aamet-blocks'),
+        'folders'       => __('Folders & Docs', 'aamet-blocks'),
+        'donate_photos' => __('Donate Photos', 'aamet-blocks'),
+        'facilities'    => __('Facilities', 'aamet-blocks'),
     ];
     $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'slides';
     if (!array_key_exists($tab, $tabs)) {
@@ -425,8 +427,14 @@ function aamet_render_order_page() {
         </script>
       <?php else :
         $items = [];
-        if ($tab === 'slides' || $tab === 'gurus' || $tab === 'faculty') {
-            $pt_map = ['slides' => 'aamet_slide', 'gurus' => 'aamet_guru', 'faculty' => 'aamet_faculty'];
+        if ($tab === 'slides' || $tab === 'gurus' || $tab === 'faculty' || $tab === 'donate_photos' || $tab === 'facilities') {
+            $pt_map = [
+                'slides'        => 'aamet_slide',
+                'gurus'         => 'aamet_guru',
+                'faculty'       => 'aamet_faculty',
+                'donate_photos' => 'aamet_donate_photo',
+                'facilities'    => 'aamet_facility',
+            ];
             $items  = get_posts([
                 'post_type'      => $pt_map[$tab],
                 'post_status'    => ['publish', 'draft'],

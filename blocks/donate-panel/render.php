@@ -90,10 +90,50 @@ $bank_payload = [
     'vpa'    => $vpa,
 ];
 
+$dn_photo_posts = get_posts([
+    'post_type'      => 'aamet_donate_photo',
+    'post_status'    => 'publish',
+    'posts_per_page' => -1,
+    'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+]);
+$dn_slots = [];
+foreach ($dn_photo_posts as $dp) {
+    $k = (string) get_post_meta($dp->ID, '_aamet_holder_key', true);
+    if ($k !== '') {
+        $dn_slots[$k] = $dp;
+    }
+}
+$tbc_lbl = $tr('dnPhotoTbc', 'Photo [TBC]');
+$dn_img  = function ($key, $cls, $alt_key, $glyph, $h1, $h2, $seed) use ($dn_slots, $lang, $tr, $tbc_lbl) {
+    $post_obj = $dn_slots[$key] ?? null;
+    $pid      = $post_obj ? (int) $post_obj->ID : 0;
+    $alt      = $pid && function_exists('aamet_pick_holder_meta') ? aamet_pick_holder_meta($pid, '_aamet_holder_alt', $lang) : '';
+    if ($alt === '') {
+        $alt = $tr($alt_key, '');
+    }
+    if (function_exists('aamet_render_holder_media')) {
+        return aamet_render_holder_media($pid, $cls, $alt, $tbc_lbl, [
+            'h1' => $h1, 'h2' => $h2, 'glyph' => $glyph, 'seed' => $seed,
+        ]);
+    }
+    return '';
+};
+$dn_cap = function ($key, $str_key) use ($dn_slots, $lang, $tr) {
+    $post_obj = $dn_slots[$key] ?? null;
+    if ($post_obj && function_exists('aamet_pick_holder_meta')) {
+        $c = aamet_pick_holder_meta((int) $post_obj->ID, '_aamet_holder_desc', $lang);
+        if ($c !== '') return $c;
+    }
+    return $tr($str_key, '');
+};
+
 $wrapper_attrs = get_block_wrapper_attributes();
 ?>
 <div <?php echo $wrapper_attrs; ?> data-aamet-donate data-qr="<?php echo esc_url($qr_url); ?>" data-strings="<?php echo esc_attr(wp_json_encode($js_strings)); ?>" data-bank="<?php echo esc_attr(wp_json_encode($bank_payload)); ?>">
   <section class="dn-hero" id="donate-hero">
+    <?php if (!empty($dn_slots['hero']) && has_post_thumbnail($dn_slots['hero']->ID)) : ?>
+      <img class="dn-hero-bg" src="<?php echo esc_url(get_the_post_thumbnail_url($dn_slots['hero']->ID, 'full')); ?>" alt="" aria-hidden="true">
+    <?php endif; ?>
     <div class="wrap">
       <div>
         <span class="dn-eyebrow"><?php echo esc_html($tr('dnSupport')); ?></span>
@@ -109,6 +149,10 @@ $wrapper_attrs = get_block_wrapper_attributes();
           <div class="dn-stat"><b>9</b><span><?php echo esc_html($tr('dnS2')); ?></span></div>
           <div class="dn-stat"><b>6</b><span><?php echo esc_html($tr('dnS3')); ?></span></div>
         </div>
+        <figure class="dn-inset">
+          <?php echo $dn_img('heroInset', 'dn-inset-img', 'dnAltInset', 'mic', '#7A1F2B', '#D9A62E', 705); ?>
+          <figcaption><?php echo esc_html($dn_cap('heroInset', 'dnCapInset')); ?></figcaption>
+        </figure>
       </div>
 
       <div class="dn-card" id="dnCard">
@@ -189,19 +233,35 @@ $wrapper_attrs = get_block_wrapper_attributes();
       <h2><?php echo esc_html($tr('dnImpH')); ?></h2>
       <div class="dn-impacts">
         <?php
-        $impacts = [
-            ['500', '₹500', 'dnI1t', 'dnI1d'],
-            ['1000', '₹1,000', 'dnI2t', 'dnI2d'],
-            ['2500', '₹2,500', 'dnI3t', 'dnI3d'],
-            ['5000', '₹5,000', 'dnI4t', 'dnI4d'],
+        $impacts_map = [
+            'imp1' => ['500', '₹500', 'dnI1t', 'dnI1d', 'dnAltI1', 'braille', '#0E5548', '#1E8FA3', 701],
+            'imp2' => ['1000', '₹1,000', 'dnI2t', 'dnI2d', 'dnAltI2', 'mic', '#7A1F2B', '#D9A62E', 702],
+            'imp3' => ['2500', '₹2,500', 'dnI3t', 'dnI3d', 'dnAltI3', 'veena', '#4A2A7A', '#8A5ABA', 703],
+            'imp4' => ['5000', '₹5,000', 'dnI4t', 'dnI4d', 'dnAltI4', 'users', '#8A6D1F', '#D9A62E', 704],
         ];
-        foreach ($impacts as $imp) : ?>
-          <div class="dn-icard"><div class="dn-icard-b">
-            <span class="amt"><?php echo esc_html($imp[1]); ?></span>
-            <h4><?php echo esc_html($tr($imp[2])); ?></h4>
-            <p><?php echo esc_html($tr($imp[3])); ?></p>
-            <button type="button" class="dn-give" data-give="<?php echo esc_attr($imp[0]); ?>"><?php echo esc_html($tr('dnGive')); ?> <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
-          </div></div>
+        $imp_order = [];
+        foreach (array_keys($dn_slots) as $sk) {
+            if (isset($impacts_map[$sk])) {
+                $imp_order[] = $sk;
+            }
+        }
+        foreach (array_keys($impacts_map) as $sk) {
+            if (!in_array($sk, $imp_order, true)) {
+                $imp_order[] = $sk;
+            }
+        }
+        foreach ($imp_order as $sk) :
+            $imp = $impacts_map[$sk];
+        ?>
+          <div class="dn-icard">
+            <?php echo $dn_img($sk, 'dn-icard-img', $imp[4], $imp[5], $imp[6], $imp[7], $imp[8]); ?>
+            <div class="dn-icard-b">
+              <span class="amt"><?php echo esc_html($imp[1]); ?></span>
+              <h4><?php echo esc_html($tr($imp[2])); ?></h4>
+              <p><?php echo esc_html($tr($imp[3])); ?></p>
+              <button type="button" class="dn-give" data-give="<?php echo esc_attr($imp[0]); ?>"><?php echo esc_html($tr('dnGive')); ?> <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
         <?php endforeach; ?>
       </div>
       <p class="dn-small" style="text-align:left;margin-top:.8rem"><?php echo esc_html($tr('dnImpNote')); ?></p>
@@ -210,12 +270,34 @@ $wrapper_attrs = get_block_wrapper_attributes();
 
   <section class="dn-story" id="story">
     <div class="wrap dn-story-grid">
+      <div class="dn-collage">
+        <?php
+        $story_map = [
+            'story1' => ['dn-c1', 'dnAltS1', 'lotus', '#14265C', '#1E4FA3', 706],
+            'story2' => ['dn-c2', 'dnAltS2', 'scroll', '#7A1F2B', '#D9A62E', 707],
+            'story3' => ['dn-c3', 'dnAltS3', 'users', '#0E5548', '#1E8FA3', 708],
+        ];
+        $story_order = [];
+        foreach (array_keys($dn_slots) as $sk) {
+            if (isset($story_map[$sk])) $story_order[] = $sk;
+        }
+        foreach (array_keys($story_map) as $sk) {
+            if (!in_array($sk, $story_order, true)) $story_order[] = $sk;
+        }
+        $slot_classes = ['dn-c1', 'dn-c2', 'dn-c3'];
+        foreach ($story_order as $idx => $sk) {
+            $sm = $story_map[$sk];
+            echo $dn_img($sk, $slot_classes[$idx] ?? $sm[0], $sm[1], $sm[2], $sm[3], $sm[4], $sm[5]);
+        }
+        ?>
+      </div>
       <div class="dn-story-body">
         <div class="dn-kicker"><?php echo esc_html($tr('dnStoryK')); ?></div>
         <h2><?php echo esc_html($tr('dnStoryH')); ?></h2>
         <p class="dn-story-p"><?php echo esc_html($tr('dnStoryP')); ?></p>
         <p class="dn-assure-line"><?php echo esc_html($tr('dnAssure')); ?></p>
         <div class="dn-who">
+          <span class="dn-avatar"><?php echo $dn_img('portrait', 'dn-avatar-img', 'dnAltPortrait', 'user', '#14265C', '#1E4FA3', 709); ?></span>
           <div><b>“Kalaimamani” Dr. R. Sivaraman</b><span><?php echo esc_html($founder_role . ' · ' . $tr('dnWhoNote')); ?></span></div>
         </div>
         <button type="button" class="btn btn-gold" data-dn-focus><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> <?php echo esc_html($tr('dnStoryCta')); ?></button>
@@ -252,10 +334,16 @@ $wrapper_attrs = get_block_wrapper_attributes();
   <section class="dn-faq" id="faq">
     <div class="wrap">
       <h2><?php echo esc_html($tr('dnFaqH')); ?></h2>
-      <div class="dn-faq-list">
-        <?php for ($qi = 1; $qi <= 4; $qi++) : ?>
-          <details class="dn-q"><summary><?php echo esc_html($tr('dnQ' . $qi)); ?></summary><div class="a"><?php echo esc_html($tr('dnA' . $qi)); ?></div></details>
-        <?php endfor; ?>
+      <div class="dn-faq-grid">
+        <figure class="dn-faq-photo">
+          <?php echo $dn_img('faq', 'dn-faq-img', 'dnAltFaq', 'house', '#14265C', '#1E4FA3', 710); ?>
+          <figcaption><?php echo esc_html($dn_cap('faq', 'dnCapFaq')); ?></figcaption>
+        </figure>
+        <div class="dn-faq-list">
+          <?php for ($qi = 1; $qi <= 4; $qi++) : ?>
+            <details class="dn-q"><summary><?php echo esc_html($tr('dnQ' . $qi)); ?></summary><div class="a"><?php echo esc_html($tr('dnA' . $qi)); ?></div></details>
+          <?php endfor; ?>
+        </div>
       </div>
     </div>
   </section>

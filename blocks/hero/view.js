@@ -17,11 +17,21 @@
       });
     }
 
+    var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
     function start() {
       stop();
+      if (phoneMq && phoneMq.matches) return;
       if (!reduce && slides.length > 1) {
         timer = setInterval(function () { go(idx + 1); }, 5000);
       }
+    }
+    if (phoneMq) {
+      var onMqChange = function () {
+        if (phoneMq.matches) stop();
+        else start();
+      };
+      if (phoneMq.addEventListener) phoneMq.addEventListener('change', onMqChange);
+      else if (phoneMq.addListener) phoneMq.addListener(onMqChange);
     }
 
     function stop() {
