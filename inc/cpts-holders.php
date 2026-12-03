@@ -502,7 +502,13 @@ add_filter('render_block', function ($block_content, $block) {
         if ($url === '#equip') {
             echo '<button type="button" class="btn btn-navy btn-sm" style="align-self:flex-start" data-open-equip data-equip-title="' . esc_attr($title) . '" data-equip-body="' . esc_attr('[TBC] — ' . $cta) . '">' . esc_html($cta) . '</button>';
         } elseif ($url !== '') {
-            $href = (strpos($url, 'http') === 0) ? $url : home_url(aamet_lang_path($url));
+            if (strpos($url, 'http') === 0) {
+                $href = $url;
+            } elseif (function_exists('aamet_page_url')) {
+                $href = aamet_page_url(trim($url, '/'), $url);
+            } else {
+                $href = home_url($url);
+            }
             echo '<a class="btn btn-navy btn-sm" style="align-self:flex-start" href="' . esc_url($href) . '">' . esc_html($cta) . '</a>';
         }
         echo '</div></div>';
