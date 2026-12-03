@@ -106,6 +106,10 @@ function aamet_holder_column_content($col, $post_id) {
             echo get_the_post_thumbnail($post_id, [48, 48], ['style' => 'border-radius:4px;object-fit:cover;width:48px;height:48px']);
         } else {
             $def = (string) get_post_meta($post_id, '_aamet_default_photo', true);
+            if ($def === 'assets/images/people/Founder-cum-President.jpg') {
+                $def = 'assets/img/people/Founder-cum-President.jpg';
+                update_post_meta($post_id, '_aamet_default_photo', $def);
+            }
             if ($def !== '') {
                 $src = (strpos($def, 'http') === 0) ? $def : (get_template_directory_uri() . '/' . ltrim($def, '/'));
                 echo '<img src="' . esc_url($src) . '" alt="" width="48" height="48" style="border-radius:4px;object-fit:cover;width:48px;height:48px">';
@@ -282,6 +286,10 @@ function aamet_render_holder_media($post_id, $cls, $alt, $tbc_label, $fallback =
         $src = (string) get_the_post_thumbnail_url($post_id, 'large');
     } elseif ($post_id > 0) {
         $def = (string) get_post_meta($post_id, '_aamet_default_photo', true);
+        if ($def === 'assets/images/people/Founder-cum-President.jpg') {
+            $def = 'assets/img/people/Founder-cum-President.jpg';
+            update_post_meta($post_id, '_aamet_default_photo', $def);
+        }
         if ($def !== '') {
             $src = (strpos($def, 'http') === 0) ? $def : (get_template_directory_uri() . '/' . ltrim($def, '/'));
         }
@@ -341,7 +349,7 @@ function aamet_seed_holders_once() {
             ['key' => 'story1', 'title' => 'Story Collage 1 — Vocal & instrumental', 'desc' => 'dnAltS1', 'alt' => 'dnAltS1', 'glyph' => 'lotus', 'h1' => '#14265C', 'h2' => '#1E4FA3', 'seed' => 706, 'order' => 6],
             ['key' => 'story2', 'title' => 'Story Collage 2 — Manuscript heritage', 'desc' => 'dnAltS2', 'alt' => 'dnAltS2', 'glyph' => 'scroll', 'h1' => '#7A1F2B', 'h2' => '#D9A62E', 'seed' => 707, 'order' => 7],
             ['key' => 'story3', 'title' => 'Story Collage 3 — Vocational training', 'desc' => 'dnAltS3', 'alt' => 'dnAltS3', 'glyph' => 'users', 'h1' => '#0E5548', 'h2' => '#1E8FA3', 'seed' => 708, 'order' => 8],
-            ['key' => 'portrait', 'title' => 'Story Avatar — Founder portrait', 'desc' => 'dnAltPortrait', 'alt' => 'dnAltPortrait', 'glyph' => 'user', 'h1' => '#14265C', 'h2' => '#1E4FA3', 'seed' => 709, 'order' => 9, 'def' => 'assets/images/people/Founder-cum-President.jpg'],
+            ['key' => 'portrait', 'title' => 'Story Avatar — Founder portrait', 'desc' => 'dnAltPortrait', 'alt' => 'dnAltPortrait', 'glyph' => 'user', 'h1' => '#14265C', 'h2' => '#1E4FA3', 'seed' => 709, 'order' => 9, 'def' => 'assets/img/people/Founder-cum-President.jpg'],
             ['key' => 'faq', 'title' => 'FAQ Side Photo — Trust premises', 'desc' => 'dnCapFaq', 'alt' => 'dnAltFaq', 'glyph' => 'house', 'h1' => '#14265C', 'h2' => '#1E4FA3', 'seed' => 710, 'order' => 10],
         ];
         foreach ($dn_slots as $ds) {
