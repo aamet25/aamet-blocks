@@ -1,9 +1,14 @@
 (function () {
   'use strict';
   function initDonate(root) {
-    var UI = window.AAMET_UI || {};
-    var esc = UI.esc || function (s) { return String(s || ''); };
-    var toast = UI.toast || function () {};
+    function getUI() { return window.AAMET_UI || {}; }
+    function esc(s) { var fn = getUI().esc; return fn ? fn(s) : String(s || ''); }
+    function toast(msg) { var fn = getUI().toast; if (fn) fn(msg); }
+
+    var s = {};
+    var bank = {};
+    try { s = JSON.parse(root.getAttribute('data-strings') || '{}'); } catch (e) {}
+    try { bank = JSON.parse(root.getAttribute('data-bank') || '{}'); } catch (e) {}
 
     var amount = 1000;
     var method = 'upi';
@@ -21,9 +26,14 @@
 
     function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 
+    function impactFor(amt) {
+      var map = { 500: s.dnL500, 1000: s.dnL1000, 2500: s.dnL2500, 5000: s.dnL5000, 10000: s.dnL10000 };
+      return map[amt] || s.dnLCustom || ('Your ' + fmt(amt) + ' gift supports free music education & inclusion at AAMET.');
+    }
+
     function syncAmount() {
-      if (impactEl) impactEl.textContent = 'Your ' + fmt(amount) + ' gift supports free music education & inclusion at AAMET.';
-      if (submitBtn) submitBtn.textContent = 'Proceed to Give ' + fmt(amount) + ' →';
+      if (impactEl) impactEl.textContent = impactFor(amount);
+      if (submitBtn) submitBtn.textContent = (s.dnDonate || 'Donate {amt} securely').replace('{amt}', fmt(amount));
     }
 
     root.querySelectorAll('[data-amt]').forEach(function (btn) {
@@ -60,10 +70,10 @@
         if (bankBox) bankBox.classList.toggle('on', method === 'bank' || method === 'upi');
         if (payNote) {
           payNote.textContent = method === 'bank'
-            ? 'Transfer directly to the Trust bank account and share your UTR.'
+            ? (s.dnNoteBank || 'Transfer directly to the Trust bank account and share your UTR.')
             : (method === 'card'
-              ? 'Online payment gateway integration pending; please use UPI or Bank Transfer.'
-              : 'Scan the official Trust QR code or use UPI after generating your reference.');
+              ? (s.dnNoteCard || 'Online payment gateway integration pending; please use UPI or Bank Transfer.')
+              : (s.dnNoteUpi || 'Scan the official Trust QR code or use UPI after generating your reference.'));
         }
       });
     });
@@ -74,7 +84,15 @@
         var target = root.querySelector('[data-amt="' + v + '"]');
         if (target) target.click();
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        toast('Selected ' + fmt(v) + ' contribution.');
+        toast('<b>' + fmt(v) + '</b> ' + esc((s.dnGiveToast || '{amt} selected — complete the gift form').replace('{amt}', '')));
+      });
+    });
+
+    root.querySelectorAll('[data-dn-focus]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var h = root.querySelector('#dnCardH');
+        if (h && h.focus) h.focus();
       });
     });
 
@@ -112,25 +130,53 @@
       var now = new Date();
       var ref = 'AAMET-' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
       var anon = root.querySelector('#dnAnon') && root.querySelector('#dnAnon').checked;
-      var donorLabel = anon ? 'Anonymous donor' : name.value.trim();
+      var donorLabel = anon ? (s.dnAnonymous || 'Anonymous donor') : name.value.trim();
+      var mLabel = method === 'bank' ? (s.dnBank || 'Bank transfer') : (method === 'card' ? (s.dnCard || 'Card / NB') : (s.dnUpi || 'UPI'));
+      var vpa = bank.vpa && bank.vpa !== '[TBC]' ? bank.vpa : '';
+      var upiHref = vpa ? ('upi://pay?pa=' + encodeURIComponent(vpa) + '&pn=' + encodeURIComponent(bank.payee || 'AAMET') + '&am=' + encodeURIComponent(String(amount)) + '&cu=INR') : '';
 
       var done = document.createElement('div');
       done.className = 'dn-done';
-      done.innerHTML = '<h3>Reference Generated</h3>'
+      done.innerHTML = '<h3>' + esc(s.dnDoneH || 'Complete your donation') + '</h3>'
+        + '<p class="dn-sub">' + esc(s.dnDoneSub || '') + '</p>'
         + '<dl class="dn-sum">'
-        + '<dt>Reference</dt><dd>' + esc(ref) + '</dd>'
-        + '<dt>Amount</dt><dd>' + esc(fmt(amount)) + '</dd>'
-        + '<dt>Method</dt><dd>' + esc(method.toUpperCase()) + '</dd>'
-        + '<dt>Donor</dt><dd>' + esc(donorLabel) + '</dd>'
+        + '<dt>' + esc(s.dnRef || 'Reference code') + '</dt><dd><b>' + esc(ref) + '</b></dd>'
+        + '<dt>' + esc(s.dnAmount || 'Amount') + '</dt><dd><b>' + fmt(amount) + '</b></dd>'
+        + '<dt>' + esc(s.dnMethod || 'Method') + '</dt><dd>' + esc(mLabel) + '</dd>'
+        + '<dt>' + esc(s.dnDonor || 'Donor') + '</dt><dd>' + esc(donorLabel) + '</dd>'
+        + '<dt>' + esc(s.dnBankName || 'Account name') + '</dt><dd>' + esc(bank.payee || '') + '</dd>'
+        + '<dt>' + esc(s.dnBranch || 'Bank & branch') + '</dt><dd>' + esc(bank.bankAc || '') + '</dd>'
+        + '<dt>' + esc(s.dnUpiId || 'UPI ID') + '</dt><dd>' + esc(bank.vpa || '[TBC]') + '</dd>'
         + '</dl>'
-        + '<p style="font-size:.78rem;color:var(--text-muted)">Complete your transfer using the QR / bank details and share reference <b>' + esc(ref) + '</b> with the Trust office.</p>'
-        + '<button type="button" class="btn btn-navy" data-dn-reset style="margin-top:.8rem;width:100%;justify-content:center">← Make another donation</button>';
+        + '<div class="dn-actions" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'
+        + (upiHref ? '<a class="btn btn-gold btn-sm" href="' + esc(upiHref) + '">' + esc((s.dnUpiPay || 'Pay {amt} with UPI app').replace('{amt}', fmt(amount))) + '</a>' : '')
+        + '<button type="button" class="btn btn-navy btn-sm" data-dn-copy>' + esc(s.dnCopy || 'Copy all details') + '</button>'
+        + '<a class="btn btn-alt btn-sm" href="https://wa.me/917358697514?text=' + encodeURIComponent('AAMET Donation ' + ref + ' (' + fmt(amount) + ')') + '" target="_blank" rel="noopener">' + esc(s.dnWa || 'Confirm on WhatsApp') + '</a>'
+        + '<button type="button" class="btn btn-alt btn-sm" data-dn-reset>' + esc(s.dnAgain || '← Make another donation') + '</button>'
+        + '</div>';
 
-      form.style.display = 'none';
-      card.appendChild(done);
+      var bodyWrap = root.querySelector('#dnCardBody') || card;
+      var origChildren = Array.prototype.slice.call(bodyWrap.children);
+      origChildren.forEach(function (ch) { ch.style.display = 'none'; });
+      bodyWrap.appendChild(done);
+
+      done.querySelector('[data-dn-copy]').addEventListener('click', function () {
+        var txt = [
+          'Ref: ' + ref,
+          'Amount: ' + fmt(amount),
+          'Payee: ' + (bank.payee || ''),
+          'Bank: ' + (bank.bankAc || ''),
+          'UPI: ' + (bank.vpa || '[TBC]')
+        ].join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+        toast(esc(s.dnCopied || 'Details copied'));
+      });
+
       done.querySelector('[data-dn-reset]').addEventListener('click', function () {
         done.remove();
-        form.style.display = '';
+        origChildren.forEach(function (ch) { ch.style.display = ''; });
       });
     });
   }

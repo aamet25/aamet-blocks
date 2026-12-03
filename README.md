@@ -55,3 +55,6 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 
 ## Contact Anchor Contract (Phase 14)
 - `/contact/#address`, `/contact/#phone`, `/contact/#hours`, and `/contact/#map` jump directly to the corresponding Contact sections.
+
+## Donate Anchor Contract (Phase 15)
+- `/donate/#donate-hero`, `/donate/#impact`, `/donate/#story`, `/donate/#certificates`, and `/donate/#faq` jump to the respective Donate sections.
