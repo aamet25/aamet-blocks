@@ -9,7 +9,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$masthead = isset($attributes['masthead']) ? $attributes['masthead'] : 'overlay';
+$masthead    = isset($attributes['masthead']) ? $attributes['masthead'] : 'overlay';
+$autoplay    = !isset($attributes['autoplay']) || (bool) $attributes['autoplay'];
+$show_dots   = !isset($attributes['showDots']) || (bool) $attributes['showDots'];
+$show_arrows = !isset($attributes['showArrows']) || (bool) $attributes['showArrows'];
 $slides   = [];
 if (!empty($attributes['slidesJson'])) {
     $decoded = json_decode((string) $attributes['slidesJson'], true);
@@ -90,7 +93,7 @@ $aamet_id      = aamet_get_identity();
 $wrapper_attrs = get_block_wrapper_attributes(['class' => 'herowrap']);
 $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அறக்கட்டளை சமூக ஊடகங்கள்', 'hi' => 'ट्रस्ट सोशल मीडिया']);
 ?>
-<section <?php echo $wrapper_attrs; ?> id="s1" data-aamet-hero>
+<section <?php echo $wrapper_attrs; ?> id="s1" data-aamet-hero data-autoplay="<?php echo $autoplay ? '1' : '0'; ?>">
   <?php if ($masthead === 'overlay') : ?>
   <div class="hero-mast" aria-hidden="false">
     <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
@@ -131,16 +134,20 @@ $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அற�
       </div>
     <?php endforeach; ?>
 
+    <?php if ($show_dots) : ?>
     <div class="dots" id="dots">
       <?php foreach ($slides as $i => $s) : ?>
         <button type="button" class="dot<?php echo $i === 0 ? ' active' : ''; ?>" data-slide="<?php echo (int) $i; ?>" aria-label="Go to slide <?php echo (int) ($i + 1); ?>"></button>
       <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 
+    <?php if ($show_arrows) : ?>
     <div class="slider-ctrl">
       <button type="button" class="sbtn" data-hero-act="prev" aria-label="Previous slide"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
       <button type="button" class="sbtn" data-hero-act="next" aria-label="Next slide"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
+    <?php endif; ?>
   </div>
 
   <div class="rail-mobile" role="navigation" aria-label="<?php echo esc_attr($follow_label); ?>"></div>

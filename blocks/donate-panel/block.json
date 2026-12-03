@@ -2,10 +2,21 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "aamet/donate-panel",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "AAMET Donate Panel",
   "category": "aamet",
-  "description": "One-time giving gift tiers, validation, UPI/Bank/QR transfer details, impact cards, and statutory certificates.",
+  "description": "One-time giving gift tiers, validation, UPI/Bank/QR transfer details, and statutory receipt.",
+  "attributes": {
+    "mode": { "type": "string", "default": "card" },
+    "tiers": { "type": "string", "default": "500,1000,2500,5000,10000" },
+    "allowCustom": { "type": "boolean", "default": true },
+    "showQr": { "type": "boolean", "default": true },
+    "showBankDetails": { "type": "boolean", "default": true },
+    "receiptNoteEn": { "type": "string", "default": "" },
+    "receiptNoteTa": { "type": "string", "default": "" },
+    "receiptNoteHi": { "type": "string", "default": "" },
+    "upiNote": { "type": "string", "default": "" }
+  },
   "supports": {
     "html": false,
     "lock": true

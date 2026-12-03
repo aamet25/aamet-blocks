@@ -2,6 +2,15 @@
 
 WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical & Educational Trust (`aametngopy.org.in`).
 
+## Where do I edit what?
+
+| Content Home | What Lives Here | Pages / Screens |
+|---|---|---|
+| **1. Page Blocks (Block Editor)** | Headings, paragraphs, leads, chips, impact cards, story prose, certificates, FAQs, contact tiles, policies, sitemap lists, course details | Home, About (Vision & Mission, Authorities), Academics (Programmes, 8 Courses, Admission), Contact, Donate, Policies, Sitemap |
+| **2. wp-admin CPT Menus & AAMET Order** | Hero Slides, Gurus, Faculty, Notices, Activities, Gallery Albums, Folders, Documents, Donate Photos, Facilities + drag-and-drop ordering | Home, About Bio, Faculty, Facilities, Activities, Notifications, Gallery, Library, Archives, Publications, Inclusion, Learn-Swayam, Donate photos |
+| **3. Block Sidebar (`InspectorControls`)** | Display-only settings: notice category/limit/order, activity status bucket/search toggle, explorer tree/default folder, gallery mode/default category, people variant/order, hero masthead/autoplay/dots/arrows, stats columns/icons, donate tiers/custom/QR/receipt line | Any page containing an `aamet/*` block (select the block in the editor) |
+| **4. Site Settings Tabs** | Trust Identity (names, reg nos, logos, mottos), Contact (phones, WhatsApp, emails, address, map), Social Links, Donation (bank, UPI VPA, QR), Page Controls | Site-wide Header, Footer, Rail, Enquiry/Feedback forms, Donate transfer card |
+
 ## Query & Integration Contracts
 
 ### Activities → Gallery Album Link Contract (Phase 5 → Gallery Phase)

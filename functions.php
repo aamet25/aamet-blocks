@@ -190,6 +190,41 @@ function aamet_blocks_editor_assets() {
             filemtime($ed_path),
             true
         );
+        $cnt = static function ($pt) {
+            $c = wp_count_posts($pt);
+            return isset($c->publish) ? (int) $c->publish : 0;
+        };
+        wp_localize_script('aamet-block-editor', 'AAMET_EDITOR_INFO', [
+            'counts' => [
+                'slides'       => $cnt('aamet_slide'),
+                'gurus'        => $cnt('aamet_guru'),
+                'faculty'      => $cnt('aamet_faculty'),
+                'notices'      => $cnt('aamet_notice'),
+                'activities'   => $cnt('aamet_activity'),
+                'albums'       => $cnt('aamet_album'),
+                'folders'      => $cnt('aamet_folder'),
+                'docs'         => $cnt('aamet_doc'),
+                'donatePhotos' => $cnt('aamet_donate_photo'),
+                'facilities'   => $cnt('aamet_facility'),
+            ],
+            'urls' => [
+                'slides'           => admin_url('edit.php?post_type=aamet_slide'),
+                'gurus'            => admin_url('edit.php?post_type=aamet_guru'),
+                'faculty'          => admin_url('edit.php?post_type=aamet_faculty'),
+                'notices'          => admin_url('edit.php?post_type=aamet_notice'),
+                'activities'       => admin_url('edit.php?post_type=aamet_activity'),
+                'albums'           => admin_url('edit.php?post_type=aamet_album'),
+                'folders'          => admin_url('edit.php?post_type=aamet_folder'),
+                'docs'             => admin_url('edit.php?post_type=aamet_doc'),
+                'donatePhotos'     => admin_url('edit.php?post_type=aamet_donate_photo'),
+                'order'            => admin_url('admin.php?page=aamet-order'),
+                'settingsIdentity' => admin_url('admin.php?page=aamet-content&tab=identity'),
+                'settingsDonation' => admin_url('admin.php?page=aamet-content&tab=donation'),
+                'settingsContact'  => admin_url('admin.php?page=aamet-content&tab=contact'),
+                'settingsControls' => admin_url('admin.php?page=aamet-content&tab=page_controls'),
+                'media'            => admin_url('upload.php'),
+            ],
+        ]);
     }
 }
 add_action('enqueue_block_editor_assets', 'aamet_blocks_editor_assets');

@@ -1149,3 +1149,40 @@ function aamet_handle_phase17_p17_seed() {
     exit;
 }
 add_action('admin_post_aamet_phase17_p17_seed', 'aamet_handle_phase17_p17_seed');
+
+/**
+ * One-time guarded sync for Editor Granularity Pass (Donate, Admission, Sitemap across EN/TA/HI).
+ */
+function aamet_sync_granularity_pages_once() {
+    if (get_option('aamet_granularity_seeded_v1')) {
+        return;
+    }
+    $map = [
+        ['slug' => 'donate',       'file' => __DIR__ . '/donate-seed/donate_en.html'],
+        ['slug' => 'donate-ta',    'file' => __DIR__ . '/donate-seed/donate_ta.html'],
+        ['slug' => 'donate-hi',    'file' => __DIR__ . '/donate-seed/donate_hi.html'],
+        ['slug' => 'admission',    'file' => __DIR__ . '/academics-seed/acad_admission_en.html'],
+        ['slug' => 'admission-ta', 'file' => __DIR__ . '/academics-seed/acad_admission_ta.html'],
+        ['slug' => 'admission-hi', 'file' => __DIR__ . '/academics-seed/acad_admission_hi.html'],
+        ['slug' => 'sitemap',      'file' => __DIR__ . '/p17-seed/sitemap_en.html'],
+        ['slug' => 'sitemap-ta',   'file' => __DIR__ . '/p17-seed/sitemap_ta.html'],
+        ['slug' => 'sitemap-hi',   'file' => __DIR__ . '/p17-seed/sitemap_hi.html'],
+    ];
+    foreach ($map as $item) {
+        if (!file_exists($item['file'])) continue;
+        $pages = get_posts([
+            'post_type'      => 'page',
+            'name'           => $item['slug'],
+            'post_status'    => ['publish', 'draft'],
+            'posts_per_page' => 1,
+        ]);
+        if (!empty($pages)) {
+            wp_update_post([
+                'ID'           => $pages[0]->ID,
+                'post_content' => (string) file_get_contents($item['file']),
+            ]);
+        }
+    }
+    update_option('aamet_granularity_seeded_v1', 1);
+}
+add_action('admin_init', 'aamet_sync_granularity_pages_once', 30);

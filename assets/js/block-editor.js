@@ -6,23 +6,45 @@
   var registerBlockType = wp.blocks.registerBlockType;
   var useBlockProps = wp.blockEditor.useBlockProps;
   var InspectorControls = wp.blockEditor.InspectorControls;
-  var PanelBody = wp.components && wp.components.PanelBody;
-  var TextControl = wp.components && wp.components.TextControl;
-  var TextareaControl = wp.components && wp.components.TextareaControl;
-  var SelectControl = wp.components && wp.components.SelectControl;
+  var C = wp.components || {};
+  var PanelBody = C.PanelBody;
+  var TextControl = C.TextControl;
+  var SelectControl = C.SelectControl;
+  var ToggleControl = C.ToggleControl;
+  var RangeControl = C.RangeControl;
+  var ExternalLink = C.ExternalLink;
 
-  function makePlaceholder(title, desc, badge, extraControls) {
+  var INFO = window.AAMET_EDITOR_INFO || { counts: {}, urls: {} };
+  var CNT = INFO.counts || {};
+  var URLS = INFO.urls || {};
+
+  function num(n, fallback) {
+    return typeof n === 'number' ? n : (fallback || 0);
+  }
+
+  function makePlaceholder(title, summaryFn, badge, manageFn, extraControls) {
     return function (props) {
       var blockProps = useBlockProps({ className: 'aamet-editor-placeholder' });
+      var summary = typeof summaryFn === 'function' ? summaryFn(props) : String(summaryFn || '');
+      var manage = typeof manageFn === 'function' ? manageFn(props) : manageFn;
       var children = [
         el('span', { className: 'aamet-ep-badge', key: 'b' }, badge || 'AAMET Block'),
         el('strong', { key: 't' }, title),
-        el('small', { key: 'd' }, desc)
+        el('small', { key: 'd' }, summary)
       ];
+      if (manage && manage.href) {
+        children.push(
+          el('div', { key: 'lk', style: { marginTop: '6px' } },
+            ExternalLink
+              ? el(ExternalLink, { href: manage.href }, manage.label || 'Manage content')
+              : el('a', { href: manage.href, target: '_blank', rel: 'noopener noreferrer' }, (manage.label || 'Manage content') + ' →')
+          )
+        );
+      }
       if (extraControls && InspectorControls && PanelBody) {
         children.unshift(
           el(InspectorControls, { key: 'ic' },
-            el(PanelBody, { title: title + ' Settings', initialOpen: true }, extraControls(props))
+            el(PanelBody, { title: title + ' Display Settings', initialOpen: true }, extraControls(props))
           )
         );
       }
@@ -31,35 +53,58 @@
   }
 
   registerBlockType('aamet/site-header', {
-    edit: makePlaceholder('AAMET Site Header', 'Utility strip, mirrored masthead, teal nav, and social rail.', 'Shell')
+    edit: makePlaceholder(
+      'AAMET Site Header',
+      function () { return 'Utility strip, mirrored masthead, primary navigation, and social rail.'; },
+      'Shell',
+      { href: URLS.settingsIdentity, label: 'Manage Identity & Social in Site Settings' }
+    )
   });
 
   registerBlockType('aamet/site-footer', {
-    edit: makePlaceholder('AAMET Site Footer', 'Donate band, 4-column mega footer, bottom bar, and shared modals.', 'Shell')
+    edit: makePlaceholder(
+      'AAMET Site Footer',
+      function () { return 'Donate CTA band, 4-column mega footer, bottom bar, and shared modals.'; },
+      'Shell',
+      { href: URLS.settingsContact, label: 'Manage Contact & Identity in Site Settings' }
+    )
   });
 
   registerBlockType('aamet/hero', {
     edit: makePlaceholder(
-      'Hero Slider & Overlay Masthead',
-      '8:3 hero slider with 5s autoplay, dots, arrows, pause control, and optional overlay masthead.',
-      'aamet/hero',
+      'Hero Slider & Masthead',
       function (props) {
+        var mode = (props.attributes.masthead || 'overlay') === 'overlay' ? 'Overlay masthead' : 'Slider only';
+        return num(CNT.slides) + ' slides · ' + mode + ' · 8:3 no-crop';
+      },
+      'aamet/hero',
+      { href: URLS.slides, label: 'Manage Hero Slides' },
+      function (props) {
+        var a = props.attributes;
         return [
-          SelectControl && el(SelectControl, {
+          ToggleControl && el(ToggleControl, {
             key: 'm',
-            label: 'Masthead Mode',
-            value: props.attributes.masthead || 'overlay',
-            options: [
-              { label: 'Overlay (Home)', value: 'overlay' },
-              { label: 'None (Use white masthead)', value: 'none' }
-            ],
-            onChange: function (v) { props.setAttributes({ masthead: v }); }
+            label: 'Overlay Masthead (Home)',
+            checked: (a.masthead || 'overlay') === 'overlay',
+            onChange: function (v) { props.setAttributes({ masthead: v ? 'overlay' : 'none' }); }
           }),
-          TextareaControl && el(TextareaControl, {
-            key: 's',
-            label: 'Slides JSON',
-            value: props.attributes.slidesJson || '',
-            onChange: function (v) { props.setAttributes({ slidesJson: v }); }
+          ToggleControl && el(ToggleControl, {
+            key: 'ap',
+            label: 'Autoplay (Desktop >700px)',
+            checked: a.autoplay !== false,
+            onChange: function (v) { props.setAttributes({ autoplay: !!v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'dt',
+            label: 'Show Slide Dots',
+            checked: a.showDots !== false,
+            onChange: function (v) { props.setAttributes({ showDots: !!v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'ar',
+            label: 'Show Prev/Next Arrows',
+            checked: a.showArrows !== false,
+            onChange: function (v) { props.setAttributes({ showArrows: !!v }); }
           })
         ];
       }
@@ -69,8 +114,9 @@
   registerBlockType('aamet/ticker', {
     edit: makePlaceholder(
       'Flash News Ticker',
-      'Continuous dual-copy marquee with pause button and See-all link.',
+      function () { return num(CNT.notices) + ' notices · Continuous always-on marquee'; },
       'aamet/ticker',
+      { href: URLS.notices, label: 'Manage Notices' },
       function (props) {
         return [
           TextControl && el(TextControl, {
@@ -78,12 +124,114 @@
             label: 'See All URL',
             value: props.attributes.seeAllUrl || '/notifications/',
             onChange: function (v) { props.setAttributes({ seeAllUrl: v }); }
+          })
+        ];
+      }
+    )
+  });
+
+  registerBlockType('aamet/notice-list', {
+    edit: makePlaceholder(
+      'Notice List (CPT)',
+      function (props) {
+        var a = props.attributes;
+        var ly = a.layout || 'band';
+        if (ly === 'tabs') return num(CNT.notices) + ' notices · 6-tab board';
+        var cat = (a.cat || 'events').toUpperCase();
+        var lim = a.limit || 4;
+        return lim + ' latest ' + cat + ' notices (' + num(CNT.notices) + ' total published)';
+      },
+      'aamet/notice-list',
+      { href: URLS.notices, label: 'Manage Notices' },
+      function (props) {
+        var a = props.attributes;
+        return [
+          SelectControl && el(SelectControl, {
+            key: 'ly',
+            label: 'Layout',
+            value: a.layout || 'band',
+            options: [
+              { label: '3-Column Home Band', value: 'band' },
+              { label: 'Single Category Column', value: 'column' },
+              { label: '6-Tab Notice Board', value: 'tabs' }
+            ],
+            onChange: function (v) { props.setAttributes({ layout: v }); }
           }),
-          TextareaControl && el(TextareaControl, {
-            key: 'i',
-            label: 'Items JSON',
-            value: props.attributes.itemsJson || '',
-            onChange: function (v) { props.setAttributes({ itemsJson: v }); }
+          SelectControl && el(SelectControl, {
+            key: 'ct',
+            label: 'Category (Column mode)',
+            value: a.cat || 'events',
+            options: [
+              { label: 'Programmes & Events', value: 'events' },
+              { label: 'Recruitment', value: 'recruitment' },
+              { label: 'Learn-Swayam Releases', value: 'releases' },
+              { label: 'Admissions', value: 'admissions' }
+            ],
+            onChange: function (v) { props.setAttributes({ cat: v }); }
+          }),
+          RangeControl && el(RangeControl, {
+            key: 'lm',
+            label: 'Notices per column',
+            value: a.limit || 4,
+            min: 1,
+            max: 20,
+            onChange: function (v) { props.setAttributes({ limit: v }); }
+          }),
+          SelectControl && el(SelectControl, {
+            key: 'or',
+            label: 'Date Order',
+            value: a.order || 'desc',
+            options: [
+              { label: 'Newest first', value: 'desc' },
+              { label: 'Oldest first', value: 'asc' }
+            ],
+            onChange: function (v) { props.setAttributes({ order: v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'sa',
+            label: 'Show "See all" link',
+            checked: a.showSeeAll !== false,
+            onChange: function (v) { props.setAttributes({ showSeeAll: !!v }); }
+          })
+        ];
+      }
+    )
+  });
+
+  registerBlockType('aamet/activity-list', {
+    edit: makePlaceholder(
+      'Activity List (CPT)',
+      function (props) {
+        var st = (props.attributes.status || 'now').toUpperCase();
+        return num(CNT.activities) + ' activities · Bucket: ' + st;
+      },
+      'aamet/activity-list',
+      { href: URLS.activities, label: 'Manage Activities' },
+      function (props) {
+        var a = props.attributes;
+        return [
+          SelectControl && el(SelectControl, {
+            key: 'st',
+            label: 'Status Bucket',
+            value: a.status || 'now',
+            options: [
+              { label: 'Happening Now', value: 'now' },
+              { label: 'Upcoming', value: 'upcoming' },
+              { label: 'Past Activities', value: 'past' }
+            ],
+            onChange: function (v) { props.setAttributes({ status: v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'ss',
+            label: 'Show Search Box (Past)',
+            checked: a.showSearch !== false,
+            onChange: function (v) { props.setAttributes({ showSearch: !!v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'sc',
+            label: 'Show Category Filter (Past)',
+            checked: a.showCatFilter !== false,
+            onChange: function (v) { props.setAttributes({ showCatFilter: !!v }); }
           })
         ];
       }
@@ -93,25 +241,24 @@
   registerBlockType('aamet/explorer', {
     edit: makePlaceholder(
       'Folder & Document Explorer',
-      'Folders and documents are managed in the Folders and Documents admin menus. Renders interactive tree, search, and paginated reader on front-end.',
-      'aamet/explorer',
       function (props) {
+        var key = props.attributes.explorer || props.attributes.panelKey || 'explorer';
+        return 'Tree: ' + key + ' · ' + num(CNT.folders) + ' folders · ' + num(CNT.docs) + ' documents';
+      },
+      'aamet/explorer',
+      { href: URLS.folders, label: 'Manage Folders & Docs' },
+      function (props) {
+        var a = props.attributes;
         return [
-          TextControl && el(TextControl, {
-            key: 'ti',
-            label: 'Explorer Title',
-            value: props.attributes.title || 'Explorer',
-            onChange: function (v) { props.setAttributes({ title: v }); }
-          }),
           SelectControl && el(SelectControl, {
             key: 'ex',
-            label: 'Explorer Term (aamet_explorer)',
-            value: props.attributes.explorer || props.attributes.panelKey || '',
+            label: 'Explorer Tree Key',
+            value: a.explorer || a.panelKey || '',
             options: [
               { label: '(Auto from panelKey)', value: '' },
               { label: 'Library — Tamil Music', value: 'lib-tamil' },
-              { label: 'Library — Elements', value: 'lib-elements' },
-              { label: 'Library — Sanskrit', value: 'lib-sanskrit' },
+              { label: 'Library — Musical Elements', value: 'lib-elements' },
+              { label: 'Library — Sanskrit Works', value: 'lib-sanskrit' },
               { label: 'Learn-Swayam — Modules', value: 'sw-modules' },
               { label: 'Learn-Swayam — Recordings', value: 'sw-recordings' },
               { label: 'Learn-Swayam — Lectures', value: 'sw-lectures' },
@@ -123,21 +270,17 @@
             ],
             onChange: function (v) { props.setAttributes({ explorer: v }); }
           }),
-          SelectControl && el(SelectControl, {
-            key: 'sr',
-            label: 'Data Source',
-            value: props.attributes.source || 'cpt',
-            options: [
-              { label: 'WordPress Folders & Docs CPTs (default)', value: 'cpt' },
-              { label: 'Legacy JSON attribute (emergency fallback)', value: 'json' }
-            ],
-            onChange: function (v) { props.setAttributes({ source: v }); }
+          TextControl && el(TextControl, {
+            key: 'df',
+            label: 'Default Folder Slug (optional)',
+            value: a.defaultFolder || '',
+            onChange: function (v) { props.setAttributes({ defaultFolder: v }); }
           }),
-          TextareaControl && el(TextareaControl, {
-            key: 'da',
-            label: 'Legacy Tree Data (JSON fallback)',
-            value: props.attributes.data || '',
-            onChange: function (v) { props.setAttributes({ data: v }); }
+          ToggleControl && el(ToggleControl, {
+            key: 'ss',
+            label: 'Show Search Box',
+            checked: a.showSearch !== false,
+            onChange: function (v) { props.setAttributes({ showSearch: !!v }); }
           })
         ];
       }
@@ -147,62 +290,206 @@
   registerBlockType('aamet/gallery', {
     edit: makePlaceholder(
       'Gallery Drill-Down',
-      'Reads aamet_album CPTs directly: Category tabs, Year -> Month -> Event -> Photos/Videos + Lightbox.',
-      'aamet/gallery'
-    )
-  });
-
-  registerBlockType('aamet/donate-panel', {
-    edit: makePlaceholder(
-      'Donate Panel (12A / 80G / CSR-1)',
-      'Gift tiers, validation, UPI/Bank/QR transfer box, impact cards, and statutory certificates.',
-      'aamet/donate-panel'
-    )
-  });
-
-  registerBlockType('aamet/notice-list', {
-    edit: makePlaceholder(
-      'Notice List (CPT)',
-      'Reads aamet_notice CPTs directly via WP_Query. Supports 3-column PU band or 6-tab notice board.',
-      'aamet/notice-list',
       function (props) {
+        var a = props.attributes;
+        var mode = (a.variant || 'drill') === 'home-albums' ? 'Home 3-album cards' : 'Full Year/Month/Event drill-down';
+        return num(CNT.albums) + ' albums · ' + mode;
+      },
+      'aamet/gallery',
+      { href: URLS.albums, label: 'Manage Gallery Albums' },
+      function (props) {
+        var a = props.attributes;
         return [
           SelectControl && el(SelectControl, {
-            key: 'ly',
-            label: 'Layout',
-            value: props.attributes.layout || 'band',
+            key: 'vr',
+            label: 'Display Mode',
+            value: a.variant || 'drill',
             options: [
-              { label: '3-Column Home Band (PU)', value: 'band' },
-              { label: '6-Tab Notice Board', value: 'tabs' }
+              { label: 'Full Drill-Down (Gallery page)', value: 'drill' },
+              { label: 'Home Album Cards', value: 'home-albums' }
             ],
-            onChange: function (v) { props.setAttributes({ layout: v }); }
+            onChange: function (v) { props.setAttributes({ variant: v }); }
+          }),
+          SelectControl && el(SelectControl, {
+            key: 'dc',
+            label: 'Default Category (Drill-down)',
+            value: a.defaultCategory || 'all',
+            options: [
+              { label: 'All Categories', value: 'all' },
+              { label: 'Guru / Swathi Pooja', value: 'pooja' },
+              { label: 'Government Functions', value: 'govt' },
+              { label: 'Local Functions', value: 'local' }
+            ],
+            onChange: function (v) { props.setAttributes({ defaultCategory: v }); }
+          }),
+          RangeControl && el(RangeControl, {
+            key: 'lm',
+            label: 'Cards Limit (Home mode)',
+            value: a.limit || 3,
+            min: 1,
+            max: 3,
+            onChange: function (v) { props.setAttributes({ limit: v }); }
           })
         ];
       }
     )
   });
 
-  registerBlockType('aamet/activity-list', {
+  registerBlockType('aamet/people-grid', {
     edit: makePlaceholder(
-      'Activity List (CPT)',
-      'Reads aamet_activity CPTs directly via WP_Query. Live Happening Now / Upcoming (3:4 poster + ICS) / Past tabs.',
-      'aamet/activity-list'
+      'People Grid (Gurus / Faculty / Authorities)',
+      function (props) {
+        var v = props.attributes.variant || 'gurus';
+        if (v.indexOf('faculty') !== -1) return num(CNT.faculty) + ' faculty members · Variant: ' + v;
+        if (v === 'authorities') return '4 office cards · Variant: authorities';
+        return num(CNT.gurus) + ' gurus · Variant: ' + v;
+      },
+      'aamet/people-grid',
+      function (props) {
+        var v = props.attributes.variant || 'gurus';
+        if (v.indexOf('faculty') !== -1) return { href: URLS.faculty, label: 'Manage Faculty' };
+        if (v === 'authorities') return { href: URLS.settingsIdentity, label: 'Manage Authorities' };
+        return { href: URLS.gurus, label: 'Manage Gurus' };
+      },
+      function (props) {
+        var a = props.attributes;
+        return [
+          SelectControl && el(SelectControl, {
+            key: 'vr',
+            label: 'Variant',
+            value: a.variant || 'gurus',
+            options: [
+              { label: 'Gurus Grid (About)', value: 'gurus' },
+              { label: 'Gurus Strip (Home)', value: 'gurus-strip' },
+              { label: 'Trust Authorities (2x2)', value: 'authorities' },
+              { label: 'Faculty Grid', value: 'faculty' },
+              { label: 'Faculty Strip (Home)', value: 'faculty-strip' }
+            ],
+            onChange: function (v) { props.setAttributes({ variant: v }); }
+          }),
+          SelectControl && el(SelectControl, {
+            key: 'or',
+            label: 'Order',
+            value: a.order || 'menu_order',
+            options: [
+              { label: 'AAMET Order (Drag & Drop)', value: 'menu_order' },
+              { label: 'Alphabetical (Title)', value: 'title' }
+            ],
+            onChange: function (v) { props.setAttributes({ order: v }); }
+          })
+        ];
+      }
     )
   });
 
   registerBlockType('aamet/stats-band', {
     edit: makePlaceholder(
       'Trust Stats Band',
-      'Dark counters band displaying verified Trust sitemap facts (6 Gurus, 9 Works, 6 Trades, 4 Streams).',
-      'aamet/stats-band'
+      function (props) {
+        var cols = props.attributes.columns || 4;
+        return '4 Trust counters (6 / 9 / 6 / 4) · ' + cols + ' columns';
+      },
+      'aamet/stats-band',
+      { href: URLS.settingsIdentity, label: 'Manage Identity in Site Settings' },
+      function (props) {
+        var a = props.attributes;
+        return [
+          SelectControl && el(SelectControl, {
+            key: 'cl',
+            label: 'Columns',
+            value: String(a.columns || 4),
+            options: [
+              { label: '4 Columns (Desktop)', value: '4' },
+              { label: '2 Columns', value: '2' }
+            ],
+            onChange: function (v) { props.setAttributes({ columns: parseInt(v, 10) || 4 }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'ic',
+            label: 'Show Icons',
+            checked: a.showIcons !== false,
+            onChange: function (v) { props.setAttributes({ showIcons: !!v }); }
+          })
+        ];
+      }
+    )
+  });
+
+  registerBlockType('aamet/donate-panel', {
+    edit: makePlaceholder(
+      'Donate Form & Transfer Card',
+      function (props) {
+        var a = props.attributes;
+        var t = (a.tiers || '500,1000,2500,5000,10000').split(',').filter(Boolean).map(function (x) { return '₹' + x.trim(); }).join(', ');
+        var custom = a.allowCustom !== false ? ' + Other' : '';
+        return 'Tiers: ' + t + custom + ' · ' + num(CNT.donatePhotos) + ' photo slots';
+      },
+      'aamet/donate-panel',
+      { href: URLS.settingsDonation, label: 'Manage Bank / UPI / QR in Site Settings' },
+      function (props) {
+        var a = props.attributes;
+        return [
+          TextControl && el(TextControl, {
+            key: 'tr',
+            label: 'Tier Amounts (comma-separated ₹)',
+            value: a.tiers || '500,1000,2500,5000,10000',
+            onChange: function (v) { props.setAttributes({ tiers: v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'ac',
+            label: 'Allow Custom Amount ("Other")',
+            checked: a.allowCustom !== false,
+            onChange: function (v) { props.setAttributes({ allowCustom: !!v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'qr',
+            label: 'Show QR Code',
+            checked: a.showQr !== false,
+            onChange: function (v) { props.setAttributes({ showQr: !!v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            key: 'bk',
+            label: 'Show Bank & UPI Details',
+            checked: a.showBankDetails !== false,
+            onChange: function (v) { props.setAttributes({ showBankDetails: !!v }); }
+          }),
+          TextControl && el(TextControl, {
+            key: 'rne',
+            label: 'Receipt Line Override (EN)',
+            value: a.receiptNoteEn || '',
+            onChange: function (v) { props.setAttributes({ receiptNoteEn: v }); }
+          }),
+          TextControl && el(TextControl, {
+            key: 'rnt',
+            label: 'Receipt Line Override (TA)',
+            value: a.receiptNoteTa || '',
+            onChange: function (v) { props.setAttributes({ receiptNoteTa: v }); }
+          }),
+          TextControl && el(TextControl, {
+            key: 'rnh',
+            label: 'Receipt Line Override (HI)',
+            value: a.receiptNoteHi || '',
+            onChange: function (v) { props.setAttributes({ receiptNoteHi: v }); }
+          }),
+          TextControl && el(TextControl, {
+            key: 'un',
+            label: 'UPI Note Override',
+            value: a.upiNote || '',
+            onChange: function (v) { props.setAttributes({ upiNote: v }); }
+          })
+        ];
+      }
     )
   });
 
   registerBlockType('aamet/enquiry-form', {
     edit: makePlaceholder(
       'Admission & Contact Enquiry Form',
-      'Posts to admin-post.php (aamet_enquiry) with nonce, honeypot, signed time-trap, and client validation.',
+      function (props) {
+        return (props.attributes.kind || 'enq') === 'ct' ? 'Contact enquiry mode (nonce + honeypot)' : 'Admission enquiry mode (8 courses + nonce + honeypot)';
+      },
       'aamet/enquiry-form',
+      { href: URLS.settingsContact, label: 'Manage Contact in Site Settings' },
       function (props) {
         return [
           SelectControl && el(SelectControl, {
@@ -223,37 +510,9 @@
   registerBlockType('aamet/feedback-form', {
     edit: makePlaceholder(
       'Website Feedback Form',
-      'Posts to admin-post.php (aamet_feedback) with nonce, honeypot, signed time-trap, and client validation.',
-      'aamet/feedback-form'
-    )
-  });
-
-  registerBlockType('aamet/people-grid', {
-    edit: makePlaceholder(
-      'People Grid (Gurus / Authorities / Faculty)',
-      'Renders gurus, authorities, or faculty cards from JSON attributes with biography modal.',
-      'aamet/people-grid',
-      function (props) {
-        return [
-          SelectControl && el(SelectControl, {
-            key: 'vr',
-            label: 'Variant',
-            value: props.attributes.variant || 'gurus',
-            options: [
-              { label: 'Gurus Strip', value: 'gurus' },
-              { label: 'Trust Authorities', value: 'authorities' },
-              { label: 'Faculty Grid', value: 'faculty' }
-            ],
-            onChange: function (v) { props.setAttributes({ variant: v }); }
-          }),
-          TextareaControl && el(TextareaControl, {
-            key: 'it',
-            label: 'People JSON',
-            value: props.attributes.itemsJson || '',
-            onChange: function (v) { props.setAttributes({ itemsJson: v }); }
-          })
-        ];
-      }
+      function () { return 'Submissions saved to Feedback CPT & emailed to Trust.'; },
+      'aamet/feedback-form',
+      { href: URLS.settingsContact, label: 'Manage Contact in Site Settings' }
     )
   });
 })(window.wp);

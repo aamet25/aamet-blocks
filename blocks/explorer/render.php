@@ -137,8 +137,10 @@ $str_all = [
 ];
 $t = $str_all[$lang] ?? $str_all['en'];
 
-$folder_param = isset($_GET['folder']) ? sanitize_text_field(wp_unslash($_GET['folder'])) : '';
-$wrapper_attrs = get_block_wrapper_attributes(['class' => 'ar-folder-view']);
+$default_folder = !empty($attributes['defaultFolder']) ? sanitize_text_field((string) $attributes['defaultFolder']) : '';
+$show_search    = !isset($attributes['showSearch']) || (bool) $attributes['showSearch'];
+$folder_param   = isset($_GET['folder']) ? sanitize_text_field(wp_unslash($_GET['folder'])) : $default_folder;
+$wrapper_attrs  = get_block_wrapper_attributes(['class' => 'ar-folder-view']);
 ?>
 <div <?php echo $wrapper_attrs; ?>
      data-aamet-explorer
@@ -147,6 +149,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'ar-folder-view']);
      data-root-label="<?php echo esc_attr($root_lbl); ?>"
      data-title="<?php echo esc_attr($title); ?>"
      data-initial-folder="<?php echo esc_attr($folder_param); ?>"
+     data-show-search="<?php echo $show_search ? '1' : '0'; ?>"
      data-i18n="<?php echo esc_attr(wp_json_encode($t)); ?>"
      data-tree="<?php echo esc_attr(wp_json_encode($loc_tree)); ?>">
 </div>

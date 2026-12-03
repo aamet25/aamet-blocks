@@ -10,7 +10,8 @@
     try { s = JSON.parse(root.getAttribute('data-strings') || '{}'); } catch (e) {}
     try { bank = JSON.parse(root.getAttribute('data-bank') || '{}'); } catch (e) {}
 
-    var amount = 1000;
+    var activeBtn = root.querySelector('[data-amt][aria-pressed="true"]') || root.querySelector('[data-amt]:not([data-amt="other"])');
+    var amount = activeBtn ? (parseInt(activeBtn.getAttribute('data-amt'), 10) || 1000) : 1000;
     var method = 'upi';
     var card = root.querySelector('#dnCard');
     var form = root.querySelector('#dnForm');
@@ -78,17 +79,22 @@
       });
     });
 
-    root.querySelectorAll('[data-give]').forEach(function (btn) {
+    document.querySelectorAll('[data-give]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var v = btn.getAttribute('data-give');
         var target = root.querySelector('[data-amt="' + v + '"]');
-        if (target) target.click();
+        if (target) {
+          target.click();
+        } else {
+          amount = parseInt(v, 10) || amount;
+          syncAmount();
+        }
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         toast('<b>' + fmt(v) + '</b> ' + esc((s.dnGiveToast || '{amt} selected — complete the gift form').replace('{amt}', '')));
       });
     });
 
-    root.querySelectorAll('[data-dn-focus]').forEach(function (btn) {
+    document.querySelectorAll('[data-dn-focus]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         var h = root.querySelector('#dnCardH');

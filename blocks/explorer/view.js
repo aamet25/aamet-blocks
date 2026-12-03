@@ -245,10 +245,12 @@
       });
       html += '</nav></div>';
 
-      html += '<div class="searchline" style="margin:1rem 0">'
-        + '<input id="incSearch-' + esc(panelKey) + '" type="search" class="ar-search" placeholder="' + esc(t.arSearchFolder || 'Search within folder') + '" value="' + esc(query) + '" aria-label="' + esc(t.arSearchFolder || 'Search within folder') + '">'
-        + '<span class="count" id="incCount-' + esc(panelKey) + '">' + esc(formatCountLabel(folders.length, docs.length, audios.length, videos.length)) + '</span>'
-        + '</div>';
+      if (root.getAttribute('data-show-search') !== '0') {
+        html += '<div class="searchline" style="margin:1rem 0">'
+          + '<input id="incSearch-' + esc(panelKey) + '" type="search" class="ar-search" placeholder="' + esc(t.arSearchFolder || 'Search within folder') + '" value="' + esc(query) + '" aria-label="' + esc(t.arSearchFolder || 'Search within folder') + '">'
+          + '<span class="count" id="incCount-' + esc(panelKey) + '">' + esc(formatCountLabel(folders.length, docs.length, audios.length, videos.length)) + '</span>'
+          + '</div>';
+      }
 
       html += '<div id="incContent-' + esc(panelKey) + '">';
       if (!all.length) {

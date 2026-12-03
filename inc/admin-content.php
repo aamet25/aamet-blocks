@@ -171,6 +171,40 @@ function aamet_render_admin_page() {
     $pc       = isset($content['page_controls']) && is_array($content['page_controls']) ? $content['page_controls'] : [];
     ?>
     <div class="wrap aamet-admin-wrap">
+        <details class="aamet-edit-guide" open style="background:#fff;border:1px solid #d0d7e2;border-left:4px solid #1E4FA3;border-radius:6px;padding:12px 16px;margin:10px 0 16px">
+            <summary style="cursor:pointer;font-weight:700;font-size:14px;color:#14265C"><?php esc_html_e('Where do I edit what? — AAMET Content Homes', 'aamet-blocks'); ?></summary>
+            <table class="widefat striped" style="margin-top:10px">
+                <thead>
+                    <tr>
+                        <th><?php esc_html_e('Content Home', 'aamet-blocks'); ?></th>
+                        <th><?php esc_html_e('What Lives Here', 'aamet-blocks'); ?></th>
+                        <th><?php esc_html_e('Pages / Screens', 'aamet-blocks'); ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong><?php esc_html_e('1. Page Blocks (Block Editor)', 'aamet-blocks'); ?></strong></td>
+                        <td><?php esc_html_e('Headings, paragraphs, leads, chips, impact cards, story prose, certificates, FAQs, contact tiles, policies, sitemap lists, course details', 'aamet-blocks'); ?></td>
+                        <td><?php esc_html_e('Home, About (Vision & Mission, Authorities), Academics (Programmes, 8 Courses, Admission), Contact, Donate, Policies, Sitemap', 'aamet-blocks'); ?></td>
+                    </tr>
+                    <tr>
+                        <td><strong><?php esc_html_e('2. wp-admin CPT Menus & AAMET Order', 'aamet-blocks'); ?></strong></td>
+                        <td><?php esc_html_e('Hero Slides, Gurus, Faculty, Notices, Activities, Gallery Albums, Folders, Documents, Donate Photos, Facilities + drag-and-drop ordering', 'aamet-blocks'); ?></td>
+                        <td><?php esc_html_e('Home, About Bio, Faculty, Facilities, Activities, Notifications, Gallery, Library, Archives, Publications, Inclusion, Learn-Swayam, Donate photos', 'aamet-blocks'); ?></td>
+                    </tr>
+                    <tr>
+                        <td><strong><?php esc_html_e('3. Block Sidebar (InspectorControls)', 'aamet-blocks'); ?></strong></td>
+                        <td><?php esc_html_e('Display-only settings: notice category/limit/order, activity status bucket/search toggle, explorer tree/default folder, gallery mode/default category, people variant/order, hero masthead/autoplay/dots/arrows, stats columns/icons, donate tiers/custom/QR/receipt line', 'aamet-blocks'); ?></td>
+                        <td><?php esc_html_e('Any page containing an aamet/* block (select the block in the editor)', 'aamet-blocks'); ?></td>
+                    </tr>
+                    <tr>
+                        <td><strong><?php esc_html_e('4. Site Settings Tabs (Below)', 'aamet-blocks'); ?></strong></td>
+                        <td><?php esc_html_e('Trust Identity (names, reg nos, logos, mottos), Contact (phones, WhatsApp, emails, address, map), Social Links, Donation (bank, UPI VPA, QR), Page Controls', 'aamet-blocks'); ?></td>
+                        <td><?php esc_html_e('Site-wide Header, Footer, Rail, Enquiry/Feedback forms, Donate transfer card', 'aamet-blocks'); ?></td>
+                    </tr>
+                </tbody>
+            </table>
+        </details>
         <div class="aamet-admin-head">
             <h1><span class="dashicons dashicons-edit-page" aria-hidden="true"></span> <?php esc_html_e('Site Settings', 'aamet'); ?></h1>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">

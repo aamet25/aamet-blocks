@@ -15,15 +15,17 @@ $cat    = isset($attributes['cat']) ? $attributes['cat'] : 'events';
 if ($cat === 'swayam') {
     $cat = 'releases';
 }
-$limit  = isset($attributes['limit']) ? max(1, (int) $attributes['limit']) : 4;
-$lang   = aamet_current_lang();
+$limit        = isset($attributes['limit']) ? max(1, min(24, (int) $attributes['limit'])) : 4;
+$order        = (isset($attributes['order']) && strtolower((string) $attributes['order']) === 'asc') ? 'ASC' : 'DESC';
+$show_see_all = !isset($attributes['showSeeAll']) || (bool) $attributes['showSeeAll'];
+$lang         = aamet_current_lang();
 
 $q = new WP_Query([
     'post_type'      => 'aamet_notice',
     'post_status'    => 'publish',
     'posts_per_page' => -1,
     'meta_key'       => '_aamet_notice_date',
-    'orderby'        => ['meta_value' => 'DESC', 'ID' => 'DESC'],
+    'orderby'        => ['meta_value' => $order, 'ID' => $order],
     'no_found_rows'  => true,
 ]);
 
@@ -160,7 +162,9 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => $wrapper_cls]);
             <?php endif; ?>
           </div>
         </div>
-        <a class="nb-all" href="<?php echo esc_url($col_see_all); ?>"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg> <?php echo esc_html($see_all_lbl); ?></a>
+        <?php if ($show_see_all) : ?>
+          <a class="nb-all" href="<?php echo esc_url($col_see_all); ?>"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg> <?php echo esc_html($see_all_lbl); ?></a>
+        <?php endif; ?>
       <?php if ($layout === 'band') : ?></div><?php endif;
     endforeach;
     if ($layout === 'band') : ?></div></div><?php endif;

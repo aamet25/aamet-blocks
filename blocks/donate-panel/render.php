@@ -44,6 +44,35 @@ $founder_role = function_exists('aamet_pick_lang')
     ? aamet_pick_lang(['en' => 'Founder-cum-President', 'ta' => 'நிறுவனர் மற்றும் தலைவர்', 'hi' => 'संस्थापक-सह-अध्यक्ष'], $lang)
     : 'Founder-cum-President';
 
+$mode = (isset($attributes['mode']) && $attributes['mode'] === 'full') ? 'full' : 'card';
+$raw_tiers = isset($attributes['tiers']) ? (string) $attributes['tiers'] : '500,1000,2500,5000,10000';
+$tiers = array_values(array_filter(array_map('absint', explode(',', $raw_tiers)), function ($n) {
+    return $n >= 100;
+}));
+if (empty($tiers)) {
+    $tiers = [500, 1000, 2500, 5000, 10000];
+}
+$default_amt = in_array(1000, $tiers, true) ? 1000 : $tiers[0];
+$allow_custom = !isset($attributes['allowCustom']) || (bool) $attributes['allowCustom'];
+$show_qr = !isset($attributes['showQr']) || (bool) $attributes['showQr'];
+$show_bank = !isset($attributes['showBankDetails']) || (bool) $attributes['showBankDetails'];
+$upi_note_attr = trim((string) ($attributes['upiNote'] ?? ''));
+$note_map = [
+    'en' => trim((string) ($attributes['receiptNoteEn'] ?? '')),
+    'ta' => trim((string) ($attributes['receiptNoteTa'] ?? '')),
+    'hi' => trim((string) ($attributes['receiptNoteHi'] ?? '')),
+];
+$receipt_note = $note_map[$lang] ?: $note_map['en'];
+$fmt_inr = function ($n) {
+    $s_n = (string) (int) $n;
+    if (strlen($s_n) > 3) {
+        $last3 = substr($s_n, -3);
+        $rest  = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($s_n, 0, -3));
+        return '₹' . $rest . ',' . $last3;
+    }
+    return '₹' . $s_n;
+};
+
 $js_strings = [
     'dnL500'     => $tr('dnL500'),
     'dnL1000'    => $imp1000,
@@ -52,11 +81,11 @@ $js_strings = [
     'dnL10000'   => $tr('dnL10000'),
     'dnLCustom'  => $tr('dnLCustom'),
     'dnDonate'   => $tr('dnDonate', 'Donate {amt} securely'),
-    'dnNoteUpi'  => $tr('dnNoteUpi'),
+    'dnNoteUpi'  => $upi_note_attr !== '' ? $upi_note_attr : $tr('dnNoteUpi'),
     'dnNoteCard' => $tr('dnNoteCard'),
     'dnNoteBank' => $tr('dnNoteBank'),
     'dnDoneH'    => $tr('dnDoneH'),
-    'dnDoneSub'  => $tr('dnDoneSub'),
+    'dnDoneSub'  => $receipt_note !== '' ? $receipt_note : $tr('dnDoneSub'),
     'dnRef'      => $tr('dnRef'),
     'dnAmount'   => $tr('dnAmount'),
     'dnMethod'   => $tr('dnMethod'),
@@ -130,6 +159,7 @@ $dn_cap = function ($key, $str_key) use ($dn_slots, $lang, $tr) {
 $wrapper_attrs = get_block_wrapper_attributes();
 ?>
 <div <?php echo $wrapper_attrs; ?> data-aamet-donate data-qr="<?php echo esc_url($qr_url); ?>" data-strings="<?php echo esc_attr(wp_json_encode($js_strings)); ?>" data-bank="<?php echo esc_attr(wp_json_encode($bank_payload)); ?>">
+  <?php if ($mode === 'full') : ?>
   <section class="dn-hero" id="donate-hero">
     <?php if (!empty($dn_slots['hero']) && has_post_thumbnail($dn_slots['hero']->ID)) : ?>
       <img class="dn-hero-bg" src="<?php echo esc_url(get_the_post_thumbnail_url($dn_slots['hero']->ID, 'full')); ?>" alt="" aria-hidden="true">
@@ -154,6 +184,7 @@ $wrapper_attrs = get_block_wrapper_attributes();
           <figcaption><?php echo esc_html($dn_cap('heroInset', 'dnCapInset')); ?></figcaption>
         </figure>
       </div>
+  <?php endif; ?>
 
       <div class="dn-card" id="dnCard">
         <div id="dnCardBody">
@@ -162,18 +193,20 @@ $wrapper_attrs = get_block_wrapper_attributes();
 
           <div class="dn-label"><?php echo esc_html($tr('dnChoose')); ?></div>
           <div class="dn-amts">
-            <button type="button" class="dn-amt" data-amt="500" aria-pressed="false">₹500</button>
-            <button type="button" class="dn-amt" data-amt="1000" aria-pressed="true">₹1,000</button>
-            <button type="button" class="dn-amt" data-amt="2500" aria-pressed="false">₹2,500</button>
-            <button type="button" class="dn-amt" data-amt="5000" aria-pressed="false">₹5,000</button>
-            <button type="button" class="dn-amt" data-amt="10000" aria-pressed="false">₹10,000</button>
-            <button type="button" class="dn-amt" data-amt="other" aria-pressed="false"><?php echo esc_html($tr('dnOther')); ?></button>
+            <?php foreach ($tiers as $t_amt) : $is_def = ($t_amt === $default_amt); ?>
+              <button type="button" class="dn-amt" data-amt="<?php echo (int) $t_amt; ?>" aria-pressed="<?php echo $is_def ? 'true' : 'false'; ?>"><?php echo esc_html($fmt_inr($t_amt)); ?></button>
+            <?php endforeach; ?>
+            <?php if ($allow_custom) : ?>
+              <button type="button" class="dn-amt" data-amt="other" aria-pressed="false"><?php echo esc_html($tr('dnOther')); ?></button>
+            <?php endif; ?>
           </div>
+          <?php if ($allow_custom) : ?>
           <div class="dn-other" id="dnOtherWrap">
             <input type="number" class="dn-in" id="dnCustomAmt" min="100" step="1" placeholder="<?php echo esc_attr($tr('dnOtherPh')); ?>" aria-label="<?php echo esc_attr($tr('dnOtherPh')); ?>">
           </div>
+          <?php endif; ?>
 
-          <div class="dn-impact" id="dnImpact"><?php echo esc_html($imp1000); ?></div>
+          <div class="dn-impact" id="dnImpact"><?php echo esc_html($js_strings['dnL' . $default_amt] ?? $imp1000); ?></div>
 
           <form id="dnForm" novalidate>
             <div class="dn-field">
@@ -206,24 +239,35 @@ $wrapper_attrs = get_block_wrapper_attributes();
               <button type="button" class="dn-paybtn" data-pay="bank" aria-pressed="false"><?php echo esc_html($tr('dnBank')); ?></button>
               <button type="button" class="dn-paybtn" data-pay="card" aria-pressed="false"><?php echo esc_html($tr('dnCard')); ?></button>
             </div>
-            <p class="dn-paynote" id="dnPayNote"><?php echo esc_html($tr('dnNoteUpi')); ?></p>
+            <p class="dn-paynote" id="dnPayNote"><?php echo esc_html($js_strings['dnNoteUpi']); ?></p>
 
+            <?php if ($show_bank || $show_qr) : ?>
             <div class="dn-bankbox on" id="dnBankBox">
+              <?php if ($show_bank) : ?>
               <dl class="dn-bankgrid">
                 <dt><?php echo esc_html($tr('dnBankName')); ?></dt><dd><?php echo esc_html($payee); ?></dd>
                 <dt><?php echo esc_html($tr('dnBranch')); ?></dt><dd><?php echo esc_html($bank_ac); ?></dd>
                 <dt><?php echo esc_html($tr('dnUpiId')); ?></dt><dd><?php echo $vpa === '[TBC]' ? '<span class="dn-tbc">[TBC]</span>' : esc_html($vpa); ?></dd>
               </dl>
+              <?php endif; ?>
+              <?php if ($show_qr) : ?>
               <div class="dn-qr">
                 <img src="<?php echo esc_url($qr_url); ?>" alt="<?php echo esc_attr($tr('dnQrCap')); ?>" width="84" height="84">
                 <p><?php echo esc_html($tr('dnQrCap')); ?></p>
               </div>
+              <?php endif; ?>
             </div>
+            <?php endif; ?>
 
-            <button type="submit" class="btn btn-gold dn-submit" id="dnSubmitBtn"><?php echo esc_html(str_replace('{amt}', '₹1,000', $tr('dnDonate', 'Donate {amt} securely'))); ?></button>
+            <button type="submit" class="btn btn-gold dn-submit" id="dnSubmitBtn"><?php echo esc_html(str_replace('{amt}', $fmt_inr($default_amt), $tr('dnDonate', 'Donate {amt} securely'))); ?></button>
+            <?php if ($receipt_note !== '') : ?>
+              <p class="dn-small dn-receipt-note"><?php echo esc_html($receipt_note); ?></p>
+            <?php endif; ?>
           </form>
         </div>
       </div>
+
+  <?php if ($mode === 'full') : ?>
     </div>
   </section>
 
@@ -347,4 +391,5 @@ $wrapper_attrs = get_block_wrapper_attributes();
       </div>
     </div>
   </section>
+  <?php endif; ?>
 </div>

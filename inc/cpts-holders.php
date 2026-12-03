@@ -516,3 +516,54 @@ add_filter('render_block', function ($block_content, $block) {
     echo '</div>';
     return ob_get_clean();
 }, 10, 2);
+
+/**
+ * 7. Dynamic render_block slot hydration for Donate image holders inside native blocks.
+ */
+add_filter('render_block', function ($block_content, $block) {
+    if (($block['blockName'] ?? '') !== 'core/html' || strpos($block_content, 'data-dn-holder=') === false) {
+        return $block_content;
+    }
+    $dn_posts = get_posts([
+        'post_type'      => 'aamet_donate_photo',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+    ]);
+    $slots = [];
+    foreach ($dn_posts as $dp) {
+        $k = (string) get_post_meta($dp->ID, '_aamet_holder_key', true);
+        if ($k !== '') $slots[$k] = $dp;
+    }
+    $lang    = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
+    $tbc_map = ['en' => 'Photo [TBC]', 'ta' => 'புகைப்படம் [TBC]', 'hi' => 'फ़ोटो [TBC]'];
+    $tbc_lbl = $tbc_map[$lang] ?? 'Photo [TBC]';
+    $defaults = [
+        'heroInset' => ['dn-inset-img', 'mic', '#7A1F2B', '#D9A62E', 705],
+        'imp1'      => ['dn-icard-img', 'braille', '#0E5548', '#1E8FA3', 701],
+        'imp2'      => ['dn-icard-img', 'mic', '#7A1F2B', '#D9A62E', 702],
+        'imp3'      => ['dn-icard-img', 'veena', '#4A2A7A', '#8A5ABA', 703],
+        'imp4'      => ['dn-icard-img', 'users', '#8A6D1F', '#D9A62E', 704],
+        'story1'    => ['dn-c1', 'lotus', '#14265C', '#1E4FA3', 706],
+        'story2'    => ['dn-c2', 'scroll', '#7A1F2B', '#D9A62E', 707],
+        'story3'    => ['dn-c3', 'users', '#0E5548', '#1E8FA3', 708],
+        'portrait'  => ['dn-avatar-img', 'user', '#14265C', '#1E4FA3', 709],
+        'faq'       => ['dn-faq-img', 'house', '#14265C', '#1E4FA3', 710],
+    ];
+    return preg_replace_callback('/<div[^>]*data-dn-holder="([^"]+)"[^>]*><\/div>/', function ($m) use ($slots, $lang, $tbc_lbl, $defaults) {
+        $key = $m[1];
+        if ($key === 'hero') {
+            if (!empty($slots['hero']) && has_post_thumbnail($slots['hero']->ID)) {
+                return '<img class="dn-hero-bg" src="' . esc_url(get_the_post_thumbnail_url($slots['hero']->ID, 'full')) . '" alt="" aria-hidden="true">';
+            }
+            return '';
+        }
+        $cfg = $defaults[$key] ?? ['dn-icard-img', 'lotus', '#14265C', '#1E4FA3', 700];
+        $p   = $slots[$key] ?? null;
+        $pid = $p ? (int) $p->ID : 0;
+        $alt = $pid ? aamet_pick_holder_meta($pid, '_aamet_holder_alt', $lang) : '';
+        return aamet_render_holder_media($pid, $cfg[0], $alt, $tbc_lbl, [
+            'glyph' => $cfg[1], 'h1' => $cfg[2], 'h2' => $cfg[3], 'seed' => $cfg[4],
+        ]);
+    }, $block_content);
+}, 10, 2);

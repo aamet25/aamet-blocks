@@ -18,8 +18,10 @@
     }
 
     var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
+    var allowAutoplay = root.getAttribute('data-autoplay') !== '0';
     function start() {
       stop();
+      if (!allowAutoplay) return;
       if (phoneMq && phoneMq.matches) return;
       if (!reduce && slides.length > 1) {
         timer = setInterval(function () { go(idx + 1); }, 5000);

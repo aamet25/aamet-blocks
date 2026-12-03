@@ -10,8 +10,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$variant = isset($attributes['variant']) ? $attributes['variant'] : 'gurus';
-$lang    = aamet_current_lang();
+$variant  = isset($attributes['variant']) ? $attributes['variant'] : 'gurus';
+$order_by = (isset($attributes['order']) && $attributes['order'] === 'title') ? ['title' => 'ASC', 'ID' => 'ASC'] : ['menu_order' => 'ASC', 'ID' => 'ASC'];
+$limit    = isset($attributes['limit']) && (int) $attributes['limit'] > 0 ? (int) $attributes['limit'] : -1;
+$lang     = aamet_current_lang();
 $items   = [];
 
 if (!empty($attributes['itemsJson'])) {
@@ -26,8 +28,8 @@ if (empty($items) && ($variant === 'faculty' || $variant === 'faculty-strip')) {
     $fac_posts = get_posts([
         'post_type'      => 'aamet_faculty',
         'post_status'    => 'publish',
-        'posts_per_page' => -1,
-        'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+        'posts_per_page' => $limit,
+        'orderby'        => $order_by,
     ]);
     if (!empty($fac_posts)) {
         foreach ($fac_posts as $fp) {
@@ -51,8 +53,8 @@ if (empty($items) && ($variant === 'faculty' || $variant === 'faculty-strip')) {
     $guru_posts = get_posts([
         'post_type'      => 'aamet_guru',
         'post_status'    => 'publish',
-        'posts_per_page' => -1,
-        'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+        'posts_per_page' => $limit,
+        'orderby'        => $order_by,
     ]);
     if (!empty($guru_posts)) {
         $bio_of_lbl = aamet_pick_lang(['en' => 'Biography', 'ta' => 'வாழ்க்கை வரலாறு', 'hi' => 'जीवन परिचय'], $lang);

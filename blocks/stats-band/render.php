@@ -42,13 +42,17 @@ if (empty($stats)) {
         ],
     ];
 }
+$columns    = (isset($attributes['columns']) && (int) $attributes['columns'] === 2) ? 2 : 4;
+$show_icons = !isset($attributes['showIcons']) || (bool) $attributes['showIcons'];
 $wrapper_attrs = get_block_wrapper_attributes(['class' => 'statsband']);
 ?>
 <section <?php echo $wrapper_attrs; ?>>
-  <div class="wrap statsgrid">
+  <div class="wrap statsgrid"<?php echo $columns === 2 ? ' style="grid-template-columns:repeat(2,1fr)"' : ''; ?>>
     <?php foreach ($stats as $st) : ?>
       <div class="stat">
-        <span class="sic"><svg class="ic" aria-hidden="true"><use href="#i-<?php echo esc_attr($st['icon'] ?? 'music'); ?>"/></svg></span>
+        <?php if ($show_icons) : ?>
+          <span class="sic"><svg class="ic" aria-hidden="true"><use href="#i-<?php echo esc_attr($st['icon'] ?? 'music'); ?>"/></svg></span>
+        <?php endif; ?>
         <div class="cnt"><?php echo esc_html($st['count'] ?? ''); ?></div>
         <span><?php echo esc_html($st['label'] ?? ''); ?></span>
       </div>

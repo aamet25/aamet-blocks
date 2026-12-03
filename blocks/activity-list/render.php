@@ -16,6 +16,9 @@ if (!defined('ABSPATH')) {
 $status_attr = isset($attributes['status']) && in_array($attributes['status'], ['now', 'upcoming', 'past'], true)
     ? $attributes['status']
     : 'now';
+$act_limit      = isset($attributes['limit']) ? max(0, (int) $attributes['limit']) : 0;
+$show_search    = !isset($attributes['showSearch']) || (bool) $attributes['showSearch'];
+$show_cat_flt   = !isset($attributes['showCatFilter']) || (bool) $attributes['showCatFilter'];
 $lang = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
 
 $str_all = [
@@ -432,11 +435,15 @@ $wrapper_attrs = get_block_wrapper_attributes();
     </div>
 
   <?php else : ?>
+    <?php if ($show_search || $show_cat_flt) : ?>
     <div class="act-searchbar">
+      <?php if ($show_search) : ?>
       <div class="searchline">
         <input type="search" id="actSearch-past" data-on="act-q" placeholder="<?php echo esc_attr($t['searchActPh']); ?>" aria-label="<?php echo esc_attr($t['searchActPh']); ?>">
         <span class="count" id="actCount-past"><?php echo esc_html(count($items) . ' ' . $t['actRecordedWord']); ?></span>
       </div>
+      <?php endif; ?>
+      <?php if ($show_cat_flt) : ?>
       <select class="act-select" id="actCat-past" data-on="act-cat" aria-label="<?php echo esc_attr($t['category']); ?>">
         <option value="all"><?php echo esc_html($t['allCategories']); ?></option>
         <option value="pooja"><?php echo esc_html($t['cat_pooja']); ?></option>
@@ -445,7 +452,9 @@ $wrapper_attrs = get_block_wrapper_attributes();
         <option value="training"><?php echo esc_html($t['cat_training']); ?></option>
         <option value="function"><?php echo esc_html($t['cat_function']); ?></option>
       </select>
+      <?php endif; ?>
     </div>
+    <?php endif; ?>
     <div id="actContent-past">
       <?php if (empty($items)) : ?>
         <div class="noticebox"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><?php echo esc_html($t['actNoPast']); ?></span></div>

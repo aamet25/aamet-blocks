@@ -10,8 +10,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$variant = isset($attributes['variant']) ? $attributes['variant'] : 'drill';
-$lang    = aamet_current_lang();
+$variant     = isset($attributes['variant']) ? sanitize_key((string) $attributes['variant']) : 'drill';
+$default_cat = isset($attributes['defaultCategory']) ? sanitize_key((string) $attributes['defaultCategory']) : 'all';
+$limit       = isset($attributes['limit']) ? max(1, min(3, (int) $attributes['limit'])) : 3;
+$lang        = aamet_current_lang();
 
 if ($variant === 'home-albums') {
     $cats = [
@@ -19,6 +21,7 @@ if ($variant === 'home-albums') {
         ['id' => 'govt',  'title' => aamet_pick_lang(['en' => 'Government Functions', 'ta' => 'அரசு விழாக்கள்', 'hi' => 'सरकारी कार्यक्रम'], $lang), 'h1' => '#14265C', 'h2' => '#1E4FA3'],
         ['id' => 'local', 'title' => aamet_pick_lang(['en' => 'Local Functions', 'ta' => 'உள்ளூர் விழாக்கள்', 'hi' => 'स्थानीय कार्यक्रम'], $lang), 'h1' => '#0E5548', 'h2' => '#1E8FA3'],
     ];
+    $cats = array_slice($cats, 0, $limit);
     $pending_lbl   = aamet_pick_lang(['en' => 'Photo pending · [TBC]', 'ta' => 'புகைப்படம் வரவுள்ளது · [TBC]', 'hi' => 'फ़ोटो प्रतीक्षित · [TBC]'], $lang);
     $open_lbl      = aamet_pick_lang(['en' => 'Open album', 'ta' => 'ஆல்பத்தைத் திற', 'hi' => 'एल्बम खोलें'], $lang);
     $wrapper_attrs = get_block_wrapper_attributes(['class' => 'grid g3']);
@@ -137,7 +140,7 @@ $str_all = [
 ];
 $strings = isset($str_all[$lang]) ? $str_all[$lang] : $str_all['en'];
 $base_url = home_url($lang === 'en' ? '/gallery/' : "/{$lang}/gallery-{$lang}/");
-$req_cat = isset($_GET['cat']) ? sanitize_key(wp_unslash($_GET['cat'])) : '';
+$req_cat = isset($_GET['cat']) ? sanitize_key(wp_unslash($_GET['cat'])) : ($default_cat !== 'all' ? $default_cat : '');
 $req_album = isset($_GET['album']) ? sanitize_text_field(wp_unslash($_GET['album'])) : '';
 
 $wrapper_attrs = get_block_wrapper_attributes(['class' => 'wrap']);
