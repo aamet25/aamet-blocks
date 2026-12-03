@@ -22,6 +22,82 @@ if (!empty($attributes['itemsJson'])) {
 }
 
 $img_uri = get_template_directory_uri() . '/assets/img';
+if (empty($items) && ($variant === 'faculty' || $variant === 'faculty-strip')) {
+    $fac_posts = get_posts([
+        'post_type'      => 'aamet_faculty',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+    ]);
+    if (!empty($fac_posts)) {
+        foreach ($fac_posts as $fp) {
+            $pid     = (int) $fp->ID;
+            $fn_en   = $fp->post_title === '[TBC]' ? '' : $fp->post_title;
+            $fn_loc  = ($lang === 'ta' || $lang === 'hi') ? (string) get_post_meta($pid, "_aamet_name_{$lang}", true) : '';
+            $fname   = $fn_loc !== '' ? $fn_loc : $fn_en;
+            $qual_en = (string) get_post_meta($pid, '_aamet_fac_qual_en', true);
+            $qual_lo = ($lang === 'ta' || $lang === 'hi') ? (string) get_post_meta($pid, "_aamet_fac_qual_{$lang}", true) : '';
+            $qual    = $qual_lo !== '' ? $qual_lo : $qual_en;
+            $photo   = get_the_post_thumbnail_url($pid, 'large') ?: '';
+            $items[] = [
+                'name'    => $fname,
+                'subject' => (string) get_post_meta($pid, '_aamet_fac_subject', true),
+                'meta'    => $qual,
+                'photo'   => $photo,
+            ];
+        }
+    }
+} elseif (empty($items) && in_array($variant, ['gurus', 'gurus-grid', 'gurus-strip'], true)) {
+    $guru_posts = get_posts([
+        'post_type'      => 'aamet_guru',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+    ]);
+    if (!empty($guru_posts)) {
+        $bio_of_lbl = aamet_pick_lang(['en' => 'Biography', 'ta' => 'வாழ்க்கை வரலாறு', 'hi' => 'जीवन परिचय'], $lang);
+        $as_supplied_lbl = aamet_pick_lang([
+            'en' => 'As supplied by the Trust (Tamil)',
+            'ta' => 'அறக்கட்டளையால் வழங்கப்பட்ட விவரம் (தமிழ்)',
+            'hi' => 'ट्रस्ट द्वारा प्रदत्त विवरण (तमिल)',
+        ], $lang);
+        foreach ($guru_posts as $gp) {
+            $pid     = (int) $gp->ID;
+            $gname   = $gp->post_title;
+            if ($lang === 'ta' || $lang === 'hi') {
+                $loc_n = (string) get_post_meta($pid, "_aamet_name_{$lang}", true);
+                if ($loc_n !== '') $gname = $loc_n;
+            }
+            $bio_en = (string) get_post_meta($pid, '_aamet_bio_en', true);
+            $bio    = ($lang === 'ta' || $lang === 'hi') ? ((string) get_post_meta($pid, "_aamet_bio_{$lang}", true) ?: $bio_en) : $bio_en;
+            $photo  = get_the_post_thumbnail_url($pid, 'large') ?: '';
+            if (!$photo) {
+                $def = (string) get_post_meta($pid, '_aamet_default_photo', true);
+                if ($def) $photo = (strpos($def, 'http') === 0) ? $def : (get_template_directory_uri() . '/' . ltrim($def, '/'));
+            }
+            $row = [
+                'name'       => $gname,
+                'photo'      => $photo,
+                'bio'        => $bio,
+                'bioOfLabel' => $bio_of_lbl,
+            ];
+            $facts_raw = (string) get_post_meta($pid, '_aamet_guru_facts_json', true);
+            $facts_arr = $facts_raw ? json_decode($facts_raw, true) : null;
+            if (is_array($facts_arr) && !empty($facts_arr)) {
+                $mapped = [];
+                foreach ($facts_arr as $fc) {
+                    $lbl = ($lang === 'ta' || $lang === 'hi') ? ($fc["lbl_{$lang}"] ?? $fc['lbl_en'] ?? '') : ($fc['lbl_en'] ?? '');
+                    $val = ($lang === 'ta' || $lang === 'hi') ? ($fc["val_{$lang}"] ?? $fc['val_en'] ?? '') : ($fc['val_en'] ?? '');
+                    $mapped[] = ['lbl' => $lbl, 'val' => $val, 'warn' => !empty($fc['warn'])];
+                }
+                $row['facts']           = $mapped;
+                $row['asSuppliedLabel'] = $as_supplied_lbl;
+                $row['tamilVerbatim']   = (string) get_post_meta($pid, '_aamet_guru_tamil_verbatim', true);
+            }
+            $items[] = $row;
+        }
+    }
+}
 if (empty($items) && function_exists('aamet_get_content')) {
     $content = aamet_get_content();
     if ($variant === 'authorities' && !empty($content['authorities'])) {

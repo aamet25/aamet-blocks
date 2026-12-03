@@ -42,7 +42,7 @@ function aamet_register_list_cpts() {
         'show_in_menu' => true,
         'menu_icon'    => 'dashicons-calendar-alt',
         'menu_position'=> 27,
-        'supports'     => ['title'],
+        'supports'     => ['title', 'thumbnail'],
         'capability_type' => 'post',
     ]);
 

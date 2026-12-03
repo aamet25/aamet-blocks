@@ -227,7 +227,8 @@ if ($q->have_posts()) {
             $venue = get_post_meta($pid, '_aamet_venue_hi', true) ?: $venue;
         }
 
-        $poster_id  = (int) get_post_meta($pid, '_aamet_poster_id', true);
+        $thumb_id   = (int) get_post_thumbnail_id($pid);
+        $poster_id  = $thumb_id > 0 ? $thumb_id : (int) get_post_meta($pid, '_aamet_poster_id', true);
         $album_id   = (int) get_post_meta($pid, '_aamet_album_id', true);
         $album_slug = '';
         $album_url  = '';

@@ -19,6 +19,40 @@ if (!empty($attributes['slidesJson'])) {
 }
 if (empty($slides)) {
     $lang = aamet_current_lang();
+    $slide_posts = get_posts([
+        'post_type'      => 'aamet_slide',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+    ]);
+    if (!empty($slide_posts)) {
+        foreach ($slide_posts as $sp) {
+            $pid = (int) $sp->ID;
+            $pick_meta = function ($prefix) use ($pid, $lang) {
+                $en = (string) get_post_meta($pid, "{$prefix}_en", true);
+                if ($lang === 'ta' || $lang === 'hi') {
+                    $loc = (string) get_post_meta($pid, "{$prefix}_{$lang}", true);
+                    if ($loc !== '') return $loc;
+                }
+                return $en;
+            };
+            $tag_txt  = $pick_meta('_aamet_slide_tag') ?: $sp->post_title;
+            $head_txt = $pick_meta('_aamet_slide_headline');
+            $lead_txt = $pick_meta('_aamet_slide_lead');
+            $img_url  = get_the_post_thumbnail_url($pid, 'full') ?: '';
+            $slides[] = [
+                'label' => trim($tag_txt . ($head_txt ? ' — ' . $head_txt : '') . ($lead_txt ? ' — ' . $lead_txt : '')),
+                'image' => $img_url,
+                'link'  => (string) get_post_meta($pid, '_aamet_slide_link', true),
+                'bg1'   => (string) (get_post_meta($pid, '_aamet_slide_bg1', true) ?: '#0C1838'),
+                'bg2'   => (string) (get_post_meta($pid, '_aamet_slide_bg2', true) ?: '#14265C'),
+                'glyph' => (string) (get_post_meta($pid, '_aamet_slide_glyph', true) ?: 'music'),
+            ];
+        }
+    }
+}
+if (empty($slides)) {
+    $lang = aamet_current_lang();
     $slide_copy = [
         [
             'tag'  => ['en' => 'Guru Lineage', 'ta' => 'குரு பரம்பரை', 'hi' => 'गुरु परंपरा'],
@@ -81,6 +115,7 @@ $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அற�
       <div class="slide<?php echo $active; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr('Slide ' . ($i + 1)); ?>">
         <span class="sr-only"><?php echo esc_html($label); ?></span>
         <div class="scene">
+          <?php if (!empty($s['link'])) : ?><a href="<?php echo esc_url($s['link']); ?>" style="display:block;width:100%;height:100%"><?php endif; ?>
           <?php if ($img) : ?>
             <img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr($label); ?>">
           <?php else : ?>
@@ -91,6 +126,7 @@ $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அற�
               <circle cx="240" cy="610" r="240" fill="#F0B429" fill-opacity="0.08"/>
             </svg>
           <?php endif; ?>
+          <?php if (!empty($s['link'])) : ?></a><?php endif; ?>
         </div>
       </div>
     <?php endforeach; ?>

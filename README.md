@@ -62,3 +62,8 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 ## Home Scroller Engines Fix Log
 - **Notice Columns (`blocks/notice-list/view.js`)**: Ported reference `initNotifTickers()` rAF loop (`speed=25` px/s) with duplicated `aria-hidden="true"` track, seamless wrap, `mouseenter`/`focusin`/`touchstart` pause & `mouseleave`/`focusout`/`touchend` resume, and `pagehide` cleanup. Always-on (no `prefers-reduced-motion` gate, no pause buttons).
 - **Gurus & Faculty Strips (`blocks/people-grid/view.js`)**: Ported reference `createCarousel()` 3× cloned `translate3d` stepped auto-advance (`2.2s` interval + `0.6s` ease), mouse/touch drag/swipe, `mouseenter`/`focusin`/`touchstart` pause & resume, and `pagehide` cleanup. Always-on (no `prefers-reduced-motion` gate, no pause buttons).
+
+## Block-Native Content Controller & Polylang Rule (Phase 18)
+- **CPTs**: `aamet_slide`, `aamet_guru`, and `aamet_faculty` (plus `aamet_notice`, `aamet_activity`, `aamet_album`) intentionally do NOT use Polylang translations; multilingual text lives in post meta (`_ta` / `_hi`) with English fallback.
+- **Rewired Blocks**: `aamet/hero`, `aamet/people-grid` (`gurus*` / `faculty*`), `.is-style-course-grid` (`render_block` querying `/academics/` children), and `aamet/activity-list` (`thumbnail` poster support) query live WordPress CPTs / child pages ordered by `menu_order ASC`.
+- **Site Settings & Order**: Obsolete Trust Content tabs (`President`, `Gurus`, `Authorities`, `Courses`, `Faculty`, `Vision`, `Hero`) are retired; menu is renamed **Site Settings** with **AAMET Order** (`jquery-ui-sortable` drag-reorder via `aamet_save_order`) underneath.

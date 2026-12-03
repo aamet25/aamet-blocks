@@ -14,8 +14,8 @@ if (!defined('ABSPATH')) {
  */
 function aamet_register_admin_menu() {
     add_menu_page(
-        __('Trust Content', 'aamet'),
-        __('Trust Content', 'aamet'),
+        __('Site Settings', 'aamet'),
+        __('Site Settings', 'aamet'),
         'manage_options',
         'aamet-content',
         'aamet_render_admin_page',
@@ -152,14 +152,7 @@ function aamet_render_admin_page() {
         'identity'      => 'Identity',
         'contact'       => 'Contact',
         'social'        => 'Social',
-        'president'     => 'President',
-        'gurus'         => 'Gurus',
-        'authorities'   => 'Authorities',
-        'courses'       => 'Courses',
-        'faculty'       => 'Faculty',
-        'vision'        => 'Vision',
         'donation'      => 'Donation',
-        'hero'          => 'Hero',
         'page_controls' => 'Page Controls',
     ];
 
@@ -179,7 +172,7 @@ function aamet_render_admin_page() {
     ?>
     <div class="wrap aamet-admin-wrap">
         <div class="aamet-admin-head">
-            <h1><span class="dashicons dashicons-edit-page" aria-hidden="true"></span> <?php esc_html_e('Trust Content', 'aamet'); ?></h1>
+            <h1><span class="dashicons dashicons-edit-page" aria-hidden="true"></span> <?php esc_html_e('Site Settings', 'aamet'); ?></h1>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0">
                     <input type="hidden" name="action" value="aamet_import_lists">
