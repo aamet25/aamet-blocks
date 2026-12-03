@@ -12,10 +12,13 @@
     try { items = JSON.parse(root.getAttribute('data-items') || '[]'); } catch (e) {}
     try { t = JSON.parse(root.getAttribute('data-strings') || '{}'); } catch (e) {}
 
-    if (layout === 'band') {
+    if (layout === 'band' || layout === 'column') {
       var cleanups = [];
       function setupCols() {
-        root.querySelectorAll('.nb-col').forEach(function (col) {
+        var cols = root.classList.contains('nb-col')
+          ? [root]
+          : Array.prototype.slice.call(root.querySelectorAll('.nb-col'));
+        cols.forEach(function (col) {
           if (col.getAttribute('data-ticker-init') === '1') return;
           var box = col.querySelector('.nb-list');
           var track = col.querySelector('.nb-track');
