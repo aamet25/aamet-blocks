@@ -647,6 +647,27 @@ function aamet_sanitize_content_option($raw) {
         }
     }
 
+    // Global Type Sizes (Masthead & Reg. No. captions, 80-130%, default 100)
+    $ts_keys = ['mast_ta', 'mast_en', 'mast_hi', 'reg'];
+    if (isset($raw['type_sizes']) && is_array($raw['type_sizes'])) {
+        $ts_clean = [];
+        foreach ($ts_keys as $tk) {
+            if (!isset($raw['type_sizes'][$tk])) {
+                continue;
+            }
+            $n = absint($raw['type_sizes'][$tk]);
+            if ($n < 80 || $n > 130) {
+                $n = $n === 0 ? 100 : max(80, min(130, $n));
+            }
+            if ($n !== 100) {
+                $ts_clean[$tk] = $n;
+            }
+        }
+        if (!empty($ts_clean)) {
+            $clean['type_sizes'] = $ts_clean;
+        }
+    }
+
     // Field-level text removals (whitelisted keys only)
     $hf_allowed = aamet_hidden_fields_whitelist();
     if (isset($raw['hidden_fields']) && is_array($raw['hidden_fields'])) {
@@ -727,6 +748,13 @@ function aamet_get_content() {
     if (!isset($content['hidden_fields']) || !is_array($content['hidden_fields'])) {
         $content['hidden_fields'] = [];
     }
+    $ts_raw = (isset($content['type_sizes']) && is_array($content['type_sizes'])) ? $content['type_sizes'] : [];
+    $content['type_sizes'] = [
+        'mast_ta' => isset($ts_raw['mast_ta']) ? max(80, min(130, (int) $ts_raw['mast_ta'])) : 100,
+        'mast_en' => isset($ts_raw['mast_en']) ? max(80, min(130, (int) $ts_raw['mast_en'])) : 100,
+        'mast_hi' => isset($ts_raw['mast_hi']) ? max(80, min(130, (int) $ts_raw['mast_hi'])) : 100,
+        'reg'     => isset($ts_raw['reg'])     ? max(80, min(130, (int) $ts_raw['reg']))     : 100,
+    ];
 
     return $content;
 }

@@ -866,6 +866,49 @@ function aamet_render_admin_page() {
                     <?php esc_html_e('Adjust text sizes (80%–130%) or hide individual sections per page. Header, navigation, footer, donate band, and the Donate payment gift card are always protected. Changes take effect after clicking Save Changes.', 'aamet'); ?>
                 </p>
                 <?php
+                $ts_cfg = isset($content['type_sizes']) && is_array($content['type_sizes']) ? $content['type_sizes'] : [];
+                $ts_defs = [
+                    'mast_ta' => ['label' => __('Masthead Tamil name', 'aamet-blocks'), 'val' => (int) ($ts_cfg['mast_ta'] ?? 100)],
+                    'mast_en' => ['label' => __('Masthead English name', 'aamet-blocks'), 'val' => (int) ($ts_cfg['mast_en'] ?? 100)],
+                    'mast_hi' => ['label' => __('Masthead Hindi line', 'aamet-blocks'), 'val' => (int) ($ts_cfg['mast_hi'] ?? 100)],
+                    'reg'     => ['label' => __('Reg. No. caption', 'aamet-blocks'), 'val' => (int) ($ts_cfg['reg'] ?? 100)],
+                ];
+                $ts_mod = false;
+                foreach ($ts_defs as $td) {
+                    if ($td['val'] !== 100) {
+                        $ts_mod = true;
+                        break;
+                    }
+                }
+                ?>
+                <details class="aamet-pc-card" data-page="type_sizes">
+                    <summary class="aamet-pc-summary">
+                        <strong><?php esc_html_e('Type sizes (Global Masthead & Captions)', 'aamet-blocks'); ?></strong>
+                        <code class="aamet-pc-route"><?php esc_html_e('Site-wide', 'aamet-blocks'); ?></code>
+                        <?php if ($ts_mod) : ?>
+                            <span class="aamet-pc-badge"><?php esc_html_e('Modified', 'aamet'); ?></span>
+                        <?php endif; ?>
+                    </summary>
+                    <div class="aamet-pc-body">
+                        <div class="aamet-pc-actions">
+                            <button type="button" class="button button-small aamet-pc-reset"><?php esc_html_e('Reset type sizes', 'aamet-blocks'); ?></button>
+                        </div>
+                        <div class="aamet-pc-sliders">
+                            <?php foreach ($ts_defs as $tk => $td) : ?>
+                                <div class="aamet-pc-slider-row">
+                                    <label for="aamet-ts-<?php echo esc_attr($tk); ?>"><?php echo esc_html($td['label']); ?></label>
+                                    <input type="range" class="aamet-pc-range"
+                                           id="aamet-ts-<?php echo esc_attr($tk); ?>"
+                                           name="aamet_content[type_sizes][<?php echo esc_attr($tk); ?>]"
+                                           min="80" max="130" step="5"
+                                           value="<?php echo (int) $td['val']; ?>">
+                                    <output class="aamet-pc-out"><?php echo (int) $td['val']; ?>%</output>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </details>
+                <?php
                 $pc_schema = aamet_page_controls_schema();
                 foreach ($pc_schema as $pid => $meta) :
                     $cfg      = isset($pc[$pid]) && is_array($pc[$pid]) ? $pc[$pid] : [];

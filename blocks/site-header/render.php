@@ -90,31 +90,37 @@ $aamet_ct = aamet_get_contact();
   </span>
 </div>
 
+<?php
+$aamet_home_url = function_exists('pll_home_url') ? pll_home_url(aamet_current_lang()) : home_url('/');
+$aamet_brand_aria = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadasar Musical & Educational Trust');
+?>
 <header class="brand">
-  <span class="regwrap">
-    <span class="sealwrap">
-      <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="68" height="68" decoding="async" onerror="this.remove()">
+  <a class="brand-a" href="<?php echo esc_url($aamet_home_url); ?>" aria-label="<?php echo esc_attr($aamet_brand_aria); ?>">
+    <span class="regwrap">
+      <span class="sealwrap">
+        <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="68" height="68" decoding="async" onerror="this.remove()">
+      </span>
+      <span class="reg ta" lang="ta"><?php echo aamet_format_reg_html($aamet_id['reg_ta']); ?></span>
     </span>
-    <span class="reg ta" lang="ta"><?php echo aamet_format_reg_html($aamet_id['reg_ta']); ?></span>
-  </span>
-  <div class="names">
-    <div class="mottos">
-      <span class="motto-side ta" lang="ta"><?php echo esc_html($aamet_id['prayer_left']); ?></span>
-      <span class="motto-center ta" lang="ta"><i>உ</i><b class="bl"><?php echo esc_html($aamet_id['prayer_center']); ?></b></span>
-      <span class="motto-side ta" lang="ta"><?php echo esc_html($aamet_id['prayer_right']); ?></span>
-    </div>
-    <div class="tn">
-      <span class="tn-ta ta" lang="ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
-      <span class="tn-hi hi" lang="hi"><?php echo esc_html($aamet_id['name_hi']); ?></span>
-    </div>
-    <h1><?php echo esc_html($aamet_id['name_en']); ?></h1>
-  </div>
-  <span class="regwrap">
-    <span class="sealwrap">
-      <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="68" height="68" decoding="async" onerror="this.remove()">
+    <span class="names">
+      <span class="mottos">
+        <span class="motto-side ta" lang="ta"><?php echo esc_html($aamet_id['prayer_left']); ?></span>
+        <span class="motto-center ta" lang="ta"><i>உ</i><b class="bl"><?php echo esc_html($aamet_id['prayer_center']); ?></b></span>
+        <span class="motto-side ta" lang="ta"><?php echo esc_html($aamet_id['prayer_right']); ?></span>
+      </span>
+      <span class="tn">
+        <span class="tn-ta ta" lang="ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
+        <span class="tn-hi hi" lang="hi"><?php echo esc_html($aamet_id['name_hi']); ?></span>
+      </span>
+      <h1><?php echo esc_html($aamet_id['name_en']); ?></h1>
     </span>
-    <span class="reg"><?php echo aamet_format_reg_html($aamet_id['reg_en']); ?></span>
-  </span>
+    <span class="regwrap">
+      <span class="sealwrap">
+        <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="68" height="68" decoding="async" onerror="this.remove()">
+      </span>
+      <span class="reg"><?php echo aamet_format_reg_html($aamet_id['reg_en']); ?></span>
+    </span>
+  </a>
 </header>
 
 <nav aria-label="Main">

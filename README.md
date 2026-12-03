@@ -9,7 +9,12 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 | **1. Page Blocks (Block Editor)** | Headings, paragraphs, leads, chips, impact cards, story prose, certificates, FAQs, contact tiles, policies, sitemap lists, course details | Home, About (Vision & Mission, Authorities), Academics (Programmes, 8 Courses, Admission), Contact, Donate, Policies, Sitemap |
 | **2. wp-admin CPT Menus & AAMET Order** | Hero Slides, Gurus, Faculty, Notices, Activities, Gallery Albums, Folders, Documents, Donate Photos, Facilities + drag-and-drop ordering | Home, About Bio, Faculty, Facilities, Activities, Notifications, Gallery, Library, Archives, Publications, Inclusion, Learn-Swayam, Donate photos |
 | **3. Block Sidebar (`InspectorControls`)** | Display-only settings: notice category/limit/order, activity status bucket/search toggle, explorer tree/default folder, gallery mode/default category, people variant/order, hero masthead/autoplay/dots/arrows, stats columns/icons, donate tiers/custom/QR/receipt line | Any page containing an `aamet/*` block (select the block in the editor) |
-| **4. Site Settings Tabs** | Trust Identity (names, reg nos, logos, mottos), Contact (phones, WhatsApp, emails, address, map), Social Links, Donation (bank, UPI VPA, QR), Page Controls | Site-wide Header, Footer, Rail, Enquiry/Feedback forms, Donate transfer card |
+| **4. Site Settings Tabs** | Trust Identity (names, reg nos, logos, mottos), Contact (phones, WhatsApp, emails, address, map), Social Links, Donation (bank, UPI VPA, QR), Page Controls + Type sizes | Site-wide Header, Footer, Rail, Enquiry/Feedback forms, Donate transfer card, Masthead & Reg. No. scales |
+
+## Owner Overrides & Locks
+- **Donate layout**: All 5 Donate sections (`.dn-hero`, `#impact`, `#story`, `#certificates`, `#faq`) are full-bleed (`100vw`) with inner `.wrap` constraint, uniform section rhythm, `16/11` impact card covers, and equal-height card rows. Never revert to contained white-margin cards.
+- **Masthead home link**: Both the inner white masthead (`.brand-a`) and home hero overlay (`.hero-mast`) wrap logos + 3-line name stack + reg captions in a single `<a>` to `pll_home_url(aamet_current_lang())`.
+- **Title & body sizing**: All masthead/caption sizes are owner-controlled via **Site Settings → Page Controls → Type sizes**, and per-page heading/body/small scales via **Page Controls** (`--pg-h`, `--pg-b`, `--pg-s`). Never hardcode-revert.
 
 ## Query & Integration Contracts
 

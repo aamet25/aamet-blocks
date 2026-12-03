@@ -94,17 +94,20 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'herowrap']);
 $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அறக்கட்டளை சமூக ஊடகங்கள்', 'hi' => 'ट्रस्ट सोशल मीडिया']);
 ?>
 <section <?php echo $wrapper_attrs; ?> id="s1" data-aamet-hero data-autoplay="<?php echo $autoplay ? '1' : '0'; ?>">
-  <?php if ($masthead === 'overlay') : ?>
-  <div class="hero-mast" aria-hidden="false">
+  <?php if ($masthead === 'overlay') :
+    $hero_home_url  = function_exists('pll_home_url') ? pll_home_url(aamet_current_lang()) : home_url('/');
+    $hero_aria      = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadasar Musical & Educational Trust');
+  ?>
+  <a class="hero-mast" href="<?php echo esc_url($hero_home_url); ?>" aria-label="<?php echo esc_attr($hero_aria); ?>">
     <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
-    <div class="hm-stack">
-      <div class="hm-ta ta"><?php echo esc_html($aamet_id['name_ta']); ?></div>
+    <span class="hm-stack">
+      <span class="hm-ta ta" lang="ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
       <h1 class="hm-en"><?php echo esc_html(strtoupper(preg_replace('/\s*&\s*/', ' AND ', $aamet_id['name_en']))); ?></h1>
-      <div class="hm-hi hi"><?php echo esc_html($aamet_id['name_hi']); ?></div>
-      <div class="hm-reg"><?php echo esc_html($aamet_id['reg_en']); ?></div>
-    </div>
+      <span class="hm-hi hi" lang="hi"><?php echo esc_html($aamet_id['name_hi']); ?></span>
+      <span class="hm-reg"><?php echo esc_html($aamet_id['reg_en']); ?></span>
+    </span>
     <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
-  </div>
+  </a>
   <?php endif; ?>
 
   <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Trust highlights" tabindex="0">

@@ -113,8 +113,22 @@ function aamet_blocks_enqueue_assets() {
     );
 
     $content = aamet_get_content();
+    $dyn_css = '';
+    if (!empty($content['type_sizes']) && is_array($content['type_sizes'])) {
+        $ts = $content['type_sizes'];
+        $m_ta = isset($ts['mast_ta']) ? ((float) $ts['mast_ta'] / 100.0) : 1.0;
+        $m_en = isset($ts['mast_en']) ? ((float) $ts['mast_en'] / 100.0) : 1.0;
+        $m_hi = isset($ts['mast_hi']) ? ((float) $ts['mast_hi'] / 100.0) : 1.0;
+        $m_rg = isset($ts['reg'])     ? ((float) $ts['reg']     / 100.0) : 1.0;
+        $dyn_css .= sprintf(
+            ":root{--sz-mast-ta:%.2F;--sz-mast-en:%.2F;--sz-mast-hi:%.2F;--sz-reg:%.2F}\n",
+            $m_ta,
+            $m_en,
+            $m_hi,
+            $m_rg
+        );
+    }
     if (!empty($content['page_controls']) && is_array($content['page_controls'])) {
-        $pg_css = '';
         foreach ($content['page_controls'] as $pid => $cfg) {
             if (!is_array($cfg)) {
                 continue;
@@ -123,7 +137,7 @@ function aamet_blocks_enqueue_assets() {
             $b = isset($cfg['b']) ? ((float) $cfg['b'] / 100.0) : 1.0;
             $s = isset($cfg['s']) ? ((float) $cfg['s'] / 100.0) : 1.0;
             if (abs($h - 1.0) > 0.001 || abs($b - 1.0) > 0.001 || abs($s - 1.0) > 0.001) {
-                $pg_css .= sprintf(
+                $dyn_css .= sprintf(
                     "#main.pg-%s{--pg-h:%.2F;--pg-b:%.2F;--pg-s:%.2F}\n",
                     preg_replace('/[^a-z0-9_-]/', '', (string) $pid),
                     $h,
@@ -132,9 +146,9 @@ function aamet_blocks_enqueue_assets() {
                 );
             }
         }
-        if ($pg_css !== '') {
-            wp_add_inline_style('aamet-blocks-style', $pg_css);
-        }
+    }
+    if ($dyn_css !== '') {
+        wp_add_inline_style('aamet-blocks-style', $dyn_css);
     }
 
     $view_path = $theme_dir . '/assets/js/theme-view.js';
@@ -285,3 +299,37 @@ add_action('init', 'aamet_blocks_register_styles');
 add_action('wp_head', function () {
     echo '<link rel="sitemap" type="application/xml" title="Sitemap" href="' . esc_url(home_url('/wp-sitemap.xml')) . '">' . "\n";
 }, 5);
+
+/**
+ * Resolve current page's Page Controls ID (home, about, academics, donate, etc.).
+ */
+function aamet_current_page_control_id() {
+    if (is_front_page()) {
+        return 'home';
+    }
+    if (!is_page()) {
+        return '';
+    }
+    $post = get_queried_object();
+    if (!$post instanceof WP_Post) {
+        return '';
+    }
+    $ancestors = get_post_ancestors($post->ID);
+    $top_id    = !empty($ancestors) ? (int) end($ancestors) : (int) $post->ID;
+    $top_post  = get_post($top_id);
+    $slug      = $top_post ? (string) $top_post->post_name : (string) $post->post_name;
+    $slug      = preg_replace('/-(?:ta|hi)$/', '', $slug);
+    $schema    = function_exists('aamet_page_controls_schema') ? aamet_page_controls_schema() : [];
+    return array_key_exists($slug, $schema) ? $slug : '';
+}
+
+add_filter('render_block', function ($block_content, $block) {
+    if (($block['blockName'] ?? '') !== 'core/group' || ($block['attrs']['anchor'] ?? '') !== 'main') {
+        return $block_content;
+    }
+    $pid = aamet_current_page_control_id();
+    if ($pid === '') {
+        return $block_content;
+    }
+    return preg_replace('/\bclass="([^"]*)"/', 'class="$1 pg-' . esc_attr($pid) . '"', $block_content, 1);
+}, 10, 2);
