@@ -386,7 +386,7 @@ function aamet_render_order_page() {
             $acad = get_page_by_path('academics');
             $acad_id = $acad ? (int) $acad->ID : 0;
             if ($acad_id > 0) {
-                $course_slugs = ['bharatanatyam', 'vocal', 'veena', 'violin', 'mridangam', 'flute', 'tamil-music', 'harmonium'];
+                $course_slugs = ['bharatanatyam', 'vocal', 'veena', 'flute', 'violin', 'harmonium', 'mridangam', 'tabla'];
                 $children = get_posts([
                     'post_type'      => 'page',
                     'post_parent'    => $acad_id,
@@ -564,7 +564,7 @@ function aamet_p18_maybe_seed($force = false) {
     }
 
     // Set initial menu_order for Academics child course pages
-    $course_order = ['bharatanatyam', 'vocal', 'veena', 'violin', 'mridangam', 'flute', 'tamil-music', 'harmonium'];
+    $course_order = ['bharatanatyam', 'vocal', 'veena', 'flute', 'violin', 'harmonium', 'mridangam', 'tabla'];
     foreach (['', 'ta', 'hi'] as $lc) {
         $acad_slug = $lc ? "academics-{$lc}" : 'academics';
         $acad = get_page_by_path($acad_slug);
@@ -593,14 +593,27 @@ add_action('admin_init', function () {
 });
 
 /**
- * 6. Dynamic Course Grid Filter: rewire .is-style-course-grid blocks via WP_Query
- * on /academics/ child pages ordered by menu_order ASC.
+ * 6. Dynamic Block Filters:
+ *    - .is-style-course-grid -> /academics/ children ordered by menu_order ASC
+ *    - .pr-grid with .pr-subj -> live aamet_faculty CPTs ordered by menu_order ASC
  */
 add_filter('render_block', function ($block_content, $block) {
     if (($block['blockName'] ?? '') !== 'core/group') {
         return $block_content;
     }
     $cls = $block['attrs']['className'] ?? '';
+
+    if (strpos($cls, 'pr-grid') !== false && strpos($block_content, 'pr-subj') !== false) {
+        $rendered = render_block([
+            'blockName' => 'aamet/people-grid',
+            'attrs'     => ['variant' => 'faculty'],
+        ]);
+        if (trim($rendered) !== '') {
+            return str_replace('class="wp-block-aamet-people-grid pr-grid"', 'class="wp-block-group pr-grid two"', $rendered);
+        }
+        return $block_content;
+    }
+
     if (strpos($cls, 'is-style-course-grid') === false) {
         return $block_content;
     }
@@ -627,22 +640,22 @@ add_filter('render_block', function ($block_content, $block) {
     $slug_art = [
         'bharatanatyam' => '1.Bharatham.jpg',
         'vocal'         => '2.Vocal.jpg',
-        'veena'         => '3.Veena.jpg',
-        'violin'        => '4.Violin.jpg',
-        'mridangam'     => '5.Mirudhangam.jpg',
-        'flute'         => '6.Flute.jpg',
-        'tamil-music'   => '7.Tamil music.jpg',
-        'harmonium'     => '8.Harmonium.jpg',
+        'veena'         => '3.Veenai.jpg',
+        'flute'         => '4.Flute.jpg',
+        'violin'        => '5.Violin.jpg',
+        'harmonium'     => '6.Harmonium.jpg',
+        'mridangam'     => '7.Mridangam.jpg',
+        'tabla'         => '8.Tabla.jpg',
     ];
     $slug_loc = [
         'bharatanatyam' => ['en' => 'Bharatanatyam', 'ta' => 'பரதநாட்டியம்', 'hi' => 'भरतनाट्यम'],
-        'vocal'         => ['en' => 'Carnatic Vocal', 'ta' => 'கர்நாடக இசை (வாய்ப்பாட்டு)', 'hi' => 'कर्नाटक गायन'],
+        'vocal'         => ['en' => 'Vocal (Carnatic & Tamil)', 'ta' => 'குரலிசை (கர்நாடகம் & தமிழ்)', 'hi' => 'गायन (कर्नाटक एवं तमिल)'],
         'veena'         => ['en' => 'Veena', 'ta' => 'வீணை', 'hi' => 'वीणा'],
-        'violin'        => ['en' => 'Violin', 'ta' => 'வயலின்', 'hi' => 'वायलिन'],
-        'mridangam'     => ['en' => 'Mridangam', 'ta' => 'மிருதங்கம்', 'hi' => 'मृदंगम'],
         'flute'         => ['en' => 'Flute', 'ta' => 'புல்லாங்குழல்', 'hi' => 'बाँसुरी'],
-        'tamil-music'   => ['en' => 'Tamil Music', 'ta' => 'தமிழ் இசை', 'hi' => 'तमिल संगीत'],
+        'violin'        => ['en' => 'Violin', 'ta' => 'வயலின்', 'hi' => 'वायलिन'],
         'harmonium'     => ['en' => 'Harmonium', 'ta' => 'ஹார்மோனியம்', 'hi' => 'हारमोनियम'],
+        'mridangam'     => ['en' => 'Mridangam', 'ta' => 'மிருதங்கம்', 'hi' => 'मृदंगम'],
+        'tabla'         => ['en' => 'Tabla', 'ta' => 'தபேலா', 'hi' => 'तबला'],
     ];
     $valid_bases = array_keys($slug_art);
     $cta_lbl = function_exists('aamet_pick_lang')
