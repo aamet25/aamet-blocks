@@ -355,7 +355,7 @@ function aamet_render_order_page() {
         'gurus'     => __('Gurus', 'aamet-blocks'),
         'faculty'   => __('Faculty', 'aamet-blocks'),
         'academics' => __('Academics Courses', 'aamet-blocks'),
-        'folders'   => __('Folders (Phase 19)', 'aamet-blocks'),
+        'folders'   => __('Folders & Docs', 'aamet-blocks'),
     ];
     $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'slides';
     if (!array_key_exists($tab, $tabs)) {
@@ -370,8 +370,59 @@ function aamet_render_order_page() {
           <a href="<?php echo esc_url(admin_url('admin.php?page=aamet-order&tab=' . $tk)); ?>" class="nav-tab <?php echo $tk === $tab ? 'nav-tab-active' : ''; ?>"><?php echo esc_html($tl); ?></a>
         <?php endforeach; ?>
       </h2>
-      <?php if ($tab === 'folders') : ?>
-        <div class="notice notice-info" style="margin-top:16px"><p><?php esc_html_e('Folders Controller reorder will be activated in Phase 19.', 'aamet-blocks'); ?></p></div>
+      <?php if ($tab === 'folders') :
+        $ex_terms = function_exists('aamet_explorer_terms_map') ? aamet_explorer_terms_map() : [];
+        $cur_ex   = isset($_GET['ex']) ? sanitize_key(wp_unslash($_GET['ex'])) : 'lib-tamil';
+        if (!array_key_exists($cur_ex, $ex_terms)) $cur_ex = 'lib-tamil';
+        $ex_folders = get_posts([
+            'post_type'      => 'aamet_folder',
+            'post_status'    => ['publish', 'draft'],
+            'posts_per_page' => -1,
+            'orderby'        => ['menu_order' => 'ASC', 'ID' => 'ASC'],
+            'tax_query'      => [['taxonomy' => 'aamet_explorer', 'field' => 'slug', 'terms' => $cur_ex]],
+        ]);
+        $by_parent = [];
+        foreach ($ex_folders as $ef) { $by_parent[(int) $ef->post_parent][] = $ef; }
+      ?>
+        <div style="margin:14px 0">
+          <form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>" style="display:flex;gap:8px;align-items:center">
+            <input type="hidden" name="page" value="aamet-order"><input type="hidden" name="tab" value="folders">
+            <label><strong><?php esc_html_e('Explorer Term:', 'aamet-blocks'); ?></strong></label>
+            <select name="ex" onchange="this.form.submit()">
+              <?php foreach ($ex_terms as $slug => $lbl) : ?>
+                <option value="<?php echo esc_attr($slug); ?>"<?php selected($cur_ex, $slug); ?>><?php echo esc_html($lbl); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </form>
+        </div>
+        <div id="aametOrderStatus" style="margin:8px 0;font-weight:600;color:#0E5548"></div>
+        <?php foreach ($by_parent as $pid => $group) :
+          $p_lbl = $pid === 0 ? __('Root Level Folders', 'aamet-blocks') : ('Inside: ' . get_the_title($pid));
+        ?>
+          <h3 style="margin-top:16px"><?php echo esc_html($p_lbl); ?></h3>
+          <ul class="aamet-sortable-list" style="max-width:680px;margin-top:8px">
+            <?php foreach ($group as $gf) : ?>
+              <li data-id="<?php echo (int) $gf->ID; ?>" style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid #d0d7e2;border-radius:6px;margin-bottom:8px;cursor:grab">
+                <span class="dashicons dashicons-menu" style="color:#64748b"></span>
+                <strong style="flex:1"><?php echo esc_html($gf->post_title); ?></strong>
+                <span style="font-size:12px;color:#64748b"><?php echo esc_html($gf->post_name . ' · #' . (int) $gf->menu_order); ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endforeach; ?>
+        <script>
+        jQuery(function($){
+          $('.aamet-sortable-list').sortable({
+            update: function(){
+              var ids = $(this).find('li').map(function(){ return $(this).data('id'); }).get();
+              $('#aametOrderStatus').text('Saving order...');
+              $.post(ajaxurl, { action: 'aamet_save_order', nonce: '<?php echo esc_js($nonce); ?>', ids: ids }, function(res){
+                if (res && res.success) $('#aametOrderStatus').text('Order saved (' + ids.length + ' items).');
+              });
+            }
+          });
+        });
+        </script>
       <?php else :
         $items = [];
         if ($tab === 'slides' || $tab === 'gurus' || $tab === 'faculty') {

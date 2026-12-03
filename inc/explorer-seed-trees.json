@@ -1,0 +1,3032 @@
+{
+  "archives": [
+    {
+      "id": "lahari",
+      "type": "folder",
+      "title_en": "Athvaitha Keerthananda Lahari",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 200,
+      "children": [
+        {
+          "id": "lahari-001",
+          "type": "doc",
+          "title_en": "Keerthanai 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "lahari-002",
+          "type": "doc",
+          "title_en": "Keerthanai 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "lahari-003",
+          "type": "doc",
+          "title_en": "Keerthanai 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "lahari-004",
+          "type": "doc",
+          "title_en": "Keerthanai 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "lahari-005",
+          "type": "doc",
+          "title_en": "Keerthanai 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "lahari-006",
+          "type": "doc",
+          "title_en": "Keerthanai 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "lahari-007",
+          "type": "doc",
+          "title_en": "Keerthanai 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "lahari-008",
+          "type": "doc",
+          "title_en": "Keerthanai 008 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "lahari-009",
+          "type": "doc",
+          "title_en": "Keerthanai 009 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "lahari-010",
+          "type": "doc",
+          "title_en": "Keerthanai 010 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "lahari-011",
+          "type": "doc",
+          "title_en": "Keerthanai 011 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "lahari-012",
+          "type": "doc",
+          "title_en": "Keerthanai 012 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "rasa-manjari",
+      "type": "folder",
+      "title_en": "Athvaitha Rasa Manjari",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 201,
+      "children": [
+        {
+          "id": "rasa-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "rasa-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "rasa-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "rasa-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "rasa-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "rasa-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "rasa-007",
+          "type": "doc",
+          "title_en": "Item 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "sanmarga-tharpanam",
+      "type": "folder",
+      "title_en": "Sanmarga Tharpanam",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 202,
+      "children": [
+        {
+          "id": "sanmarga-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "sanmarga-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "sanmarga-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "sanmarga-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "sanmarga-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "sanmarga-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "nijananda-bodham",
+      "type": "folder",
+      "title_en": "Nijananda Bodham",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 203,
+      "children": [
+        {
+          "id": "bodham-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "bodham-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "bodham-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "bodham-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "bodham-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "bodham-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "bodham-007",
+          "type": "doc",
+          "title_en": "Item 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "bodham-008",
+          "type": "doc",
+          "title_en": "Item 008 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "nijananda-padikam",
+      "type": "folder",
+      "title_en": "Nijananda Padikam",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 204,
+      "children": [
+        {
+          "id": "padikam-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "padikam-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "padikam-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "padikam-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "padikam-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "padikam-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "chakku-bai",
+      "type": "folder",
+      "title_en": "Chakku Bai Charitram",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 205,
+      "children": [
+        {
+          "id": "chakkubai-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "chakkubai-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "chakkubai-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "chakkubai-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "chakkubai-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "chakkubai-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "chakkubai-007",
+          "type": "doc",
+          "title_en": "Item 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "prahlada",
+      "type": "folder",
+      "title_en": "Prahlada Charitram",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 206,
+      "children": [
+        {
+          "id": "prahlada-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "prahlada-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "prahlada-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "prahlada-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "prahlada-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "prahlada-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "prahlada-007",
+          "type": "doc",
+          "title_en": "Item 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "prahlada-008",
+          "type": "doc",
+          "title_en": "Item 008 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "dhruva",
+      "type": "folder",
+      "title_en": "Dhruva Charitram",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 207,
+      "children": [
+        {
+          "id": "dhruva-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "dhruva-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "dhruva-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "dhruva-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "dhruva-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "dhruva-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "dhruva-007",
+          "type": "doc",
+          "title_en": "Item 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "bhaktha-vijayam",
+      "type": "folder",
+      "title_en": "Sri Maha Bhaktha Vijayam",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 208,
+      "children": [
+        {
+          "id": "vijayam-001",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "vijayam-002",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "vijayam-003",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "vijayam-004",
+          "type": "doc",
+          "title_en": "Item 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "vijayam-005",
+          "type": "doc",
+          "title_en": "Item 005 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "vijayam-006",
+          "type": "doc",
+          "title_en": "Item 006 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "vijayam-007",
+          "type": "doc",
+          "title_en": "Item 007 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "vijayam-008",
+          "type": "doc",
+          "title_en": "Item 008 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "inc-rec",
+      "type": "folder",
+      "title_en": "Recordings",
+      "title_ta": "ஒலிப் பதிவுகள்",
+      "title_hi": "रिकॉर्डिंग",
+      "demo": true,
+      "h1": "#14265C",
+      "h2": "#1E4FA3",
+      "glyph": "headphones",
+      "seed": 301,
+      "children": [
+        {
+          "id": "inc-rec-vocal",
+          "type": "folder",
+          "title_en": "Vocal recordings",
+          "title_ta": "குரலிசைப் பதிவுகள்",
+          "title_hi": "गायन रिकॉर्डिंग",
+          "demo": true,
+          "h1": "#0E5548",
+          "h2": "#1F7A4D",
+          "glyph": "mic",
+          "seed": 302,
+          "children": [
+            {
+              "id": "inc-rec-vocal-1",
+              "type": "audio",
+              "title_en": "Vocal recording 001 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 303
+            },
+            {
+              "id": "inc-rec-vocal-2",
+              "type": "audio",
+              "title_en": "Vocal recording 002 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 304
+            },
+            {
+              "id": "inc-rec-vocal-3",
+              "type": "audio",
+              "title_en": "Vocal recording 003 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 305
+            }
+          ]
+        },
+        {
+          "id": "inc-rec-veena",
+          "type": "folder",
+          "title_en": "Veena recordings",
+          "title_ta": "வீணைப் பதிவுகள்",
+          "title_hi": "वीणा रिकॉर्डिंग",
+          "demo": true,
+          "h1": "#4A2A7A",
+          "h2": "#7C4DBE",
+          "glyph": "veena",
+          "seed": 306,
+          "children": [
+            {
+              "id": "inc-rec-veena-1",
+              "type": "audio",
+              "title_en": "Veena recording 001 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 307
+            },
+            {
+              "id": "inc-rec-veena-2",
+              "type": "audio",
+              "title_en": "Veena recording 002 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 308
+            }
+          ]
+        },
+        {
+          "id": "inc-rec-doc-cat",
+          "type": "doc",
+          "title_en": "Recording catalogue & request form",
+          "title_ta": "ஒலிப்பதிவு பட்டியல் & கோரிக்கை படிவம்",
+          "title_hi": "रिकॉर्डिंग सूची एवं अनुरोध फॉर्म",
+          "seed": 309,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "inc-notes",
+      "type": "folder",
+      "title_en": "Notes (Braille & latest versions)",
+      "title_ta": "குறிப்புகள் (பிரெயில் & புதியவை)",
+      "title_hi": "नोट्स (ब्रेल एवं नवीनतम)",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#C0392B",
+      "glyph": "braille",
+      "seed": 310,
+      "children": [
+        {
+          "id": "inc-notes-braille",
+          "type": "folder",
+          "title_en": "Braille notes",
+          "title_ta": "பிரெய்லி குறிப்புகள்",
+          "title_hi": "ब्रेल नोट्स",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#C0392B",
+          "glyph": "braille",
+          "seed": 311,
+          "children": [
+            {
+              "id": "inc-notes-braille-1",
+              "type": "doc",
+              "title_en": "Braille music notation — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 312,
+              "pages": 2
+            },
+            {
+              "id": "inc-notes-braille-2",
+              "type": "doc",
+              "title_en": "Hymn transcriptions — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 313,
+              "pages": 4
+            },
+            {
+              "id": "inc-notes-braille-3",
+              "type": "doc",
+              "title_en": "Theory guide in Braille — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 314,
+              "pages": 3
+            }
+          ]
+        },
+        {
+          "id": "inc-notes-large",
+          "type": "folder",
+          "title_en": "Large-print & latest versions",
+          "title_ta": "பெரிய அச்சு & புதிய பதிப்புகள்",
+          "title_hi": "बड़े प्रिंट एवं नवीनतम संस्करण",
+          "demo": true,
+          "h1": "#0E5561",
+          "h2": "#1E8FA3",
+          "glyph": "bookopen",
+          "seed": 315,
+          "children": [
+            {
+              "id": "inc-notes-large-1",
+              "type": "doc",
+              "title_en": "Large-print vocal manual — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 316,
+              "pages": 3
+            },
+            {
+              "id": "inc-notes-large-2",
+              "type": "doc",
+              "title_en": "Standard notation sheets — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 317,
+              "pages": 2
+            },
+            {
+              "id": "inc-notes-large-3",
+              "type": "doc",
+              "title_en": "Digital accessible edition — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 318,
+              "pages": 4
+            }
+          ]
+        },
+        {
+          "id": "inc-notes-proc",
+          "type": "doc",
+          "title_en": "Notes request procedure — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 319,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "inc-ot",
+      "type": "folder",
+      "title_en": "Occupational Therapy",
+      "title_ta": "தொழில் சிகிச்சை",
+      "title_hi": "व्यावसायिक चिकित्सा",
+      "demo": true,
+      "h1": "#8A6D1F",
+      "h2": "#D9A62E",
+      "glyph": "hand",
+      "seed": 320,
+      "children": [
+        {
+          "id": "inc-ot-1",
+          "type": "doc",
+          "title_en": "Programme outline — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 321,
+          "pages": 2
+        },
+        {
+          "id": "inc-ot-2",
+          "type": "doc",
+          "title_en": "Weekly schedule — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 322,
+          "pages": 2
+        },
+        {
+          "id": "inc-ot-3",
+          "type": "doc",
+          "title_en": "Eligibility & referral — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 323,
+          "pages": 3
+        },
+        {
+          "id": "inc-ot-4",
+          "type": "doc",
+          "title_en": "Consent form — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 324,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "inc-mh",
+      "type": "folder",
+      "title_en": "Mental Health",
+      "title_ta": "மன நலம்",
+      "title_hi": "मानसिक स्वास्थ्य",
+      "demo": true,
+      "h1": "#8E2A52",
+      "h2": "#D4548C",
+      "glyph": "brain",
+      "seed": 325,
+      "children": [
+        {
+          "id": "inc-mh-1",
+          "type": "doc",
+          "title_en": "Counselling services outline — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 326,
+          "pages": 3
+        },
+        {
+          "id": "inc-mh-2",
+          "type": "doc",
+          "title_en": "Referral pathway — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 327,
+          "pages": 2
+        },
+        {
+          "id": "inc-mh-3",
+          "type": "doc",
+          "title_en": "Wellbeing workshops — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 328,
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "inc-mt",
+      "type": "folder",
+      "title_en": "Music Therapy",
+      "title_ta": "இசை சிகிச்சை",
+      "title_hi": "संगीत चिकित्सा",
+      "demo": true,
+      "h1": "#3D2A8A",
+      "h2": "#6C5CE7",
+      "glyph": "music",
+      "seed": 329,
+      "children": [
+        {
+          "id": "inc-mt-plans",
+          "type": "folder",
+          "title_en": "Session plans",
+          "title_ta": "அமர்வுத் திட்டங்கள்",
+          "title_hi": "सत्र योजनाएं",
+          "demo": true,
+          "h1": "#3D2A8A",
+          "h2": "#6C5CE7",
+          "glyph": "music",
+          "seed": 330,
+          "children": [
+            {
+              "id": "inc-mt-plan-1",
+              "type": "doc",
+              "title_en": "Individual session plan — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 331,
+              "pages": 2
+            },
+            {
+              "id": "inc-mt-plan-2",
+              "type": "doc",
+              "title_en": "Group therapy plan — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 332,
+              "pages": 3
+            }
+          ]
+        },
+        {
+          "id": "inc-mt-outline",
+          "type": "doc",
+          "title_en": "Service outline — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 333,
+          "pages": 3
+        },
+        {
+          "id": "inc-mt-form",
+          "type": "doc",
+          "title_en": "Assessment form — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 334,
+          "pages": 2
+        }
+      ]
+    }
+  ],
+  "vocational": [
+    {
+      "id": "inc-voc-mridangam",
+      "type": "folder",
+      "title_en": "Mridangam making",
+      "title_ta": "முழவு தயாரிப்பு",
+      "title_hi": "मृदंगम निर्माण",
+      "demo": true,
+      "h1": "#3D2A8A",
+      "h2": "#1E4FA3",
+      "glyph": "mridangam",
+      "seed": 340,
+      "children": [
+        {
+          "id": "inc-voc-mr-1",
+          "type": "doc",
+          "title_en": "Training outline — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 341,
+          "pages": 2
+        },
+        {
+          "id": "inc-voc-mr-2",
+          "type": "doc",
+          "title_en": "Tools & materials list — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 342,
+          "pages": 3
+        },
+        {
+          "id": "inc-voc-mr-3",
+          "type": "doc",
+          "title_en": "Batch schedule — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 343,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "inc-voc-veena",
+      "type": "folder",
+      "title_en": "Veena / Tanpura",
+      "title_ta": "வீணை / தம்புரா",
+      "title_hi": "वीणा / तानपुरा",
+      "demo": true,
+      "h1": "#4A2A7A",
+      "h2": "#1E4FA3",
+      "glyph": "veena",
+      "seed": 344,
+      "children": [
+        {
+          "id": "inc-voc-vn-1",
+          "type": "doc",
+          "title_en": "Training outline — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 345,
+          "pages": 2
+        },
+        {
+          "id": "inc-voc-vn-2",
+          "type": "doc",
+          "title_en": "Tools & materials list — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 346,
+          "pages": 3
+        },
+        {
+          "id": "inc-voc-vn-3",
+          "type": "doc",
+          "title_en": "Batch schedule — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 347,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "inc-voc-computer",
+      "type": "folder",
+      "title_en": "Computer / AI",
+      "title_ta": "கணினி / AI",
+      "title_hi": "कंप्यूटर / AI",
+      "demo": true,
+      "h1": "#0E5561",
+      "h2": "#1E4FA3",
+      "glyph": "chip",
+      "seed": 348,
+      "children": [
+        {
+          "id": "inc-voc-comp-basics",
+          "type": "folder",
+          "title_en": "Computer basics",
+          "title_ta": "கணினி அடிப்படைகள்",
+          "title_hi": "कंप्यूटर की मूल बातें",
+          "demo": true,
+          "h1": "#0E5561",
+          "h2": "#1E4FA3",
+          "glyph": "chip",
+          "seed": 349,
+          "children": [
+            {
+              "id": "inc-voc-cb-1",
+              "type": "doc",
+              "title_en": "Screen reader typing & shortcuts — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 350,
+              "pages": 3
+            },
+            {
+              "id": "inc-voc-cb-2",
+              "type": "doc",
+              "title_en": "Audio workstation introduction — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 351,
+              "pages": 2
+            }
+          ]
+        },
+        {
+          "id": "inc-voc-comp-ai",
+          "type": "folder",
+          "title_en": "AI tools for music & accessibility",
+          "title_ta": "இசை மற்றும் அணுகலுக்கான AI கருவிகள்",
+          "title_hi": "संगीत और सुगमता हेतु AI उपकरण",
+          "demo": true,
+          "h1": "#14265C",
+          "h2": "#1E4FA3",
+          "glyph": "chip",
+          "seed": 352,
+          "children": [
+            {
+              "id": "inc-voc-cai-1",
+              "type": "doc",
+              "title_en": "AI speech & braille tools — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 353,
+              "pages": 2
+            },
+            {
+              "id": "inc-voc-cai-2",
+              "type": "doc",
+              "title_en": "Assistive music software — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 354,
+              "pages": 3
+            }
+          ]
+        },
+        {
+          "id": "inc-voc-comp-map",
+          "type": "doc",
+          "title_en": "Course map — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 355,
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "inc-voc-tailoring",
+      "type": "folder",
+      "title_en": "Tailoring / Embroidery / Aari",
+      "title_ta": "தையல் / எம்பிராய்டரி / ஆரி",
+      "title_hi": "सिलाई / कढ़ाई / आरी",
+      "demo": true,
+      "h1": "#8E2A52",
+      "h2": "#1E4FA3",
+      "glyph": "needle",
+      "seed": 356,
+      "children": [
+        {
+          "id": "inc-voc-tailor-base",
+          "type": "folder",
+          "title_en": "Tailoring",
+          "title_ta": "தையல் கலை",
+          "title_hi": "सिलाई कला",
+          "demo": true,
+          "h1": "#8E2A52",
+          "h2": "#1E4FA3",
+          "glyph": "needle",
+          "seed": 357,
+          "children": [
+            {
+              "id": "inc-voc-tb-1",
+              "type": "doc",
+              "title_en": "Garment cutting & measurement — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 358,
+              "pages": 2
+            },
+            {
+              "id": "inc-voc-tb-2",
+              "type": "doc",
+              "title_en": "Machine operation & maintenance — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 359,
+              "pages": 3
+            }
+          ]
+        },
+        {
+          "id": "inc-voc-tailor-aari",
+          "type": "folder",
+          "title_en": "Embroidery & Aari work",
+          "title_ta": "எம்பிராய்டரி & ஆரி வேலை",
+          "title_hi": "कढ़ाई एवं आरी कार्य",
+          "demo": true,
+          "h1": "#8E2A52",
+          "h2": "#1E4FA3",
+          "glyph": "needle",
+          "seed": 360,
+          "children": [
+            {
+              "id": "inc-voc-ta-1",
+              "type": "doc",
+              "title_en": "Traditional embroidery stitches — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 361,
+              "pages": 2
+            },
+            {
+              "id": "inc-voc-ta-2",
+              "type": "doc",
+              "title_en": "Aari frame setup & needle craft — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 362,
+              "pages": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inc-voc-chair",
+      "type": "folder",
+      "title_en": "Wire chair making",
+      "title_ta": "கம்பி நாற்காலி தயாரிப்பு",
+      "title_hi": "तार कुर्सी निर्माण",
+      "demo": true,
+      "h1": "#8A6D1F",
+      "h2": "#1E4FA3",
+      "glyph": "chair",
+      "seed": 363,
+      "children": [
+        {
+          "id": "inc-voc-ch-1",
+          "type": "doc",
+          "title_en": "Training outline — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 364,
+          "pages": 2
+        },
+        {
+          "id": "inc-voc-ch-2",
+          "type": "doc",
+          "title_en": "Tools & materials list — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 365,
+          "pages": 2
+        },
+        {
+          "id": "inc-voc-ch-3",
+          "type": "doc",
+          "title_en": "Batch schedule — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 366,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "inc-voc-recording",
+      "type": "folder",
+      "title_en": "Recording techniques",
+      "title_ta": "ஒலிப்பதிவு நுட்பங்கள்",
+      "title_hi": "रिकॉर्डिंग तकनीक",
+      "demo": true,
+      "h1": "#14265C",
+      "h2": "#1E4FA3",
+      "glyph": "mic",
+      "seed": 367,
+      "children": [
+        {
+          "id": "inc-voc-rec-studio",
+          "type": "folder",
+          "title_en": "Studio basics",
+          "title_ta": "ஸ்டுடியோ அடிப்படைகள்",
+          "title_hi": "स्टूडियो की मूल बातें",
+          "demo": true,
+          "h1": "#14265C",
+          "h2": "#1E4FA3",
+          "glyph": "mic",
+          "seed": 368,
+          "children": [
+            {
+              "id": "inc-voc-rs-1",
+              "type": "doc",
+              "title_en": "Microphone placement & acoustic treatment — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 369,
+              "pages": 2
+            },
+            {
+              "id": "inc-voc-rs-2",
+              "type": "doc",
+              "title_en": "Audio interface & gain staging — [TBC]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 370,
+              "pages": 3
+            }
+          ]
+        },
+        {
+          "id": "inc-voc-rec-eq",
+          "type": "doc",
+          "title_en": "Equipment list — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 371,
+          "pages": 2
+        },
+        {
+          "id": "inc-voc-rec-safe",
+          "type": "doc",
+          "title_en": "Safety & access notes — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 372,
+          "pages": 2
+        }
+      ]
+    }
+  ],
+  "lib-elements": [
+    {
+      "id": "el-sangam",
+      "type": "folder",
+      "title_en": "Sangam Literature (8 Thogai / 10 Pattu)",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 220,
+      "children": [
+        {
+          "id": "el-8-thogai",
+          "type": "folder",
+          "title_en": "8 Thogai",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "scroll",
+          "seed": 221,
+          "children": [
+            {
+              "id": "el-8th-01",
+              "type": "doc",
+              "title_en": "Work 01 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 3
+            },
+            {
+              "id": "el-8th-02",
+              "type": "doc",
+              "title_en": "Work 02 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 4
+            },
+            {
+              "id": "el-8th-03",
+              "type": "doc",
+              "title_en": "Work 03 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 2
+            },
+            {
+              "id": "el-8th-04",
+              "type": "doc",
+              "title_en": "Work 04 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 5
+            },
+            {
+              "id": "el-8th-05",
+              "type": "doc",
+              "title_en": "Work 05 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 3
+            },
+            {
+              "id": "el-8th-06",
+              "type": "doc",
+              "title_en": "Work 06 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 4
+            },
+            {
+              "id": "el-8th-07",
+              "type": "doc",
+              "title_en": "Work 07 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 2
+            },
+            {
+              "id": "el-8th-08",
+              "type": "doc",
+              "title_en": "Work 08 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 3
+            }
+          ]
+        },
+        {
+          "id": "el-10-pattu",
+          "type": "folder",
+          "title_en": "10 Pattu",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "scroll",
+          "seed": 222,
+          "children": [
+            {
+              "id": "el-10p-01",
+              "type": "doc",
+              "title_en": "Work 01 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 4
+            },
+            {
+              "id": "el-10p-02",
+              "type": "doc",
+              "title_en": "Work 02 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 3
+            },
+            {
+              "id": "el-10p-03",
+              "type": "doc",
+              "title_en": "Work 03 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 5
+            },
+            {
+              "id": "el-10p-04",
+              "type": "doc",
+              "title_en": "Work 04 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 2
+            },
+            {
+              "id": "el-10p-05",
+              "type": "doc",
+              "title_en": "Work 05 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 4
+            },
+            {
+              "id": "el-10p-06",
+              "type": "doc",
+              "title_en": "Work 06 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 3
+            },
+            {
+              "id": "el-10p-07",
+              "type": "doc",
+              "title_en": "Work 07 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 6
+            },
+            {
+              "id": "el-10p-08",
+              "type": "doc",
+              "title_en": "Work 08 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 4
+            },
+            {
+              "id": "el-10p-09",
+              "type": "doc",
+              "title_en": "Work 09 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 2
+            },
+            {
+              "id": "el-10p-10",
+              "type": "doc",
+              "title_en": "Work 10 — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "pages": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-silappathikaram",
+      "type": "folder",
+      "title_en": "Silappathikaram",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 223,
+      "children": [
+        {
+          "id": "el-sil-01",
+          "type": "doc",
+          "title_en": "Work 01 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "el-sil-02",
+          "type": "doc",
+          "title_en": "Work 02 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "el-sil-03",
+          "type": "doc",
+          "title_en": "Work 03 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 5
+        },
+        {
+          "id": "el-sil-04",
+          "type": "doc",
+          "title_en": "Work 04 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "el-tholkappiyam",
+      "type": "folder",
+      "title_en": "Tholkappiyam",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 224,
+      "children": [
+        {
+          "id": "el-tho-01",
+          "type": "doc",
+          "title_en": "Work 01 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "el-tho-02",
+          "type": "doc",
+          "title_en": "Work 02 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "el-tho-03",
+          "type": "doc",
+          "title_en": "Work 03 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "el-thirukkural",
+      "type": "folder",
+      "title_en": "Thirukkural / Avvai Kural",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 225,
+      "children": [
+        {
+          "id": "el-thi-01",
+          "type": "doc",
+          "title_en": "Work 01 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "el-thi-02",
+          "type": "doc",
+          "title_en": "Work 02 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 5
+        },
+        {
+          "id": "el-thi-03",
+          "type": "doc",
+          "title_en": "Work 03 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "el-thi-04",
+          "type": "doc",
+          "title_en": "Work 04 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "el-kanakku",
+      "type": "folder",
+      "title_en": "Keezh & Mel Kanakku",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 226,
+      "children": [
+        {
+          "id": "el-kan-01",
+          "type": "doc",
+          "title_en": "Work 01 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "el-kan-02",
+          "type": "doc",
+          "title_en": "Work 02 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "el-kan-03",
+          "type": "doc",
+          "title_en": "Work 03 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "el-overview",
+      "type": "doc",
+      "title_en": "Overview of musical elements — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "pages": 4
+    }
+  ],
+  "lib-sanskrit": [
+    {
+      "id": "sk-acchutha",
+      "type": "folder",
+      "title_en": "Arutguru Acchuthadasar's compositions",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 201,
+      "children": [
+        {
+          "id": "sk-acc-01",
+          "type": "doc",
+          "title_en": "Composition 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "sk-acc-02",
+          "type": "doc",
+          "title_en": "Composition 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "sk-acc-03",
+          "type": "doc",
+          "title_en": "Composition 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "sk-acc-04",
+          "type": "doc",
+          "title_en": "Composition 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "sk-tyagaraja",
+      "type": "folder",
+      "title_en": "Saint Tyagaraja's compositions",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 202,
+      "children": [
+        {
+          "id": "sk-tya-01",
+          "type": "doc",
+          "title_en": "Composition 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "sk-tya-02",
+          "type": "doc",
+          "title_en": "Composition 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "sk-tya-03",
+          "type": "doc",
+          "title_en": "Composition 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "sk-tya-04",
+          "type": "doc",
+          "title_en": "Composition 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "sk-dikshitar",
+      "type": "folder",
+      "title_en": "Dikshitar's compositions",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 203,
+      "children": [
+        {
+          "id": "sk-dik-01",
+          "type": "doc",
+          "title_en": "Composition 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "sk-dik-02",
+          "type": "doc",
+          "title_en": "Composition 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "sk-dik-03",
+          "type": "doc",
+          "title_en": "Composition 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "sk-dik-04",
+          "type": "doc",
+          "title_en": "Composition 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "sk-syama",
+      "type": "folder",
+      "title_en": "Syama Sastri's compositions",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 204,
+      "children": [
+        {
+          "id": "sk-sya-01",
+          "type": "doc",
+          "title_en": "Composition 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "sk-sya-02",
+          "type": "doc",
+          "title_en": "Composition 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "sk-sya-03",
+          "type": "doc",
+          "title_en": "Composition 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "sk-sya-04",
+          "type": "doc",
+          "title_en": "Composition 004 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "sk-catalogue",
+      "type": "doc",
+      "title_en": "Catalogue of Sanskrit holdings — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "pages": 3
+    }
+  ],
+  "lib-tamil": [
+    {
+      "id": "ta-tolkappiyam",
+      "type": "folder",
+      "title_en": "Tolkappiyam to Bharathidasan",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 211,
+      "children": [
+        {
+          "id": "ta-tol-01",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "ta-tol-02",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 5
+        },
+        {
+          "id": "ta-tol-03",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "ta-tol-04",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "ta-thirumurai",
+      "type": "folder",
+      "title_en": "Thirumurai",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 212,
+      "children": [
+        {
+          "id": "ta-thi-01",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "ta-thi-02",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 6
+        },
+        {
+          "id": "ta-thi-03",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "ta-thi-04",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 5
+        },
+        {
+          "id": "ta-thi-05",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "ta-thiruppugazh",
+      "type": "folder",
+      "title_en": "Thiruppugazh",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 213,
+      "children": [
+        {
+          "id": "ta-puz-01",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "ta-puz-02",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "ta-puz-03",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "ta-puz-04",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 5
+        }
+      ]
+    },
+    {
+      "id": "ta-trinity",
+      "type": "folder",
+      "title_en": "Tamil Music Trinity — Gopalakrishna Bharathy etc.",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 214,
+      "children": [
+        {
+          "id": "ta-tri-01",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "ta-tri-02",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "ta-tri-03",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 6
+        }
+      ]
+    },
+    {
+      "id": "ta-siddhargal",
+      "type": "folder",
+      "title_en": "Siddhargal songs",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 215,
+      "children": [
+        {
+          "id": "ta-sid-01",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        },
+        {
+          "id": "ta-sid-02",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "ta-sid-03",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "ta-sid-04",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 5
+        }
+      ]
+    },
+    {
+      "id": "ta-masthan",
+      "type": "folder",
+      "title_en": "Masthan Sahib / Peer Muhammad songs",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "scroll",
+      "seed": 216,
+      "children": [
+        {
+          "id": "ta-mas-01",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 3
+        },
+        {
+          "id": "ta-mas-02",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 4
+        },
+        {
+          "id": "ta-mas-03",
+          "type": "doc",
+          "title_en": "[TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "pages": 2
+        }
+      ]
+    }
+  ],
+  "publications": [
+    {
+      "id": "journals",
+      "type": "folder",
+      "title_en": "Journals",
+      "title_ta": "ஆய்விதழ்கள்",
+      "title_hi": "शोध पत्रिकाएँ",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "jbook",
+      "seed": 101,
+      "children": [
+        {
+          "id": "pub-f-journals-2026",
+          "type": "folder",
+          "title_en": "2026",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jbook",
+          "seed": 101,
+          "children": [
+            {
+              "id": "pub-j-2026-01",
+              "type": "doc",
+              "title_en": "AAMET Journal of Music & Education — Issue 1 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 102,
+              "pages": 24
+            },
+            {
+              "id": "pub-j-2026-02",
+              "type": "doc",
+              "title_en": "AAMET Journal of Music & Education — Issue 2 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 103,
+              "pages": 28
+            }
+          ]
+        },
+        {
+          "id": "pub-f-journals-2025",
+          "type": "folder",
+          "title_en": "2025",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jbook",
+          "seed": 104,
+          "children": [
+            {
+              "id": "pub-j-2025-01",
+              "type": "doc",
+              "title_en": "AAMET Journal of Music & Education — Issue 1 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 105,
+              "pages": 22
+            },
+            {
+              "id": "pub-j-2025-02",
+              "type": "doc",
+              "title_en": "AAMET Journal of Music & Education — Issue 2 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 106,
+              "pages": 26
+            }
+          ]
+        },
+        {
+          "id": "pub-j-index",
+          "type": "doc",
+          "title_en": "Journal index & submission guidelines — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 107,
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "magazines",
+      "type": "folder",
+      "title_en": "Magazines",
+      "title_ta": "இதழ்கள்",
+      "title_hi": "पत्रिकाएँ",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "jmag",
+      "seed": 102,
+      "children": [
+        {
+          "id": "pub-f-magazines-2026",
+          "type": "folder",
+          "title_en": "2026",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jmag",
+          "seed": 201,
+          "children": [
+            {
+              "id": "pub-m-2026-01",
+              "type": "doc",
+              "title_en": "AAMET Community Magazine — Issue 1 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 202,
+              "pages": 16
+            },
+            {
+              "id": "pub-m-2026-02",
+              "type": "doc",
+              "title_en": "AAMET Community Magazine — Issue 2 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 203,
+              "pages": 18
+            }
+          ]
+        },
+        {
+          "id": "pub-f-magazines-2025",
+          "type": "folder",
+          "title_en": "2025",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jmag",
+          "seed": 204,
+          "children": [
+            {
+              "id": "pub-m-2025-01",
+              "type": "doc",
+              "title_en": "AAMET Community Magazine — Annual Review [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 205,
+              "pages": 16
+            }
+          ]
+        },
+        {
+          "id": "pub-m-index",
+          "type": "doc",
+          "title_en": "Magazine index — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 206,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "periodicals",
+      "type": "folder",
+      "title_en": "Periodicals",
+      "title_ta": "கால வெளியீடுகள்",
+      "title_hi": "सामयिक प्रकाशन",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "jcal",
+      "seed": 103,
+      "children": [
+        {
+          "id": "pub-f-periodicals-newsletters",
+          "type": "folder",
+          "title_en": "Newsletters",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jcal",
+          "seed": 301,
+          "children": [
+            {
+              "id": "pub-p-nl-01",
+              "type": "doc",
+              "title_en": "Quarterly Newsletter — Spring [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 302,
+              "pages": 4
+            },
+            {
+              "id": "pub-p-nl-02",
+              "type": "doc",
+              "title_en": "Quarterly Newsletter — Summer [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 303,
+              "pages": 6
+            },
+            {
+              "id": "pub-p-nl-03",
+              "type": "doc",
+              "title_en": "Quarterly Newsletter — Autumn [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 304,
+              "pages": 5
+            }
+          ]
+        },
+        {
+          "id": "pub-f-periodicals-bulletins",
+          "type": "folder",
+          "title_en": "Bulletins",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jcal",
+          "seed": 305,
+          "children": [
+            {
+              "id": "pub-p-bl-01",
+              "type": "doc",
+              "title_en": "Research Bulletin — Volume 1 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 306,
+              "pages": 3
+            },
+            {
+              "id": "pub-p-bl-02",
+              "type": "doc",
+              "title_en": "Research Bulletin — Volume 2 [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 307,
+              "pages": 4
+            }
+          ]
+        },
+        {
+          "id": "pub-p-index",
+          "type": "doc",
+          "title_en": "Periodicals index — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 308,
+          "pages": 2
+        }
+      ]
+    },
+    {
+      "id": "articles",
+      "type": "folder",
+      "title_en": "Articles",
+      "title_ta": "கட்டுரைகள்",
+      "title_hi": "लेख",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "jpage",
+      "seed": 104,
+      "children": [
+        {
+          "id": "pub-f-articles-research",
+          "type": "folder",
+          "title_en": "Music research",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jpage",
+          "seed": 401,
+          "children": [
+            {
+              "id": "pub-a-res-01",
+              "type": "doc",
+              "title_en": "Acoustic Foundations of Carnatic Ragas — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 402,
+              "pages": 8
+            },
+            {
+              "id": "pub-a-res-02",
+              "type": "doc",
+              "title_en": "Raga Therapy & Neurocognition — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 403,
+              "pages": 10
+            },
+            {
+              "id": "pub-a-res-03",
+              "type": "doc",
+              "title_en": "Microtones in Temple Nadaswaram Tradition — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 404,
+              "pages": 12
+            }
+          ]
+        },
+        {
+          "id": "pub-f-articles-inclusion",
+          "type": "folder",
+          "title_en": "Inclusion & rehabilitation",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jpage",
+          "seed": 405,
+          "children": [
+            {
+              "id": "pub-a-inc-01",
+              "type": "doc",
+              "title_en": "Braille Music Literacy Framework — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 406,
+              "pages": 7
+            },
+            {
+              "id": "pub-a-inc-02",
+              "type": "doc",
+              "title_en": "Assistive Audio Interfaces for Inclusive Learning — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 407,
+              "pages": 9
+            }
+          ]
+        },
+        {
+          "id": "pub-f-articles-heritage",
+          "type": "folder",
+          "title_en": "Heritage & literature",
+          "title_ta": "",
+          "title_hi": "",
+          "demo": true,
+          "h1": "#7A1F2B",
+          "h2": "#D9A62E",
+          "glyph": "jpage",
+          "seed": 408,
+          "children": [
+            {
+              "id": "pub-a-her-01",
+              "type": "doc",
+              "title_en": "Musical Meters in Sangam Poetry — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 409,
+              "pages": 6
+            },
+            {
+              "id": "pub-a-her-02",
+              "type": "doc",
+              "title_en": "Preservation of Palm-Leaf Notations — [TBC title]",
+              "title_ta": "",
+              "title_hi": "",
+              "seed": 410,
+              "pages": 8
+            }
+          ]
+        },
+        {
+          "id": "pub-a-index",
+          "type": "doc",
+          "title_en": "Articles index — [TBC]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 411,
+          "pages": 2
+        }
+      ]
+    }
+  ],
+  "sw-collections": [
+    {
+      "id": "sw-c-colA",
+      "type": "folder",
+      "title_en": "Collection A — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "archive",
+      "seed": 100,
+      "children": [
+        {
+          "id": "sw-c-a1",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 232,
+          "pages": 2
+        },
+        {
+          "id": "sw-c-a2",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 233,
+          "pages": 3
+        },
+        {
+          "id": "sw-c-a3",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 234,
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "sw-c-colB",
+      "type": "folder",
+      "title_en": "Collection B — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "archive",
+      "seed": 101,
+      "children": [
+        {
+          "id": "sw-c-b1",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 236,
+          "pages": 3
+        },
+        {
+          "id": "sw-c-b2",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 237,
+          "pages": 2
+        },
+        {
+          "id": "sw-c-b3",
+          "type": "doc",
+          "title_en": "Item 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 238,
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "sw-c-colC",
+      "type": "folder",
+      "title_en": "Collection C — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "archive",
+      "seed": 102,
+      "children": [
+        {
+          "id": "sw-c-c1",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 240,
+          "pages": 2
+        },
+        {
+          "id": "sw-c-c2",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 241,
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "sw-c-colD",
+      "type": "folder",
+      "title_en": "Collection D — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "archive",
+      "seed": 103,
+      "children": [
+        {
+          "id": "sw-c-d1",
+          "type": "doc",
+          "title_en": "Item 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 243,
+          "pages": 2
+        },
+        {
+          "id": "sw-c-d2",
+          "type": "doc",
+          "title_en": "Item 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 244,
+          "pages": 3
+        }
+      ]
+    },
+    {
+      "id": "sw-c-gde",
+      "type": "doc",
+      "title_en": "Collections guide — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "seed": 245,
+      "pages": 2
+    }
+  ],
+  "sw-lectures": [
+    {
+      "id": "sw-l-dem",
+      "type": "folder",
+      "title_en": "Demonstrations — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "video",
+      "seed": 100,
+      "children": [
+        {
+          "id": "sw-l-d1",
+          "type": "video",
+          "title_en": "Demonstration 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 222
+        },
+        {
+          "id": "sw-l-d2",
+          "type": "video",
+          "title_en": "Demonstration 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 223
+        },
+        {
+          "id": "sw-l-d3",
+          "type": "video",
+          "title_en": "Demonstration 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 224
+        }
+      ]
+    },
+    {
+      "id": "sw-l-lec",
+      "type": "folder",
+      "title_en": "Lectures — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "video",
+      "seed": 101,
+      "children": [
+        {
+          "id": "sw-l-l1",
+          "type": "video",
+          "title_en": "Lecture 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 226
+        },
+        {
+          "id": "sw-l-l2",
+          "type": "video",
+          "title_en": "Lecture 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 227
+        },
+        {
+          "id": "sw-l-l3",
+          "type": "video",
+          "title_en": "Lecture 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 228
+        }
+      ]
+    },
+    {
+      "id": "sw-l-sch",
+      "type": "doc",
+      "title_en": "Lecture & demonstration schedule — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "seed": 229,
+      "pages": 2
+    }
+  ],
+  "sw-modules": [
+    {
+      "id": "sw-m-beg",
+      "type": "folder",
+      "title_en": "Beginner foundation — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "bookopen",
+      "seed": 100,
+      "children": [
+        {
+          "id": "sw-m-b1",
+          "type": "doc",
+          "title_en": "Lesson 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 202,
+          "pages": 4
+        },
+        {
+          "id": "sw-m-b2",
+          "type": "doc",
+          "title_en": "Lesson 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 203,
+          "pages": 5
+        },
+        {
+          "id": "sw-m-b3",
+          "type": "doc",
+          "title_en": "Lesson 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 204,
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "id": "sw-m-int",
+      "type": "folder",
+      "title_en": "Intermediate practice — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "music",
+      "seed": 101,
+      "children": [
+        {
+          "id": "sw-m-i1",
+          "type": "doc",
+          "title_en": "Lesson 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 206,
+          "pages": 5
+        },
+        {
+          "id": "sw-m-i2",
+          "type": "doc",
+          "title_en": "Lesson 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 207,
+          "pages": 6
+        },
+        {
+          "id": "sw-m-i3",
+          "type": "doc",
+          "title_en": "Lesson 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 208,
+          "pages": 5
+        }
+      ]
+    },
+    {
+      "id": "sw-m-idx",
+      "type": "doc",
+      "title_en": "Module index & study plan — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "seed": 209,
+      "pages": 3
+    }
+  ],
+  "sw-recordings": [
+    {
+      "id": "sw-r-voc",
+      "type": "folder",
+      "title_en": "Vocal recordings — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "headphones",
+      "seed": 100,
+      "children": [
+        {
+          "id": "sw-r-v1",
+          "type": "audio",
+          "title_en": "Vocal recording 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 212
+        },
+        {
+          "id": "sw-r-v2",
+          "type": "audio",
+          "title_en": "Vocal recording 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 213
+        },
+        {
+          "id": "sw-r-v3",
+          "type": "audio",
+          "title_en": "Vocal recording 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 214
+        }
+      ]
+    },
+    {
+      "id": "sw-r-ins",
+      "type": "folder",
+      "title_en": "Instrument recordings — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "demo": true,
+      "h1": "#7A1F2B",
+      "h2": "#D9A62E",
+      "glyph": "headphones",
+      "seed": 101,
+      "children": [
+        {
+          "id": "sw-r-i1",
+          "type": "audio",
+          "title_en": "Instrument recording 001 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 216
+        },
+        {
+          "id": "sw-r-i2",
+          "type": "audio",
+          "title_en": "Instrument recording 002 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 217
+        },
+        {
+          "id": "sw-r-i3",
+          "type": "audio",
+          "title_en": "Instrument recording 003 — [TBC title]",
+          "title_ta": "",
+          "title_hi": "",
+          "seed": 218
+        }
+      ]
+    },
+    {
+      "id": "sw-r-cat",
+      "type": "doc",
+      "title_en": "Recording catalogue & practice notes — [TBC]",
+      "title_ta": "",
+      "title_hi": "",
+      "seed": 219,
+      "pages": 2
+    }
+  ]
+}

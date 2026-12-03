@@ -15,9 +15,18 @@ $lang      = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en'
 $title     = !empty($attributes['title']) ? $attributes['title'] : 'Explorer';
 $root_lbl  = isset($attributes['rootLabel']) ? (string) $attributes['rootLabel'] : '';
 $panel_key     = !empty($attributes['panelKey']) ? sanitize_key($attributes['panelKey']) : 'explorer';
+$explorer_attr = !empty($attributes['explorer']) ? sanitize_key($attributes['explorer']) : $panel_key;
+$source        = !empty($attributes['source']) ? $attributes['source'] : 'cpt';
 $open_btn_cls  = !empty($attributes['openBtnClass']) ? sanitize_html_class($attributes['openBtnClass']) : 'btn-navy';
-$raw       = !empty($attributes['data']) ? $attributes['data'] : '';
-$tree      = json_decode((string) $raw, true);
+
+$tree = [];
+if ($source !== 'json' && function_exists('aamet_build_explorer_tree')) {
+    $tree = aamet_build_explorer_tree($explorer_attr);
+}
+if (empty($tree)) {
+    $raw  = !empty($attributes['data']) ? $attributes['data'] : '';
+    $tree = json_decode((string) $raw, true);
+}
 
 if (!is_array($tree) || empty($tree)) {
     $tree = [];

@@ -67,3 +67,8 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 - **CPTs**: `aamet_slide`, `aamet_guru`, and `aamet_faculty` (plus `aamet_notice`, `aamet_activity`, `aamet_album`) intentionally do NOT use Polylang translations; multilingual text lives in post meta (`_ta` / `_hi`) with English fallback.
 - **Rewired Blocks**: `aamet/hero`, `aamet/people-grid` (`gurus*` / `faculty*`), `.is-style-course-grid` (`render_block` querying `/academics/` children), and `aamet/activity-list` (`thumbnail` poster support) query live WordPress CPTs / child pages ordered by `menu_order ASC`.
 - **Site Settings & Order**: Obsolete Trust Content tabs (`President`, `Gurus`, `Authorities`, `Courses`, `Faculty`, `Vision`, `Hero`) are retired; menu is renamed **Site Settings** with **AAMET Order** (`jquery-ui-sortable` drag-reorder via `aamet_save_order`) underneath.
+
+## Folders & Documents Controller (Phase 19)
+- **CPTs**: `aamet_folder` (hierarchical, taxonomy `aamet_explorer` with 11 terms: `lib-tamil`, `lib-elements`, `lib-sanskrit`, `sw-modules`, `sw-recordings`, `sw-lectures`, `sw-collections`, `archives`, `publications`, `inc-services`, `inc-vocational`) and `aamet_doc` (`post_parent` = parent `aamet_folder` ID).
+- **Polylang Rule**: `aamet_folder` and `aamet_doc` intentionally do NOT use Polylang translations; multilingual titles live in `_aamet_name_ta` / `_aamet_name_hi` meta with EN fallback.
+- **Explorer Source**: `aamet/explorer` reads CPTs by `explorer` term (`panelKey` auto-maps `services` -> `inc-services`, `vocational` -> `inc-vocational`); setting `source="json"` reverts to the legacy `data` JSON attribute as emergency fallback.

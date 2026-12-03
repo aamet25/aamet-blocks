@@ -157,9 +157,11 @@
           var counts = countTree(f.children || []);
           var meta = formatCountLabel(counts.folders, counts.docs, counts.audios, counts.videos);
           var h1 = f.h1 || '#14265C', h2 = f.h2 || '#1E4FA3', gl = f.glyph || 'folder', sd = f.seed || (300 + idx);
-          var artInner = artSVG ? artSVG(h1, h2, gl, sd) : '';
+          var artHtml = f.cover
+            ? '<div class="art"><img src="' + esc(f.cover) + '" alt="' + esc(f.title) + '"/></div>'
+            : '<div class="art" data-exp-art="' + esc(h1 + '|' + h2 + '|' + gl + '|' + sd) + '">' + (artSVG ? artSVG(h1, h2, gl, sd) : '') + '</div>';
           h += '<div class="card ar-card clickcard" role="button" tabindex="0" data-open-folder="' + esc(f.id) + '" aria-label="' + esc((t.arOpenFolder || 'Open folder') + ': ' + f.title) + '">'
-            + '<div class="art" data-exp-art="' + esc(h1 + '|' + h2 + '|' + gl + '|' + sd) + '">' + artInner + '</div>'
+            + artHtml
             + '<div class="body">'
             + '<h3>' + esc(f.title) + '</h3>'
             + '<div class="ar-card-meta"><span class="ar-count">' + esc(meta) + '</span>'

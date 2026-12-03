@@ -93,7 +93,7 @@
   registerBlockType('aamet/explorer', {
     edit: makePlaceholder(
       'Folder & Document Explorer',
-      'Labelled placeholder — renders interactive folder tree, search, and paginated reader on front-end from JSON data.',
+      'Folders and documents are managed in the Folders and Documents admin menus. Renders interactive tree, search, and paginated reader on front-end.',
       'aamet/explorer',
       function (props) {
         return [
@@ -103,9 +103,39 @@
             value: props.attributes.title || 'Explorer',
             onChange: function (v) { props.setAttributes({ title: v }); }
           }),
+          SelectControl && el(SelectControl, {
+            key: 'ex',
+            label: 'Explorer Term (aamet_explorer)',
+            value: props.attributes.explorer || props.attributes.panelKey || '',
+            options: [
+              { label: '(Auto from panelKey)', value: '' },
+              { label: 'Library — Tamil Music', value: 'lib-tamil' },
+              { label: 'Library — Elements', value: 'lib-elements' },
+              { label: 'Library — Sanskrit', value: 'lib-sanskrit' },
+              { label: 'Learn-Swayam — Modules', value: 'sw-modules' },
+              { label: 'Learn-Swayam — Recordings', value: 'sw-recordings' },
+              { label: 'Learn-Swayam — Lectures', value: 'sw-lectures' },
+              { label: 'Learn-Swayam — Collections', value: 'sw-collections' },
+              { label: 'Archives', value: 'archives' },
+              { label: 'Publications', value: 'publications' },
+              { label: 'Inclusion — Services', value: 'inc-services' },
+              { label: 'Inclusion — Vocational', value: 'inc-vocational' }
+            ],
+            onChange: function (v) { props.setAttributes({ explorer: v }); }
+          }),
+          SelectControl && el(SelectControl, {
+            key: 'sr',
+            label: 'Data Source',
+            value: props.attributes.source || 'cpt',
+            options: [
+              { label: 'WordPress Folders & Docs CPTs (default)', value: 'cpt' },
+              { label: 'Legacy JSON attribute (emergency fallback)', value: 'json' }
+            ],
+            onChange: function (v) { props.setAttributes({ source: v }); }
+          }),
           TextareaControl && el(TextareaControl, {
             key: 'da',
-            label: 'Tree Data (JSON)',
+            label: 'Legacy Tree Data (JSON fallback)',
             value: props.attributes.data || '',
             onChange: function (v) { props.setAttributes({ data: v }); }
           })
