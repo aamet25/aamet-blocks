@@ -58,7 +58,7 @@ function aamet_register_list_cpts() {
         'show_in_menu' => true,
         'menu_icon'    => 'dashicons-format-gallery',
         'menu_position'=> 28,
-        'supports'     => ['title'],
+        'supports'     => ['title', 'thumbnail', 'page-attributes'],
         'capability_type' => 'post',
     ]);
 }
@@ -883,3 +883,190 @@ function aamet_handle_activity_ics() {
 }
 add_action('admin_post_nopriv_aamet_activity_ics', 'aamet_handle_activity_ics');
 add_action('admin_post_aamet_activity_ics', 'aamet_handle_activity_ics');
+
+/**
+ * Phase 19B: Gallery Albums Admin Parity with Folders
+ * (Cover, Category, Event Date, Contents + Trash Guard, Order, Languages, Filters, Quick Edit).
+ */
+add_filter('manage_aamet_album_posts_columns', function ($cols) {
+    $new = [];
+    if (isset($cols['cb'])) $new['cb'] = $cols['cb'];
+    $new['aamet_cover']      = __('Cover', 'aamet-blocks');
+    $new['title']            = $cols['title'] ?? __('Title', 'aamet-blocks');
+    $new['aamet_album_cat']  = __('Category', 'aamet-blocks');
+    $new['aamet_album_date'] = __('Event Date', 'aamet-blocks');
+    $new['aamet_contents']   = __('Contents', 'aamet-blocks');
+    $new['aamet_order']      = __('Order', 'aamet-blocks');
+    $new['aamet_langs']      = __('Languages', 'aamet-blocks');
+    $new['date']             = $cols['date'] ?? __('Published', 'aamet-blocks');
+    return $new;
+});
+
+add_filter('manage_edit-aamet_album_sortable_columns', function ($cols) {
+    $cols['title']            = 'title';
+    $cols['aamet_order']      = 'menu_order';
+    $cols['aamet_album_date'] = 'aamet_album_date';
+    $cols['date']             = 'date';
+    return $cols;
+});
+
+add_action('manage_aamet_album_posts_custom_column', function ($col, $post_id) {
+    $cat = get_post_meta($post_id, '_aamet_album_cat', true) ?: 'pooja';
+    $cat_colors = [
+        'pooja' => ['#7A1F2B', '#D9A62E', 'Pooja'],
+        'govt'  => ['#14265C', '#1E4FA3', 'Govt'],
+        'local' => ['#0E5548', '#1E8FA3', 'Local'],
+    ];
+    $cc = $cat_colors[$cat] ?? $cat_colors['pooja'];
+
+    if ($col === 'aamet_cover') {
+        $edit_url = get_edit_post_link($post_id);
+        $thumb_html = '';
+        if (has_post_thumbnail($post_id)) {
+            $thumb_html = get_the_post_thumbnail($post_id, [40, 40], ['style' => 'border-radius:4px;object-fit:cover;width:40px;height:40px;display:block']);
+        } else {
+            $photo_raw = (string) get_post_meta($post_id, '_aamet_photo_ids', true);
+            $photo_ids = array_values(array_filter(array_map('absint', explode(',', $photo_raw))));
+            if (!empty($photo_ids)) {
+                $thumb_html = wp_get_attachment_image($photo_ids[0], [40, 40], false, ['style' => 'border-radius:4px;object-fit:cover;width:40px;height:40px;display:block']);
+            }
+        }
+        if ($thumb_html === '') {
+            $thumb_html = '<span style="display:inline-block;width:40px;height:40px;border-radius:4px;background:linear-gradient(135deg,' . esc_attr($cc[0]) . ',' . esc_attr($cc[1]) . ');color:#fff;font-size:10px;font-weight:700;line-height:40px;text-align:center">SVG</span>';
+        }
+        echo '<a href="' . esc_url($edit_url) . '" title="' . esc_attr__('Edit Album', 'aamet-blocks') . '">' . $thumb_html . '</a>';
+    } elseif ($col === 'aamet_album_cat') {
+        $demo = get_post_meta($post_id, '_aamet_demo', true) === '1';
+        echo '<span class="aamet-alb-cat-val" data-cat="' . esc_attr($cat) . '" data-demo="' . ($demo ? '1' : '0') . '" style="background:#eef2f7;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">' . esc_html($cc[2]) . '</span>';
+        if ($demo) {
+            echo ' <span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">DEMO</span>';
+        }
+    } elseif ($col === 'aamet_album_date') {
+        $d = get_post_meta($post_id, '_aamet_album_date', true) ?: substr((string) get_post_field('post_date', $post_id), 0, 10);
+        echo esc_html($d);
+    } elseif ($col === 'aamet_contents') {
+        $photo_raw   = (string) get_post_meta($post_id, '_aamet_photo_ids', true);
+        $photo_ids   = array_values(array_filter(array_map('absint', explode(',', $photo_raw))));
+        $video_urls  = get_post_meta($post_id, '_aamet_video_urls', true);
+        $video_cnt   = is_array($video_urls) ? count(array_filter($video_urls)) : 0;
+        $p_cnt       = !empty($photo_ids) ? count($photo_ids) : (int) get_post_meta($post_id, '_aamet_seed_photos', true);
+        $v_cnt       = $video_cnt > 0 ? $video_cnt : (int) get_post_meta($post_id, '_aamet_seed_videos', true);
+        echo esc_html("{$p_cnt} photos · {$v_cnt} videos");
+
+        $slug = (string) get_post_field('post_name', $post_id);
+        $seed_id = (string) get_post_meta($post_id, '_aamet_seed_id', true);
+        $mq = ['relation' => 'OR', ['key' => '_aamet_album_id', 'value' => $post_id]];
+        if ($slug !== '') $mq[] = ['key' => '_aamet_album_slug', 'value' => $slug];
+        if ($seed_id !== '') $mq[] = ['key' => '_aamet_album_slug', 'value' => $seed_id];
+        $refs = get_posts([
+            'post_type'      => 'aamet_activity',
+            'post_status'    => 'publish',
+            'posts_per_page' => 1,
+            'fields'         => 'ids',
+            'meta_query'     => $mq,
+        ]);
+        if (!empty($refs)) {
+            echo '<br><small style="color:#b45309">' . esc_html__('reassign before trashing', 'aamet-blocks') . '</small>';
+        }
+    } elseif ($col === 'aamet_order') {
+        echo (int) get_post_field('menu_order', $post_id);
+    } elseif ($col === 'aamet_langs') {
+        $b = function ($l, $ok) {
+            $bg = $ok ? '#dcfce7;color:#166534' : '#f1f5f9;color:#64748b';
+            return '<span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:3px;background:' . $bg . '">' . esc_html($l) . '</span>';
+        };
+        echo $b('EN', trim((string) get_the_title($post_id)) !== '')
+           . $b('TA', trim((string) get_post_meta($post_id, '_aamet_title_ta', true)) !== '')
+           . $b('HI', trim((string) get_post_meta($post_id, '_aamet_title_hi', true)) !== '');
+    }
+}, 10, 2);
+
+add_action('restrict_manage_posts', function ($post_type) {
+    if ($post_type !== 'aamet_album') return;
+    $cat = isset($_GET['aamet_album_cat']) ? sanitize_key(wp_unslash($_GET['aamet_album_cat'])) : '';
+    echo '<select name="aamet_album_cat"><option value="">' . esc_html__('All Categories', 'aamet-blocks') . '</option>';
+    foreach (['pooja' => 'Guru / Swathi Pooja', 'govt' => 'Government Functions', 'local' => 'Local Functions'] as $k => $lbl) {
+        echo '<option value="' . esc_attr($k) . '"' . selected($cat, $k, false) . '>' . esc_html($lbl) . '</option>';
+    }
+    echo '</select>';
+    $demo = isset($_GET['aamet_album_demo']) ? sanitize_key(wp_unslash($_GET['aamet_album_demo'])) : '';
+    echo '<select name="aamet_album_demo"><option value="">' . esc_html__('All Items', 'aamet-blocks') . '</option>';
+    echo '<option value="1"' . selected($demo, '1', false) . '>' . esc_html__('DEMO only', 'aamet-blocks') . '</option></select>';
+});
+
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() || !$query->is_main_query() || $query->get('post_type') !== 'aamet_album') return;
+    $mq = (array) $query->get('meta_query');
+    if (!empty($_GET['aamet_album_cat'])) {
+        $mq[] = ['key' => '_aamet_album_cat', 'value' => sanitize_key(wp_unslash($_GET['aamet_album_cat']))];
+    }
+    if (!empty($_GET['aamet_album_demo']) && $_GET['aamet_album_demo'] === '1') {
+        $mq[] = ['key' => '_aamet_demo', 'value' => '1'];
+    }
+    if (!empty($mq)) {
+        $query->set('meta_query', $mq);
+    }
+    if ($query->get('orderby') === 'aamet_album_date') {
+        $query->set('meta_key', '_aamet_album_date');
+        $query->set('orderby', 'meta_value');
+    }
+});
+
+add_action('quick_edit_custom_box', function ($col, $post_type) {
+    if ($post_type !== 'aamet_album' || $col !== 'aamet_album_cat') return;
+    wp_nonce_field('aamet_album_qe_save', 'aamet_album_qe_nonce');
+    ?>
+    <fieldset class="inline-edit-col-right">
+      <div class="inline-edit-col">
+        <label class="inline-edit-group">
+          <span class="title"><?php esc_html_e('Category', 'aamet-blocks'); ?></span>
+          <select name="_aamet_album_cat">
+            <option value="pooja">Guru / Swathi Pooja</option>
+            <option value="govt">Government Functions</option>
+            <option value="local">Local Functions</option>
+          </select>
+        </label>
+        <label class="inline-edit-group">
+          <input type="checkbox" name="_aamet_demo" value="1">
+          <span class="checkbox-title"><?php esc_html_e('DEMO item', 'aamet-blocks'); ?></span>
+        </label>
+      </div>
+    </fieldset>
+    <?php
+}, 10, 2);
+
+add_action('save_post_aamet_album', function ($post_id) {
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!isset($_POST['aamet_album_qe_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aamet_album_qe_nonce'])), 'aamet_album_qe_save')) return;
+    if (!current_user_can('edit_post', $post_id)) return;
+    if (isset($_POST['_aamet_album_cat'])) {
+        $c = sanitize_key(wp_unslash($_POST['_aamet_album_cat']));
+        if (in_array($c, ['pooja', 'govt', 'local'], true)) {
+            update_post_meta($post_id, '_aamet_album_cat', $c);
+        }
+    }
+    update_post_meta($post_id, '_aamet_demo', !empty($_POST['_aamet_demo']) ? '1' : '0');
+});
+
+add_action('admin_footer-edit.php', function () {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->post_type !== 'aamet_album') return;
+    ?>
+    <script>
+    jQuery(function($){
+      var orig = inlineEditPost.edit;
+      inlineEditPost.edit = function(id){
+        orig.apply(this, arguments);
+        var pid = typeof id === 'object' ? parseInt(this.getId(id), 10) : parseInt(id, 10);
+        if (!pid) return;
+        var row = $('#post-' + pid), editRow = $('#edit-' + pid);
+        var meta = row.find('.aamet-alb-cat-val');
+        if (meta.length) {
+          editRow.find('select[name="_aamet_album_cat"]').val(meta.data('cat') || 'pooja');
+          editRow.find('input[name="_aamet_demo"]').prop('checked', String(meta.data('demo')) === '1');
+        }
+      };
+    });
+    </script>
+    <?php
+});

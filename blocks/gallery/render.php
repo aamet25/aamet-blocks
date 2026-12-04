@@ -29,16 +29,40 @@ if ($variant === 'home-albums') {
     <div <?php echo $wrapper_attrs; ?>>
       <?php foreach ($cats as $i => $c) :
         $href = add_query_arg('cat', $c['id'], home_url('/gallery/'));
+        $cat_cover = '';
+        $cat_albums = get_posts([
+            'post_type'      => 'aamet_album',
+            'post_status'    => 'publish',
+            'posts_per_page' => 1,
+            'meta_key'       => '_aamet_album_date',
+            'orderby'        => ['menu_order' => 'ASC', 'meta_value' => 'DESC', 'ID' => 'DESC'],
+            'meta_query'     => [['key' => '_aamet_album_cat', 'value' => $c['id']]],
+        ]);
+        if (!empty($cat_albums)) {
+            $ap_id = (int) $cat_albums[0]->ID;
+            $cat_cover = get_the_post_thumbnail_url($ap_id, 'large') ?: '';
+            if ($cat_cover === '') {
+                $pr = (string) get_post_meta($ap_id, '_aamet_photo_ids', true);
+                $pids = array_values(array_filter(array_map('absint', explode(',', $pr))));
+                if (!empty($pids)) {
+                    $cat_cover = wp_get_attachment_image_url($pids[0], 'large') ?: '';
+                }
+            }
+        }
       ?>
         <a class="card clickcard" href="<?php echo esc_url($href); ?>">
           <div class="art">
-            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <defs><linearGradient id="ga<?php echo (int) $i; ?>" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="<?php echo esc_attr($c['h1']); ?>"/><stop offset="100%" stop-color="<?php echo esc_attr($c['h2']); ?>"/></linearGradient></defs>
-              <rect width="400" height="250" fill="url(#ga<?php echo (int) $i; ?>)"/>
-              <circle cx="330" cy="45" r="70" fill="#F0B429" fill-opacity="0.14"/>
-              <circle cx="65" cy="215" r="85" fill="#ffffff" fill-opacity="0.08"/>
-              <use href="#i-cam" x="152" y="77" width="96" height="96" fill="#ffffff" fill-opacity="0.24"/>
-            </svg>
+            <?php if ($cat_cover !== '') : ?>
+              <img src="<?php echo esc_url($cat_cover); ?>" alt="<?php echo esc_attr($c['title']); ?>" loading="lazy" decoding="async">
+            <?php else : ?>
+              <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs><linearGradient id="ga<?php echo (int) $i; ?>" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="<?php echo esc_attr($c['h1']); ?>"/><stop offset="100%" stop-color="<?php echo esc_attr($c['h2']); ?>"/></linearGradient></defs>
+                <rect width="400" height="250" fill="url(#ga<?php echo (int) $i; ?>)"/>
+                <circle cx="330" cy="45" r="70" fill="#F0B429" fill-opacity="0.14"/>
+                <circle cx="65" cy="215" r="85" fill="#ffffff" fill-opacity="0.08"/>
+                <use href="#i-cam" x="152" y="77" width="96" height="96" fill="#ffffff" fill-opacity="0.24"/>
+              </svg>
+            <?php endif; ?>
           </div>
           <div class="body">
             <h3><?php echo esc_html($c['title']); ?></h3>
@@ -84,6 +108,7 @@ if ($q->have_posts()) {
         $seed_photos = (int) get_post_meta($pid, '_aamet_seed_photos', true);
         $seed_videos = (int) get_post_meta($pid, '_aamet_seed_videos', true);
 
+        $thumb_url = get_the_post_thumbnail_url($pid, 'large') ?: '';
         $albums[] = [
             'id'        => 'album-' . $pid,
             'slug'      => get_post_field('post_name', $pid),
@@ -94,6 +119,7 @@ if ($q->have_posts()) {
             'videos'    => !empty($video_urls) ? count($video_urls) : $seed_videos,
             'photoUrls' => $photo_urls,
             'videoUrls' => array_values(array_filter($video_urls)),
+            'cover'     => $thumb_url ?: (!empty($photo_urls) ? $photo_urls[0] : null),
             'demo'      => get_post_meta($pid, '_aamet_demo', true) === '1',
         ];
     }
