@@ -75,7 +75,8 @@
       'Hero Slider & Masthead',
       function (props) {
         var mode = (props.attributes.masthead || 'overlay') === 'overlay' ? 'Overlay masthead' : 'Slider only';
-        return num(CNT.slides) + ' slides · ' + mode + ' · 8:3 no-crop';
+        var secs = Math.max(3, Math.min(20, parseInt(props.attributes.autoplaySeconds, 10) || 5));
+        return num(CNT.slides) + ' slides · ' + mode + ' · ' + secs + 's autoplay · 8:3 no-crop';
       },
       'aamet/hero',
       { href: URLS.slides, label: 'Manage Hero Slides' },
@@ -90,9 +91,21 @@
           }),
           ToggleControl && el(ToggleControl, {
             key: 'ap',
-            label: 'Autoplay (Desktop >700px)',
+            label: 'Autoplay (Always on)',
             checked: a.autoplay !== false,
             onChange: function (v) { props.setAttributes({ autoplay: !!v }); }
+          }),
+          TextControl && el(TextControl, {
+            key: 'sec',
+            type: 'number',
+            min: 3,
+            max: 20,
+            label: 'Seconds per slide',
+            value: String(typeof a.autoplaySeconds === 'number' ? a.autoplaySeconds : 5),
+            onChange: function (v) {
+              var n = parseInt(v, 10);
+              if (!isNaN(n)) props.setAttributes({ autoplaySeconds: Math.max(3, Math.min(20, n)) });
+            }
           }),
           ToggleControl && el(ToggleControl, {
             key: 'dt',

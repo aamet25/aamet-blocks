@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "aamet/hero",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "AAMET Hero Slider",
   "category": "aamet",
   "description": "8:3 hero slider with optional overlay masthead, dots, and arrows.",
@@ -14,6 +14,10 @@
     "autoplay": {
       "type": "boolean",
       "default": true
+    },
+    "autoplaySeconds": {
+      "type": "integer",
+      "default": 5
     },
     "showDots": {
       "type": "boolean",

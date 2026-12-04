@@ -9,10 +9,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$masthead    = isset($attributes['masthead']) ? $attributes['masthead'] : 'overlay';
-$autoplay    = !isset($attributes['autoplay']) || (bool) $attributes['autoplay'];
-$show_dots   = !isset($attributes['showDots']) || (bool) $attributes['showDots'];
-$show_arrows = !isset($attributes['showArrows']) || (bool) $attributes['showArrows'];
+$masthead      = isset($attributes['masthead']) ? $attributes['masthead'] : 'overlay';
+$autoplay      = !isset($attributes['autoplay']) || (bool) $attributes['autoplay'];
+$autoplay_secs = isset($attributes['autoplaySeconds']) ? max(3, min(20, (int) $attributes['autoplaySeconds'])) : 5;
+$show_dots     = !isset($attributes['showDots']) || (bool) $attributes['showDots'];
+$show_arrows   = !isset($attributes['showArrows']) || (bool) $attributes['showArrows'];
 $slides   = [];
 if (!empty($attributes['slidesJson'])) {
     $decoded = json_decode((string) $attributes['slidesJson'], true);
@@ -93,7 +94,7 @@ $aamet_id      = aamet_get_identity();
 $wrapper_attrs = get_block_wrapper_attributes(['class' => 'herowrap']);
 $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அறக்கட்டளை சமூக ஊடகங்கள்', 'hi' => 'ट्रस्ट सोशल मीडिया']);
 ?>
-<section <?php echo $wrapper_attrs; ?> id="s1" data-aamet-hero data-autoplay="<?php echo $autoplay ? '1' : '0'; ?>">
+<section <?php echo $wrapper_attrs; ?> id="s1" data-aamet-hero data-autoplay="<?php echo $autoplay ? '1' : '0'; ?>" data-autoplay-seconds="<?php echo (int) $autoplay_secs; ?>">
   <?php if ($masthead === 'overlay') :
     $hero_home_url  = function_exists('pll_home_url') ? pll_home_url(aamet_current_lang()) : home_url('/');
     $hero_aria      = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadasar Musical & Educational Trust');

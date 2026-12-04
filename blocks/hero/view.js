@@ -7,7 +7,8 @@
 
     var idx = 0;
     var timer = null;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hovering = false;
+    var focused = false;
 
     function go(n) {
       idx = (n + slides.length) % slides.length;
@@ -17,28 +18,45 @@
       });
     }
 
-    var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
     var allowAutoplay = root.getAttribute('data-autoplay') !== '0';
-    function start() {
-      stop();
-      if (!allowAutoplay) return;
-      if (phoneMq && phoneMq.matches) return;
-      if (!reduce && slides.length > 1) {
-        timer = setInterval(function () { go(idx + 1); }, 5000);
-      }
-    }
-    if (phoneMq) {
-      var onMqChange = function () {
-        if (phoneMq.matches) stop();
-        else start();
-      };
-      if (phoneMq.addEventListener) phoneMq.addEventListener('change', onMqChange);
-      else if (phoneMq.addListener) phoneMq.addListener(onMqChange);
+    var secs = parseInt(root.getAttribute('data-autoplay-seconds'), 10);
+    if (isNaN(secs)) secs = 5;
+    secs = Math.max(3, Math.min(20, secs));
+    var intervalMs = secs * 1000;
+
+    function isPaused() {
+      return hovering || focused;
     }
 
     function stop() {
       if (timer) { clearInterval(timer); timer = null; }
     }
+
+    function start() {
+      stop();
+      if (!allowAutoplay || isPaused() || slides.length <= 1) return;
+      timer = setInterval(function () { go(idx + 1); }, intervalMs);
+    }
+
+    root.addEventListener('mouseenter', function () {
+      hovering = true;
+      stop();
+    });
+    root.addEventListener('mouseleave', function () {
+      hovering = false;
+      start();
+    });
+    root.addEventListener('focusin', function () {
+      focused = true;
+      stop();
+    });
+    root.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && root.contains(e.relatedTarget)) return;
+      setTimeout(function () {
+        focused = root.contains(document.activeElement);
+        if (!isPaused()) start();
+      }, 0);
+    });
 
     dots.forEach(function (d) {
       d.addEventListener('click', function () {
