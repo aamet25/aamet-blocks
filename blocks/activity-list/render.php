@@ -28,9 +28,9 @@ $str_all = [
         'actDayN'          => 'day {n}',
         'inNDays'          => 'in {n} days',
         'today'            => 'Today',
-        'addToCal'         => 'Add to calendar',
-        'enqWa'            => 'Enquire on WhatsApp',
         'enqMail'          => 'Email enquiry',
+        'mailSubj'         => 'Enquiry: {title} ({dates})',
+        'mailBody'         => "Namaste,\n\nI would like to enquire about:\n{title}\nDates: {dates}\n\nName:\nPhone:",
         'details'          => 'Details',
         'viewProg'         => 'View programme',
         'viewPhotos'       => 'View photos',
@@ -74,9 +74,9 @@ $str_all = [
         'actDayN'          => 'நாள் {n}',
         'inNDays'          => '{n} நாட்களில்',
         'today'            => 'இன்று',
-        'addToCal'         => 'நாட்காட்டியில் சேர்க்க',
-        'enqWa'            => 'வாட்ஸ்அப் மூலம் விசாரிக்க',
         'enqMail'          => 'மின்னஞ்சல் விசாரணை',
+        'mailSubj'         => 'விசாரணை: {title} ({dates})',
+        'mailBody'         => "வணக்கம்,\n\nகீழ்க்காணும் நிகழ்வு குறித்து விசாரிக்க விரும்புகிறேன்:\n{title}\nதேதி: {dates}\n\nபெயர்:\nதொலைபேசி:",
         'details'          => 'விவரங்கள்',
         'viewProg'         => 'பாடத்திட்டத்தைக் காண்க',
         'viewPhotos'       => 'புகைப்படங்களைக் காண்க',
@@ -120,9 +120,9 @@ $str_all = [
         'actDayN'          => 'दिन {n}',
         'inNDays'          => '{n} दिनों में',
         'today'            => 'आज',
-        'addToCal'         => 'कैलेंडर में जोड़ें',
-        'enqWa'            => 'WhatsApp पर पूछताछ करें',
         'enqMail'          => 'ईमेल पूछताछ',
+        'mailSubj'         => 'पूछताछ: {title} ({dates})',
+        'mailBody'         => "नमस्ते,\n\nमैं निम्नलिखित कार्यक्रम के बारे में पूछताछ करना चाहता/चाहती हूँ:\n{title}\nदिनांक: {dates}\n\nनाम:\nफ़ोन:",
         'details'          => 'विवरण',
         'viewProg'         => 'कार्यक्रम देखें',
         'viewPhotos'       => 'फ़ोटो देखें',
@@ -214,20 +214,20 @@ if ($q->have_posts()) {
             continue;
         }
 
-        $title = get_the_title();
-        $desc  = get_post_meta($pid, '_aamet_desc_en', true);
-        $time  = get_post_meta($pid, '_aamet_time_en', true);
-        $venue = get_post_meta($pid, '_aamet_venue_en', true);
+        $title = trim((string) get_the_title());
+        $desc  = trim((string) get_post_meta($pid, '_aamet_desc_en', true));
+        $time  = trim((string) get_post_meta($pid, '_aamet_time_en', true));
+        $venue = trim((string) get_post_meta($pid, '_aamet_venue_en', true));
         if ($lang === 'ta') {
-            $title = get_post_meta($pid, '_aamet_title_ta', true) ?: $title;
-            $desc  = get_post_meta($pid, '_aamet_desc_ta', true) ?: $desc;
-            $time  = get_post_meta($pid, '_aamet_time_ta', true) ?: $time;
-            $venue = get_post_meta($pid, '_aamet_venue_ta', true) ?: $venue;
+            $title = trim((string) get_post_meta($pid, '_aamet_title_ta', true)) ?: $title;
+            $desc  = trim((string) get_post_meta($pid, '_aamet_desc_ta', true)) ?: $desc;
+            $time  = trim((string) get_post_meta($pid, '_aamet_time_ta', true)) ?: $time;
+            $venue = trim((string) get_post_meta($pid, '_aamet_venue_ta', true)) ?: $venue;
         } elseif ($lang === 'hi') {
-            $title = get_post_meta($pid, '_aamet_title_hi', true) ?: $title;
-            $desc  = get_post_meta($pid, '_aamet_desc_hi', true) ?: $desc;
-            $time  = get_post_meta($pid, '_aamet_time_hi', true) ?: $time;
-            $venue = get_post_meta($pid, '_aamet_venue_hi', true) ?: $venue;
+            $title = trim((string) get_post_meta($pid, '_aamet_title_hi', true)) ?: $title;
+            $desc  = trim((string) get_post_meta($pid, '_aamet_desc_hi', true)) ?: $desc;
+            $time  = trim((string) get_post_meta($pid, '_aamet_time_hi', true)) ?: $time;
+            $venue = trim((string) get_post_meta($pid, '_aamet_venue_hi', true)) ?: $venue;
         }
 
         $thumb_id   = (int) get_post_thumbnail_id($pid);
@@ -258,11 +258,6 @@ if ($q->have_posts()) {
 
         $seed_id  = get_post_meta($pid, '_aamet_seed_id', true);
         $seed_num = (int) get_post_meta($pid, '_aamet_seed_num', true);
-        $ics_url  = add_query_arg([
-            'action' => 'aamet_activity_ics',
-            'id'     => $pid,
-            'lang'   => $lang,
-        ], admin_url('admin-post.php'));
 
         $items[] = [
             'pid'       => $pid,
@@ -283,8 +278,6 @@ if ($q->have_posts()) {
             'photos'    => $photos_cnt,
             'videos'    => $videos_cnt,
             'seed'      => $seed_num > 0 ? $seed_num : (301 + $idx),
-            'demo'      => get_post_meta($pid, '_aamet_demo', true) === '1',
-            'icsUrl'    => $ics_url,
         ];
         $idx++;
     }
@@ -350,9 +343,6 @@ $wrapper_attrs = get_block_wrapper_attributes();
                 <span class="ap-live"><?php echo esc_html($day_chip); ?></span>
                 <span class="ap-cat"><?php echo esc_html($cat_lbl); ?></span>
               </div>
-              <?php if ($act['demo']) : ?>
-                <div class="ap-meta" style="margin-top:-.2rem"><span class="ar-demo-chip"><?php echo esc_html($t['actDemoChip']); ?></span></div>
-              <?php endif; ?>
               <div class="ap-actions" style="margin-top:auto">
                 <?php if ($act['link'] !== '') : ?>
                   <a href="<?php echo esc_url($act['link']); ?>" class="btn btn-navy btn-sm"><?php echo esc_html($t['viewProg']); ?> →</a>
@@ -414,17 +404,11 @@ $wrapper_attrs = get_block_wrapper_attributes();
                 <div class="ap-meta">
                   <span class="ap-date"><?php echo esc_html($fmt_date($act['start'])); ?></span>
                   <span class="ap-cat"><?php echo esc_html($cat_lbl); ?></span>
-                  <?php if ($act['demo']) : ?>
-                    <span class="ar-demo-chip"><?php echo esc_html($t['actDemoChip']); ?></span>
-                  <?php endif; ?>
                 </div>
               </div>
               <div class="ap-side">
                 <span class="ap-count" data-start="<?php echo esc_attr($act['start']); ?>"><?php echo esc_html($days_text); ?></span>
                 <div class="ap-actions">
-                  <a href="<?php echo esc_url($act['icsUrl']); ?>" download="AAMET-activity-<?php echo esc_attr($act['id']); ?>.ics" class="btn btn-alt btn-sm" data-act="act-ics" data-id="<?php echo esc_attr($act['id']); ?>" aria-label="<?php echo esc_attr($t['addToCal'] . ' — ' . $act['title']); ?>">
-                    <svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg> <?php echo esc_html($t['addToCal']); ?>
-                  </a>
                   <button type="button" class="btn btn-navy btn-sm" data-act="act-open" data-id="<?php echo esc_attr($act['id']); ?>" aria-label="<?php echo esc_attr($t['details'] . ' — ' . $act['title']); ?>"><?php echo esc_html($t['details']); ?></button>
                 </div>
               </div>
@@ -507,9 +491,6 @@ $wrapper_attrs = get_block_wrapper_attributes();
                         <div class="ap-actions" style="margin-top:auto">
                           <button type="button" class="btn btn-alt btn-sm" data-act="act-open" data-id="<?php echo esc_attr($act['id']); ?>"><?php echo esc_html($t['details']); ?></button>
                         </div>
-                      <?php endif; ?>
-                      <?php if ($act['demo']) : ?>
-                        <div class="ap-meta" style="margin-top:.4rem"><span class="ar-demo-chip"><?php echo esc_html($t['actDemoChip']); ?></span></div>
                       <?php endif; ?>
                     </div>
                   </div>

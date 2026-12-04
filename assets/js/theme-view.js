@@ -161,8 +161,16 @@
         art.innerHTML = artSVG('#16384d', '#1E4FA3', 'cam', item.seed || (lbIdx + 1));
       }
     }
+    var single = lbItems.length <= 1;
+    var prevBtn = $('[data-act="lb-prev"]', ov);
+    var nextBtn = $('[data-act="lb-next"]', ov);
+    if (prevBtn) prevBtn.style.display = single ? 'none' : '';
+    if (nextBtn) nextBtn.style.display = single ? 'none' : '';
     if (cap) cap.textContent = item.caption || '';
-    if (idx) idx.textContent = (lbIdx + 1) + ' / ' + lbItems.length;
+    if (idx) {
+      idx.textContent = (lbIdx + 1) + ' / ' + lbItems.length;
+      idx.style.display = single ? 'none' : '';
+    }
   }
 
   function openLightbox(items, startIdx) {

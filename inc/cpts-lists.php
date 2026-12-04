@@ -401,12 +401,6 @@ function aamet_render_activity_metabox($post) {
         </div>
     </div>
 
-    <div class="aamet-field-group">
-        <label>
-            <input type="checkbox" name="aamet_demo" value="1" <?php checked($demo); ?>>
-            <strong>DEMO placeholder</strong> (uncheck when publishing a real Trust activity)
-        </label>
-    </div>
     <?php
 }
 
@@ -593,6 +587,25 @@ function aamet_save_list_metabox($post_id) {
     }
 }
 add_action('save_post', 'aamet_save_list_metabox');
+
+/**
+ * Purge LiteSpeed Cache immediately when Notices, Activities, or Albums are saved.
+ */
+function aamet_purge_litespeed_on_list_save($post_id) {
+    if (wp_is_post_autosave($post_id) || wp_is_post_revision($post_id)) {
+        return;
+    }
+    $ptype = get_post_type($post_id);
+    if (!in_array($ptype, ['aamet_activity', 'aamet_notice', 'aamet_album'], true)) {
+        return;
+    }
+    if (has_action('litespeed_purge_all')) {
+        do_action('litespeed_purge_all');
+    } elseif (class_exists('LiteSpeed_Cache_API') && method_exists('LiteSpeed_Cache_API', 'purge_all')) {
+        LiteSpeed_Cache_API::purge_all();
+    }
+}
+add_action('save_post', 'aamet_purge_litespeed_on_list_save', 20);
 
 /**
  * Custom admin list-table columns: Date, Category, DEMO, Langs.
@@ -812,77 +825,6 @@ function aamet_get_lists_data() {
         'albums'     => $albums,
     ];
 }
-
-/**
- * Serve .ics calendar file for an aamet_activity post (matches reference activityIcs()).
- */
-function aamet_handle_activity_ics() {
-    $pid  = isset($_GET['id']) ? absint($_GET['id']) : 0;
-    $lang = isset($_GET['lang']) ? sanitize_key(wp_unslash($_GET['lang'])) : 'en';
-    $post = $pid > 0 ? get_post($pid) : null;
-    if (!$post || $post->post_type !== 'aamet_activity' || $post->post_status !== 'publish') {
-        status_header(404);
-        exit;
-    }
-
-    $seed_id = get_post_meta($pid, '_aamet_seed_id', true);
-    $ev_id   = $seed_id ? sanitize_key($seed_id) : ('act-' . $pid);
-    $start   = get_post_meta($pid, '_aamet_act_start', true) ?: substr($post->post_date, 0, 10);
-    $end     = get_post_meta($pid, '_aamet_act_end', true);
-
-    $title = $post->post_title;
-    $venue = get_post_meta($pid, '_aamet_venue_en', true);
-    $desc  = get_post_meta($pid, '_aamet_desc_en', true);
-    if ($lang === 'ta') {
-        $title = get_post_meta($pid, '_aamet_title_ta', true) ?: $title;
-        $venue = get_post_meta($pid, '_aamet_venue_ta', true) ?: $venue;
-        $desc  = get_post_meta($pid, '_aamet_desc_ta', true) ?: $desc;
-    } elseif ($lang === 'hi') {
-        $title = get_post_meta($pid, '_aamet_title_hi', true) ?: $title;
-        $venue = get_post_meta($pid, '_aamet_venue_hi', true) ?: $venue;
-        $desc  = get_post_meta($pid, '_aamet_desc_hi', true) ?: $desc;
-    }
-
-    $start_ts = strtotime($start . ' 00:00:00 UTC') ?: time();
-    $end_base = ($end !== '' && strtotime($end . ' 00:00:00 UTC')) ? strtotime($end . ' 00:00:00 UTC') : $start_ts;
-    $end_ts   = $end_base + 86400;
-
-    $clean = static function ($s) {
-        return trim(preg_replace('/\s+/', ' ', str_replace([',', ';', '\\'], ' ', (string) $s)));
-    };
-
-    $summary = $clean($title);
-    $loc     = $venue !== '' ? $clean($venue) : 'Puducherry [TBC]';
-    $dsc     = $desc !== '' ? $clean($desc) : ('Demo entry — details from the Trust [TBC] · Ref ' . $ev_id);
-
-    $lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Arutguru Acchuthadasar Musical & Educational Trust//AAMET Activities//EN',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        'BEGIN:VEVENT',
-        'UID:' . $ev_id . '@aametngopy.org.in',
-        'DTSTAMP:' . gmdate('Ymd\THis\Z'),
-        'DTSTART;VALUE=DATE:' . gmdate('Ymd', $start_ts),
-        'DTEND;VALUE=DATE:' . gmdate('Ymd', $end_ts),
-        'SUMMARY:' . $summary,
-        'DESCRIPTION:' . $dsc,
-        'LOCATION:' . $loc,
-        'URL:https://aametngopy.org.in',
-        'STATUS:CONFIRMED',
-        'END:VEVENT',
-        'END:VCALENDAR',
-    ];
-
-    header('Content-Type: text/calendar; charset=utf-8');
-    header('Content-Disposition: attachment; filename="AAMET-activity-' . $ev_id . '.ics"');
-    header('X-Content-Type-Options: nosniff');
-    echo implode("\r\n", $lines) . "\r\n";
-    exit;
-}
-add_action('admin_post_nopriv_aamet_activity_ics', 'aamet_handle_activity_ics');
-add_action('admin_post_aamet_activity_ics', 'aamet_handle_activity_ics');
 
 /**
  * Phase 19B: Gallery Albums Admin Parity with Folders

@@ -136,11 +136,9 @@
             + '<div class="ap-main">'
             + '<h4 class="ap-title">' + esc(act.title) + '</h4>'
             + '<div class="ap-meta"><span class="ap-date">' + esc(fmtDate(act.start)) + '</span><span class="ap-cat">' + esc(catLbl) + '</span>'
-            + (act.demo ? '<span class="ar-demo-chip">' + esc(t.actDemoChip || '') + '</span>' : '')
             + '</div></div>'
             + '<div class="ap-side"><span class="ap-count" data-start="' + esc(act.start) + '">' + esc(daysText) + '</span>'
             + '<div class="ap-actions">'
-            + '<a href="' + esc(act.icsUrl) + '" download="AAMET-activity-' + esc(act.id) + '.ics" class="btn btn-alt btn-sm" data-act="act-ics" data-id="' + esc(act.id) + '">' + ic('cal') + ' ' + esc(t.addToCal || 'Add to calendar') + '</a>'
             + '<button type="button" class="btn btn-navy btn-sm" data-act="act-open" data-id="' + esc(act.id) + '">' + esc(t.details || 'Details') + '</button>'
             + '</div></div></div>';
         });
@@ -186,7 +184,6 @@
             } else {
               pOut += '<div class="ap-actions" style="margin-top:auto"><button type="button" class="btn btn-alt btn-sm" data-act="act-open" data-id="' + esc(act.id) + '">' + esc(t.details || 'Details') + '</button></div>';
             }
-            if (act.demo) pOut += '<div class="ap-meta" style="margin-top:.4rem"><span class="ar-demo-chip">' + esc(t.actDemoChip || '') + '</span></div>';
             pOut += '</div></div>';
           });
           pOut += '</div></div>';
@@ -211,26 +208,31 @@
       var catLbl = t['cat_' + act.cat] || act.cat;
       var stLbl = act.status === 'now' ? (t.actStatusNow || 'Happening Now') : (act.status === 'upcoming' ? (t.actStatusUp || 'Upcoming') : (t.actStatusPast || 'Completed'));
       var isPosterModal = (act.status === 'upcoming' || !!act.poster);
-      var timeHtml = act.time ? '<div class="acd-fact-val">' + esc(act.time) + '</div>' : '<div class="acd-fact-val tbc">' + esc(t.tbc || '[TBC]') + '</div>';
-      var venueHtml = act.venue ? '<div class="acd-fact-val">' + esc(act.venue) + '</div>' : '<div class="acd-fact-val tbc">' + esc(t.tbc || '[TBC]') + '</div>';
-      var descBox = act.desc
-        ? '<p style="margin:1rem 0">' + esc(act.desc) + '</p>'
-        : '<div class="noticebox" style="margin:1rem 0">' + ic('info') + '<span>' + esc(t.actModalNotice || '') + '</span></div>';
+      var timeVal = (act.time || '').trim();
+      var venueVal = (act.venue || '').trim();
+      var descVal = (act.desc || '').trim();
 
       var facts = '<dl class="acd-facts">'
         + '<div class="acd-fact-lbl">' + esc(t.date || 'Date') + '</div><div class="acd-fact-val">' + esc(dateStr) + '</div>'
-        + '<div class="acd-fact-lbl">' + esc(t.time || 'Time') + '</div>' + timeHtml
-        + '<div class="acd-fact-lbl">' + esc(t.venue || 'Venue') + '</div>' + venueHtml
+        + (timeVal ? '<div class="acd-fact-lbl">' + esc(t.time || 'Time') + '</div><div class="acd-fact-val">' + esc(timeVal) + '</div>' : '')
+        + (venueVal ? '<div class="acd-fact-lbl">' + esc(t.venue || 'Venue') + '</div><div class="acd-fact-val">' + esc(venueVal) + '</div>' : '')
         + '<div class="acd-fact-lbl">' + esc(t.category || 'Category') + '</div><div class="acd-fact-val">' + esc(catLbl) + '</div>'
         + '<div class="acd-fact-lbl">' + esc(t.status || 'Status') + '</div><div class="acd-fact-val">' + esc(stLbl) + '</div>'
         + '</dl>';
+      var descBox = descVal ? '<p style="margin:1rem 0">' + esc(descVal) + '</p>' : '';
 
       var actions = '';
       if (act.status === 'upcoming') {
-        var waText = 'Namaste. I would like details about ' + act.title + ' on ' + dateStr + '.';
-        actions += '<a href="' + esc(act.icsUrl) + '" download="AAMET-activity-' + esc(act.id) + '.ics" class="btn btn-navy btn-sm" data-act="act-ics" data-id="' + esc(act.id) + '">' + ic('cal') + ' ' + esc(t.addToCal || 'Add to calendar') + '</a>'
-          + '<a href="https://wa.me/917358697514?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener" class="btn btn-sm" style="background:#25D366;color:#fff">' + ic('whatsapp') + ' ' + esc(t.enqWa || 'Enquire on WhatsApp') + '</a>'
-          + '<a href="mailto:aamet2025@gmail.com?subject=' + encodeURIComponent('Enquiry: ' + act.title + ' — AAMET') + '" class="btn btn-alt btn-sm">' + ic('mail') + ' ' + esc(t.enqMail || 'Email enquiry') + '</a>';
+        var mailSubj = (t.mailSubj || 'Enquiry: {title} ({dates})')
+          .replace('{title}', act.title || '')
+          .replace('{dates}', dateStr);
+        var mailBody = (t.mailBody || 'Namaste,\n\nI would like to enquire about:\n{title}\nDates: {dates}\n\nName:\nPhone:')
+          .replace(/\{title\}/g, act.title || '')
+          .replace(/\{dates\}/g, dateStr);
+        var gmailHref = 'https://mail.google.com/mail/?view=cm&fs=1&to=aamet2025@gmail.com'
+          + '&su=' + encodeURIComponent(mailSubj)
+          + '&body=' + encodeURIComponent(mailBody);
+        actions += '<a href="' + esc(gmailHref) + '" target="_blank" rel="noopener" class="btn btn-navy btn-sm">' + ic('mail') + ' ' + esc(t.enqMail || 'Email enquiry') + '</a>';
       } else if (act.status === 'now' && act.link) {
         actions += '<a href="' + esc(act.link) + '" class="btn btn-navy btn-sm">' + esc(t.viewProg || 'View programme') + ' →</a>';
       } else if (act.status === 'past' && act.albumUrl) {
@@ -241,9 +243,9 @@
       if (isPosterModal) {
         var posterInner = act.poster
           ? '<img src="' + esc(act.poster) + '" alt="' + esc(act.title) + '">'
-          : posterSvgHtml(act.cat, act.seed, esc, h.artSVG) + '<span class="pt">' + esc(t.posterTbc || 'Poster [TBC]') + '</span>';
+          : posterSvgHtml(act.cat, act.seed, esc, h.artSVG);
         body = '<div class="ap-detail">'
-          + '<div style="flex-shrink:0;text-align:center"><div class="ap-poster">' + posterInner + '</div>'
+          + '<div style="flex-shrink:0;text-align:center"><button type="button" class="ap-poster" data-act="act-poster" data-id="' + esc(act.id) + '" aria-label="' + esc((t.viewPoster || 'View poster') + ': ' + act.title) + '">' + posterInner + '</button>'
           + '<p class="ap-hint">' + esc(t.posterHint || '') + '</p></div>'
           + '<div class="ap-dbody">' + facts + descBox
           + (actions ? '<div class="ap-actions" style="margin-top:auto">' + actions + '</div>' : '')
@@ -259,15 +261,23 @@
 
     function openPosterModal(actId) {
       var h = getUI();
-      if (!h.UI || typeof h.UI.openModal !== 'function') return;
       var act = items.filter(function (x) { return x.id === actId; })[0];
       if (!act) return;
+      if (h.UI && typeof h.UI.openLightbox === 'function') {
+        h.UI.openLightbox([{
+          url: act.poster || '',
+          title: act.title || '',
+          caption: act.title || '',
+          seed: act.seed || 301
+        }], 0);
+        return;
+      }
+      if (!h.UI || typeof h.UI.openModal !== 'function') return;
       var esc = h.esc;
       var content = act.poster
         ? '<img src="' + esc(act.poster) + '" alt="' + esc(act.title) + ' poster" style="max-height:74vh;max-width:100%;object-fit:contain;margin:0 auto;display:block">'
         : '<div style="max-width:340px;margin:0 auto">' + posterSvgHtml(act.cat, act.seed, esc, h.artSVG) + '</div>';
-      var cap = '<p style="text-align:center;font-size:.82rem;color:var(--ink2);margin-top:.7rem">' + esc(act.title) + (act.poster ? '' : ' · ' + esc(t.posterTbc || 'Poster [TBC]')) + '</p>';
-      h.UI.openModal(esc(act.title), content + cap, false);
+      h.UI.openModal(esc(act.title), content + '<p style="text-align:center;font-size:.82rem;color:var(--ink2);margin-top:.7rem">' + esc(act.title) + '</p>', false);
     }
 
     root.addEventListener('click', function (e) {
@@ -286,10 +296,6 @@
       } else if (act === 'act-more') {
         state.shown += 12;
         renderFilteredList();
-      } else if (act === 'act-ics') {
-        var h = getUI();
-        var ev = items.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
-        if (ev && h.UI.toast) h.UI.toast('<b>' + h.esc(ev.title) + '</b> — ' + h.esc(t.calDownloaded || 'calendar file downloaded'));
       }
     });
 
