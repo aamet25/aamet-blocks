@@ -909,8 +909,9 @@ function aamet_render_admin_page() {
                     </div>
                 </details>
                 <?php
-                $tstyle_defs = function_exists('aamet_title_styles_defaults') ? aamet_title_styles_defaults() : ['home' => [], 'inner' => []];
+                $tstyle_defs = function_exists('aamet_title_styles_defaults') ? aamet_title_styles_defaults() : ['home' => [], 'inner' => [], 'site' => []];
                 $tstyle_cur  = isset($content['title_styles']) && is_array($content['title_styles']) ? $content['title_styles'] : $tstyle_defs;
+                $tstyle_weights = [400, 500, 600, 700, 800, 900];
                 $tstyle_labels = [
                     'home' => [
                         'title' => __('Group 1: Home hero title', 'aamet-blocks'),
@@ -933,12 +934,31 @@ function aamet_render_admin_page() {
                             'reg_n'  => __('Reg number', 'aamet-blocks'),
                         ],
                     ],
+                    'site' => [
+                        'title' => __('Group 3: Site-wide text', 'aamet-blocks'),
+                        'rows'  => [
+                            'body'     => __('Body text', 'aamet-blocks'),
+                            'headings' => __('Section headings', 'aamet-blocks'),
+                        ],
+                    ],
                 ];
                 $tstyle_mod = false;
-                foreach (['home', 'inner'] as $grp) {
+                foreach (['home', 'inner', 'site'] as $grp) {
                     foreach ($tstyle_defs[$grp] as $ek => $def) {
                         $cv = $tstyle_cur[$grp][$ek] ?? $def;
-                        if (strtoupper((string) ($cv['c'] ?? $def['c'])) !== strtoupper($def['c']) || (int) ($cv['sh'] ?? $def['sh']) !== (int) $def['sh']) {
+                        if (isset($def['c']) && strtoupper((string) ($cv['c'] ?? $def['c'])) !== strtoupper($def['c'])) {
+                            $tstyle_mod = true;
+                            break 2;
+                        }
+                        if (isset($def['sh']) && (int) ($cv['sh'] ?? $def['sh']) !== (int) $def['sh']) {
+                            $tstyle_mod = true;
+                            break 2;
+                        }
+                        if (isset($def['w']) && (int) ($cv['w'] ?? $def['w']) !== (int) $def['w']) {
+                            $tstyle_mod = true;
+                            break 2;
+                        }
+                        if (isset($def['f']) && (string) ($cv['f'] ?? $def['f']) !== (string) $def['f']) {
                             $tstyle_mod = true;
                             break 2;
                         }
@@ -947,8 +967,8 @@ function aamet_render_admin_page() {
                 ?>
                 <details class="aamet-pc-card" data-page="title_styles">
                     <summary class="aamet-pc-summary">
-                        <strong><?php esc_html_e('Title Colors & Shadows', 'aamet-blocks'); ?></strong>
-                        <code class="aamet-pc-route"><?php esc_html_e('Hero & Inner Masthead', 'aamet-blocks'); ?></code>
+                        <strong><?php esc_html_e('Title Colors, Shadows, Fonts & Weight', 'aamet-blocks'); ?></strong>
+                        <code class="aamet-pc-route"><?php esc_html_e('Hero, Masthead & Site Text', 'aamet-blocks'); ?></code>
                         <?php if ($tstyle_mod) : ?>
                             <span class="aamet-pc-badge"><?php esc_html_e('Modified', 'aamet'); ?></span>
                         <?php endif; ?>
@@ -956,8 +976,9 @@ function aamet_render_admin_page() {
                     <div class="aamet-pc-body">
                         <div class="aamet-pc-actions">
                             <a class="button button-small" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site →', 'aamet'); ?></a>
+                            <button type="button" class="button button-small aamet-pc-reset"><?php esc_html_e('Reset all', 'aamet-blocks'); ?></button>
                         </div>
-                        <?php foreach (['home', 'inner'] as $grp) : $gmeta = $tstyle_labels[$grp]; ?>
+                        <?php foreach (['home', 'inner', 'site'] as $grp) : $gmeta = $tstyle_labels[$grp]; ?>
                             <div class="aamet-ts-group" data-group="<?php echo esc_attr($grp); ?>" style="margin-top:12px;padding-top:10px;border-top:1px solid #d0d7e2">
                                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
                                     <strong><?php echo esc_html($gmeta['title']); ?></strong>
@@ -965,27 +986,65 @@ function aamet_render_admin_page() {
                                 </div>
                                 <div class="aamet-pc-sliders">
                                     <?php foreach ($gmeta['rows'] as $ek => $elbl) :
-                                        $def = $tstyle_defs[$grp][$ek];
-                                        $cur = $tstyle_cur[$grp][$ek] ?? $def;
-                                        $c_val  = (string) ($cur['c'] ?? $def['c']);
-                                        $sh_val = (int) ($cur['sh'] ?? $def['sh']);
+                                        $def   = $tstyle_defs[$grp][$ek];
+                                        $cur   = $tstyle_cur[$grp][$ek] ?? $def;
+                                        $w_val = (int) ($cur['w'] ?? $def['w']);
+                                        $f_val = (string) ($cur['f'] ?? $def['f']);
+                                        $fonts = function_exists('aamet_title_style_allowed_fonts') ? aamet_title_style_allowed_fonts($grp, $ek) : [$def['f']];
                                     ?>
-                                        <div class="aamet-pc-slider-row" style="grid-template-columns:140px auto 1fr 48px">
-                                            <label for="aamet-tstyle-<?php echo esc_attr($grp . '-' . $ek); ?>"><?php echo esc_html($elbl); ?></label>
-                                            <input type="color" class="aamet-pc-color"
-                                                   name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][c]"
-                                                   value="<?php echo esc_attr($c_val); ?>"
-                                                   data-default="<?php echo esc_attr($def['c']); ?>"
-                                                   aria-label="<?php echo esc_attr($elbl . ' color'); ?>">
-                                            <input type="range" class="aamet-pc-range"
-                                                   id="aamet-tstyle-<?php echo esc_attr($grp . '-' . $ek); ?>"
-                                                   name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][sh]"
-                                                   min="0" max="100" step="5"
-                                                   value="<?php echo (int) $sh_val; ?>"
-                                                   data-default="<?php echo (int) $def['sh']; ?>"
-                                                   data-unit=""
-                                                   aria-label="<?php echo esc_attr($elbl . ' shadow'); ?>">
-                                            <output class="aamet-pc-out"><?php echo (int) $sh_val; ?></output>
+                                        <div class="aamet-pc-slider-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #e5e7eb">
+                                            <span style="min-width:130px;font-weight:600"><?php echo esc_html($elbl); ?></span>
+                                            <?php if (isset($def['c'])) :
+                                                $c_val = (string) ($cur['c'] ?? $def['c']);
+                                            ?>
+                                                <label style="display:inline-flex;align-items:center;gap:4px">
+                                                    <span><?php esc_html_e('Color', 'aamet-blocks'); ?></span>
+                                                    <input type="color" class="aamet-pc-color"
+                                                           name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][c]"
+                                                           value="<?php echo esc_attr($c_val); ?>"
+                                                           data-default="<?php echo esc_attr($def['c']); ?>"
+                                                           aria-label="<?php echo esc_attr($elbl . ' Color'); ?>">
+                                                </label>
+                                            <?php endif; ?>
+                                            <?php if (isset($def['sh'])) :
+                                                $sh_val = (int) ($cur['sh'] ?? $def['sh']);
+                                            ?>
+                                                <label style="display:inline-flex;align-items:center;gap:6px;min-width:190px">
+                                                    <span><?php esc_html_e('Shadow', 'aamet-blocks'); ?></span>
+                                                    <input type="range" class="aamet-pc-range"
+                                                           id="aamet-tstyle-<?php echo esc_attr($grp . '-' . $ek); ?>"
+                                                           name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][sh]"
+                                                           min="0" max="100" step="5"
+                                                           value="<?php echo (int) $sh_val; ?>"
+                                                           data-default="<?php echo (int) $def['sh']; ?>"
+                                                           data-unit="%"
+                                                           style="width:100px"
+                                                           aria-label="<?php echo esc_attr($elbl . ' Shadow'); ?>">
+                                                    <output class="aamet-pc-out" style="min-width:36px"><?php echo (int) $sh_val; ?>%</output>
+                                                </label>
+                                            <?php endif; ?>
+                                            <label style="display:inline-flex;align-items:center;gap:4px">
+                                                <span><?php esc_html_e('Bold', 'aamet-blocks'); ?></span>
+                                                <select class="aamet-pc-weight"
+                                                        name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][w]"
+                                                        data-default="<?php echo (int) $def['w']; ?>"
+                                                        aria-label="<?php echo esc_attr($elbl . ' Bold'); ?>">
+                                                    <?php foreach ($tstyle_weights as $wv) : ?>
+                                                        <option value="<?php echo (int) $wv; ?>" <?php selected($w_val, $wv); ?>><?php echo (int) $wv; ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </label>
+                                            <label style="display:inline-flex;align-items:center;gap:4px">
+                                                <span><?php esc_html_e('Font', 'aamet-blocks'); ?></span>
+                                                <select class="aamet-pc-font"
+                                                        name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][f]"
+                                                        data-default="<?php echo esc_attr($def['f']); ?>"
+                                                        aria-label="<?php echo esc_attr($elbl . ' Font'); ?>">
+                                                    <?php foreach ($fonts as $fn) : ?>
+                                                        <option value="<?php echo esc_attr($fn); ?>" <?php selected($f_val, $fn); ?>><?php echo esc_html($fn); ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </label>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>

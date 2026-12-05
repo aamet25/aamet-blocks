@@ -101,6 +101,10 @@
                 var defCol = col.getAttribute('data-default');
                 if (defCol) col.value = defCol;
             });
+            resetContainer.querySelectorAll('.aamet-pc-weight,.aamet-pc-font').forEach(function (sel) {
+                var defSel = sel.getAttribute('data-default');
+                if (defSel !== null) sel.value = defSel;
+            });
             resetContainer.querySelectorAll('.aamet-pc-hide-cb').forEach(function (cb) {
                 cb.checked = false;
             });

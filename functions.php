@@ -88,9 +88,79 @@ function aamet_blocks_enqueue_assets() {
     $theme_dir = get_template_directory();
     $theme_uri = get_template_directory_uri();
 
+    $content      = aamet_get_content();
+    $title_styles = (isset($content['title_styles']) && is_array($content['title_styles'])) ? $content['title_styles'] : [];
+
+    // Dynamic Google Fonts builder: base families + all selected families, all picker weights (400-900 where supported).
+    $weight_map = [
+        'Source Serif 4'        => '400;500;600;700;800;900',
+        'Playfair Display'      => '400;500;600;700;800;900',
+        'Cinzel'                => '400;500;600;700;800;900',
+        'Merriweather'          => '400;500;600;700;800;900',
+        'Lora'                  => '400;500;600;700',
+        'EB Garamond'           => '400;500;600;700;800',
+        'Inter'                 => '400;500;600;700;800;900',
+        'Noto Sans'             => '400;500;600;700;800;900',
+        'Noto Serif Tamil'      => '400;500;600;700;800;900',
+        'Noto Sans Tamil'       => '400;500;600;700;800;900',
+        'Catamaran'             => '400;500;600;700;800;900',
+        'Hind Madurai'          => '400;500;600;700',
+        'Arima Madurai'         => '400;500;700;800;900',
+        'Noto Serif Devanagari' => '400;500;600;700;800;900',
+        'Noto Sans Devanagari'  => '400;500;600;700;800;900',
+        'Tiro Devanagari Hindi' => '400',
+        'Hind'                  => '400;500;600;700',
+        'Mukta'                 => '400;500;600;700;800',
+    ];
+    $deva_set = [
+        'Noto Serif Devanagari' => true,
+        'Noto Sans Devanagari'  => true,
+        'Tiro Devanagari Hindi' => true,
+        'Hind'                  => true,
+        'Mukta'                 => true,
+    ];
+    $main_families = [
+        'Source Serif 4'   => true,
+        'Inter'            => true,
+        'Cinzel'           => true,
+        'Noto Sans Tamil'  => true,
+        'Noto Serif Tamil' => true,
+    ];
+    $deva_families = [
+        'Noto Sans Devanagari'  => true,
+        'Noto Serif Devanagari' => true,
+    ];
+    foreach (['home', 'inner', 'site'] as $grp) {
+        if (empty($title_styles[$grp]) || !is_array($title_styles[$grp])) {
+            continue;
+        }
+        foreach ($title_styles[$grp] as $ev) {
+            if (!is_array($ev) || empty($ev['f']) || $ev['f'] === 'System UI') {
+                continue;
+            }
+            $fam = (string) $ev['f'];
+            if (!isset($weight_map[$fam])) {
+                continue;
+            }
+            if (isset($deva_set[$fam]) && $grp !== 'site') {
+                $deva_families[$fam] = true;
+            } else {
+                $main_families[$fam] = true;
+            }
+        }
+    }
+    $build_gf_url = static function (array $fams) use ($weight_map) {
+        $parts = [];
+        foreach (array_keys($fams) as $fam) {
+            $w = $weight_map[$fam] ?? '400;500;600;700;800;900';
+            $parts[] = 'family=' . rawurlencode($fam) . ':wght@' . $w;
+        }
+        return 'https://fonts.googleapis.com/css2?' . implode('&', $parts) . '&display=swap';
+    };
+
     wp_enqueue_style(
         'aamet-fonts',
-        'https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@600;700&display=swap',
+        $build_gf_url($main_families),
         [],
         null
     );
@@ -98,7 +168,7 @@ function aamet_blocks_enqueue_assets() {
     if (aamet_current_lang() === 'hi' || is_front_page()) {
         wp_enqueue_style(
             'aamet-font-deva',
-            'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap',
+            $build_gf_url($deva_families),
             [],
             null
         );
@@ -112,7 +182,6 @@ function aamet_blocks_enqueue_assets() {
         file_exists($style_path) ? filemtime($style_path) : '1.0.0'
     );
 
-    $content = aamet_get_content();
     $dyn_css = '';
     if (!empty($content['type_sizes']) && is_array($content['type_sizes'])) {
         $ts = $content['type_sizes'];
@@ -147,24 +216,38 @@ function aamet_blocks_enqueue_assets() {
             }
         }
     }
-    if (!empty($content['title_styles']) && is_array($content['title_styles'])) {
+    if (!empty($title_styles)) {
         $shadow_css = static function ($s) {
             $s = max(0, min(100, (int) $s));
             if ($s === 0) {
                 return 'none';
             }
-            $b1 = max(1, (int) round(2 * $s / 100));
-            $a1 = min(0.95, 0.70 * $s / 100);
-            $b2 = max(2, (int) round(5 * $s / 100));
-            $a2 = min(0.95, 0.56 * $s / 100);
-            return sprintf('0 1px %dpx rgba(0,0,0,%.2F), 2px 3px %dpx rgba(0,0,0,%.2F)', $b1, $a1, $b2, $a2);
+            $alpha = min(0.95, 0.45 * $s / 100);
+            return sprintf('2px 3px 4px rgba(0,0,0,%.2F)', $alpha);
+        };
+        $font_stack = static function ($fam, $grp, $ek) {
+            if ($fam === 'System UI') {
+                return 'system-ui,-apple-system,sans-serif';
+            }
+            $q = '"' . str_replace(['"', '\\'], '', $fam) . '"';
+            $script = function_exists('aamet_title_style_script') ? aamet_title_style_script($grp, $ek) : 'latin';
+            if ($script === 'tamil') {
+                return $q . ',"Noto Sans Tamil","Inter",sans-serif';
+            }
+            if ($script === 'deva') {
+                return $q . ',"Noto Sans Devanagari","Inter",sans-serif';
+            }
+            if ($script === 'body' || $fam === 'Inter') {
+                return $q . ',system-ui,sans-serif';
+            }
+            return $q . ',Georgia,serif';
         };
         $ts_vars = [];
-        foreach (['home', 'inner'] as $grp) {
-            if (empty($content['title_styles'][$grp]) || !is_array($content['title_styles'][$grp])) {
+        foreach (['home', 'inner', 'site'] as $grp) {
+            if (empty($title_styles[$grp]) || !is_array($title_styles[$grp])) {
                 continue;
             }
-            foreach ($content['title_styles'][$grp] as $ek => $ev) {
+            foreach ($title_styles[$grp] as $ek => $ev) {
                 if (!is_array($ev)) continue;
                 $k_safe = preg_replace('/[^a-z0-9_]/', '', (string) $ek);
                 if (!empty($ev['c'])) {
@@ -172,6 +255,12 @@ function aamet_blocks_enqueue_assets() {
                 }
                 if (isset($ev['sh'])) {
                     $ts_vars[] = sprintf('--tf-%s-%s-sh:%s', $grp, $k_safe, $shadow_css($ev['sh']));
+                }
+                if (isset($ev['w'])) {
+                    $ts_vars[] = sprintf('--tf-%s-%s-w:%d', $grp, $k_safe, (int) $ev['w']);
+                }
+                if (!empty($ev['f'])) {
+                    $ts_vars[] = sprintf('--tf-%s-%s-f:%s', $grp, $k_safe, $font_stack((string) $ev['f'], $grp, $k_safe));
                 }
             }
         }

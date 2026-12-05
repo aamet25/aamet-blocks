@@ -668,25 +668,43 @@ function aamet_sanitize_content_option($raw) {
         }
     }
 
-    // Global Title Colors & Shadows (0-100)
-    $ts_defs = aamet_title_styles_defaults();
+    // Global Title Colors, Shadows, Weights & Fonts
+    $ts_defs    = aamet_title_styles_defaults();
+    $ts_weights = [400, 500, 600, 700, 800, 900];
     if (isset($raw['title_styles']) && is_array($raw['title_styles'])) {
         $ts_out = [];
-        foreach (['home', 'inner'] as $grp) {
+        foreach (['home', 'inner', 'site'] as $grp) {
             if (empty($raw['title_styles'][$grp]) || !is_array($raw['title_styles'][$grp])) {
                 continue;
             }
             foreach ($ts_defs[$grp] as $ek => $def) {
                 $row = $raw['title_styles'][$grp][$ek] ?? null;
                 if (!is_array($row)) continue;
-                $c  = isset($row['c']) ? sanitize_hex_color((string) $row['c']) : '';
-                $sh = isset($row['sh']) ? max(0, min(100, (int) $row['sh'])) : (int) $def['sh'];
                 $entry = [];
-                if ($c && strtoupper($c) !== strtoupper($def['c'])) {
-                    $entry['c'] = strtoupper($c);
+                if (isset($def['c'])) {
+                    $c = isset($row['c']) ? sanitize_hex_color((string) $row['c']) : '';
+                    if ($c && strtoupper($c) !== strtoupper($def['c'])) {
+                        $entry['c'] = strtoupper($c);
+                    }
                 }
-                if ($sh !== (int) $def['sh']) {
-                    $entry['sh'] = $sh;
+                if (isset($def['sh'])) {
+                    $sh = isset($row['sh']) ? max(0, min(100, (int) $row['sh'])) : (int) $def['sh'];
+                    if ($sh !== (int) $def['sh']) {
+                        $entry['sh'] = $sh;
+                    }
+                }
+                if (isset($def['w'])) {
+                    $w = isset($row['w']) ? (int) $row['w'] : (int) $def['w'];
+                    if (in_array($w, $ts_weights, true) && $w !== (int) $def['w']) {
+                        $entry['w'] = $w;
+                    }
+                }
+                if (isset($def['f'])) {
+                    $allowed_fonts = aamet_title_style_allowed_fonts($grp, $ek);
+                    $f = isset($row['f']) ? sanitize_text_field((string) $row['f']) : '';
+                    if ($f !== '' && in_array($f, $allowed_fonts, true) && $f !== $def['f']) {
+                        $entry['f'] = $f;
+                    }
                 }
                 if (!empty($entry)) {
                     $ts_out[$grp][$ek] = $entry;
@@ -786,18 +804,31 @@ function aamet_get_content() {
         'reg'     => isset($ts_raw['reg'])     ? max(80, min(130, (int) $ts_raw['reg']))     : 100,
     ];
 
-    $tstyle_defs = aamet_title_styles_defaults();
-    $tstyle_raw  = (isset($content['title_styles']) && is_array($content['title_styles'])) ? $content['title_styles'] : [];
-    $tstyle_out  = [];
-    foreach (['home', 'inner'] as $grp) {
+    $tstyle_defs    = aamet_title_styles_defaults();
+    $tstyle_raw     = (isset($content['title_styles']) && is_array($content['title_styles'])) ? $content['title_styles'] : [];
+    $tstyle_weights = [400, 500, 600, 700, 800, 900];
+    $tstyle_out     = [];
+    foreach (['home', 'inner', 'site'] as $grp) {
         foreach ($tstyle_defs[$grp] as $ek => $def) {
             $row = (isset($tstyle_raw[$grp][$ek]) && is_array($tstyle_raw[$grp][$ek])) ? $tstyle_raw[$grp][$ek] : [];
-            $c   = !empty($row['c']) ? sanitize_hex_color((string) $row['c']) : '';
-            $sh  = isset($row['sh']) ? max(0, min(100, (int) $row['sh'])) : (int) $def['sh'];
-            $tstyle_out[$grp][$ek] = [
-                'c'  => $c ?: $def['c'],
-                'sh' => $sh,
-            ];
+            $item = [];
+            if (isset($def['c'])) {
+                $c = !empty($row['c']) ? sanitize_hex_color((string) $row['c']) : '';
+                $item['c'] = $c ? strtoupper($c) : $def['c'];
+            }
+            if (isset($def['sh'])) {
+                $item['sh'] = isset($row['sh']) ? max(0, min(100, (int) $row['sh'])) : (int) $def['sh'];
+            }
+            if (isset($def['w'])) {
+                $w = isset($row['w']) ? (int) $row['w'] : (int) $def['w'];
+                $item['w'] = in_array($w, $tstyle_weights, true) ? $w : (int) $def['w'];
+            }
+            if (isset($def['f'])) {
+                $allowed_fonts = aamet_title_style_allowed_fonts($grp, $ek);
+                $f = isset($row['f']) ? (string) $row['f'] : '';
+                $item['f'] = in_array($f, $allowed_fonts, true) ? $f : $def['f'];
+            }
+            $tstyle_out[$grp][$ek] = $item;
         }
     }
     $content['title_styles'] = $tstyle_out;
@@ -806,24 +837,65 @@ function aamet_get_content() {
 }
 
 /**
- * Default per-element title colors and shadow strengths (0-100).
+ * Script-safe curated font allowlists for Page Controls.
+ */
+function aamet_font_allowlists() {
+    return [
+        'latin' => ['Source Serif 4', 'Playfair Display', 'Cinzel', 'Merriweather', 'Lora', 'EB Garamond', 'Inter'],
+        'tamil' => ['Noto Serif Tamil', 'Noto Sans Tamil', 'Catamaran', 'Hind Madurai', 'Arima Madurai'],
+        'deva'  => ['Noto Serif Devanagari', 'Noto Sans Devanagari', 'Tiro Devanagari Hindi', 'Hind', 'Mukta'],
+        'body'  => ['Inter', 'Noto Sans', 'Mukta', 'Hind', 'System UI'],
+    ];
+}
+
+/**
+ * Script bucket for a given title_styles group + element key.
+ */
+function aamet_title_style_script($grp, $ek) {
+    if ($grp === 'site' && $ek === 'body') {
+        return 'body';
+    }
+    if (in_array($ek, ['ta', 'mottos'], true)) {
+        return 'tamil';
+    }
+    if ($ek === 'hi') {
+        return 'deva';
+    }
+    return 'latin';
+}
+
+/**
+ * Allowed font families for a title_styles row.
+ */
+function aamet_title_style_allowed_fonts($grp, $ek) {
+    $lists = aamet_font_allowlists();
+    $bucket = aamet_title_style_script($grp, $ek);
+    return $lists[$bucket] ?? $lists['latin'];
+}
+
+/**
+ * Default per-element title colors, shadow strengths (0-100), weights, and fonts.
  */
 function aamet_title_styles_defaults() {
     return [
         'home' => [
-            'ta'    => ['c' => '#E7C978', 'sh' => 80],
-            'en'    => ['c' => '#FFF4DE', 'sh' => 80],
-            'hi'    => ['c' => '#E7C978', 'sh' => 80],
-            'reg_l' => ['c' => '#FFF4DE', 'sh' => 0],
-            'reg_n' => ['c' => '#FFFFFF', 'sh' => 0],
+            'ta'    => ['c' => '#E7C978', 'sh' => 80, 'w' => 800, 'f' => 'Noto Serif Tamil'],
+            'en'    => ['c' => '#FFF4DE', 'sh' => 80, 'w' => 800, 'f' => 'Cinzel'],
+            'hi'    => ['c' => '#E7C978', 'sh' => 80, 'w' => 800, 'f' => 'Noto Serif Devanagari'],
+            'reg_l' => ['c' => '#FFF4DE', 'sh' => 0,  'w' => 600, 'f' => 'Inter'],
+            'reg_n' => ['c' => '#FFFFFF', 'sh' => 0,  'w' => 700, 'f' => 'Inter'],
         ],
         'inner' => [
-            'mottos' => ['c' => '#1E4FA3', 'sh' => 0],
-            'ta'     => ['c' => '#F0B429', 'sh' => 0],
-            'en'     => ['c' => '#14265C', 'sh' => 0],
-            'hi'     => ['c' => '#F0B429', 'sh' => 0],
-            'reg_l'  => ['c' => '#14265C', 'sh' => 0],
-            'reg_n'  => ['c' => '#F0B429', 'sh' => 0],
+            'mottos' => ['c' => '#1E4FA3', 'sh' => 0, 'w' => 700, 'f' => 'Noto Sans Tamil'],
+            'ta'     => ['c' => '#F0B429', 'sh' => 0, 'w' => 700, 'f' => 'Noto Sans Tamil'],
+            'en'     => ['c' => '#14265C', 'sh' => 0, 'w' => 700, 'f' => 'Source Serif 4'],
+            'hi'     => ['c' => '#F0B429', 'sh' => 0, 'w' => 700, 'f' => 'Noto Sans Devanagari'],
+            'reg_l'  => ['c' => '#14265C', 'sh' => 0, 'w' => 600, 'f' => 'Inter'],
+            'reg_n'  => ['c' => '#F0B429', 'sh' => 0, 'w' => 700, 'f' => 'Inter'],
+        ],
+        'site' => [
+            'body'     => ['w' => 400, 'f' => 'Inter'],
+            'headings' => ['w' => 700, 'f' => 'Source Serif 4'],
         ],
     ];
 }
