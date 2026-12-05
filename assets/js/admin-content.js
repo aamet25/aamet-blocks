@@ -78,35 +78,46 @@
             return;
         }
 
-        var resetBtn = e.target.closest ? e.target.closest('.aamet-pc-reset') : null;
+        var resetContainer = null;
+        var resetBtn = e.target.closest ? (e.target.closest('.aamet-pc-group-reset') || e.target.closest('.aamet-pc-reset')) : null;
         if (resetBtn) {
             e.preventDefault();
+            resetContainer = resetBtn.closest('.aamet-ts-group') || resetBtn.closest('.aamet-pc-card');
             var card = resetBtn.closest('.aamet-pc-card');
-            if (!card) {
+            if (!resetContainer) {
                 return;
             }
-            card.querySelectorAll('.aamet-pc-range').forEach(function (rng) {
-                rng.value = '100';
+            resetContainer.querySelectorAll('.aamet-pc-range').forEach(function (rng) {
+                var defVal = rng.getAttribute('data-default') || '100';
+                var unit = rng.getAttribute('data-unit');
+                if (unit === null) unit = '%';
+                rng.value = defVal;
                 var out = rng.parentElement ? rng.parentElement.querySelector('.aamet-pc-out') : null;
                 if (out) {
-                    out.textContent = '100%';
+                    out.textContent = defVal + unit;
                 }
             });
-            card.querySelectorAll('.aamet-pc-hide-cb').forEach(function (cb) {
+            resetContainer.querySelectorAll('.aamet-pc-color').forEach(function (col) {
+                var defCol = col.getAttribute('data-default');
+                if (defCol) col.value = defCol;
+            });
+            resetContainer.querySelectorAll('.aamet-pc-hide-cb').forEach(function (cb) {
                 cb.checked = false;
             });
-            var badge = card.querySelector('.aamet-pc-badge');
-            if (badge) {
-                badge.remove();
+            if (card && !resetBtn.classList.contains('aamet-pc-group-reset')) {
+                var badge = card.querySelector('.aamet-pc-badge');
+                if (badge) badge.remove();
             }
         }
     });
 
     document.addEventListener('input', function (e) {
         if (e.target && e.target.classList && e.target.classList.contains('aamet-pc-range')) {
+            var unit = e.target.getAttribute('data-unit');
+            if (unit === null) unit = '%';
             var out = e.target.parentElement ? e.target.parentElement.querySelector('.aamet-pc-out') : null;
             if (out) {
-                out.textContent = e.target.value + '%';
+                out.textContent = e.target.value + unit;
             }
         }
     });

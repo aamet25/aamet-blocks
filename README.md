@@ -14,7 +14,8 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 ## Owner Overrides & Locks
 - **Donate layout**: All 5 Donate sections (`.dn-hero`, `#impact`, `#story`, `#certificates`, `#faq`) are full-bleed (`100vw`) with inner `.wrap` constraint, uniform section rhythm, `16/11` impact card covers, and equal-height card rows. Never revert to contained white-margin cards.
 - **Masthead home link**: Both the inner white masthead (`.brand-a`) and home hero overlay (`.hero-mast`) wrap logos + 3-line name stack + reg captions in a single `<a>` to `pll_home_url(aamet_current_lang())`.
-- **Title & body sizing**: All masthead/caption sizes are owner-controlled via **Site Settings → Page Controls → Type sizes**, and per-page heading/body/small scales via **Page Controls** (`--pg-h`, `--pg-b`, `--pg-s`). Never hardcode-revert.
+- **Title & body sizing**: All masthead/caption sizes are owner-controlled via **Site Settings → Page Controls → Type sizes**, per-page heading/body/small scales via **Page Controls** (`--pg-h`, `--pg-b`, `--pg-s`), and per-element title colors/shadows via **Title Colors & Shadows** (`title_styles`: `home.ta/en/hi/reg_l/reg_n` and `inner.mottos/ta/en/hi/reg_l/reg_n`, emitted as `--tf-{group}-{el}-c` / `--tf-{group}-{el}-sh`). Never hardcode-revert.
+- **Title Shadow Mapping (`0–100`)**: `0` emits `none`. `s > 0` emits a two-layer shadow `0 1px {round(2*s/100)}px rgba(0,0,0,{0.70*s/100}), 2px 3px {round(5*s/100)}px rgba(0,0,0,{0.56*s/100})` (default `80` for hero titles = `0 1px 2px rgba(0,0,0,0.56), 2px 3px 4px rgba(0,0,0,0.45)`, default `0` for hero reg & inner masthead).
 
 ## Query & Integration Contracts
 

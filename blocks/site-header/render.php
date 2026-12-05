@@ -99,7 +99,7 @@ $aamet_brand_aria = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadas
       <span class="sealwrap">
         <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="68" height="68" decoding="async" onerror="this.remove()">
       </span>
-      <span class="reg ta" lang="ta">பதிவு எண்: <b>1751/2025</b></span>
+      <span class="reg ta" lang="ta"><span class="reg-l">பதிவு எண்: </span><span class="reg-n">1751/2025</span></span>
     </span>
     <span class="names">
       <span class="mottos">
@@ -117,7 +117,7 @@ $aamet_brand_aria = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadas
       <span class="sealwrap">
         <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="68" height="68" decoding="async" onerror="this.remove()">
       </span>
-      <span class="reg">Reg. No. <b>1751/2025</b></span>
+      <span class="reg"><span class="reg-l">Reg. No. </span><span class="reg-n">1751/2025</span></span>
     </span>
   </a>
 </header>

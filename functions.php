@@ -90,7 +90,7 @@ function aamet_blocks_enqueue_assets() {
 
     wp_enqueue_style(
         'aamet-fonts',
-        'https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@600&display=swap',
+        'https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@600;700&display=swap',
         [],
         null
     );
@@ -98,7 +98,7 @@ function aamet_blocks_enqueue_assets() {
     if (aamet_current_lang() === 'hi' || is_front_page()) {
         wp_enqueue_style(
             'aamet-font-deva',
-            'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Serif+Devanagari:wght@600&display=swap',
+            'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap',
             [],
             null
         );
@@ -145,6 +145,38 @@ function aamet_blocks_enqueue_assets() {
                     $s
                 );
             }
+        }
+    }
+    if (!empty($content['title_styles']) && is_array($content['title_styles'])) {
+        $shadow_css = static function ($s) {
+            $s = max(0, min(100, (int) $s));
+            if ($s === 0) {
+                return 'none';
+            }
+            $b1 = max(1, (int) round(2 * $s / 100));
+            $a1 = min(0.95, 0.70 * $s / 100);
+            $b2 = max(2, (int) round(5 * $s / 100));
+            $a2 = min(0.95, 0.56 * $s / 100);
+            return sprintf('0 1px %dpx rgba(0,0,0,%.2F), 2px 3px %dpx rgba(0,0,0,%.2F)', $b1, $a1, $b2, $a2);
+        };
+        $ts_vars = [];
+        foreach (['home', 'inner'] as $grp) {
+            if (empty($content['title_styles'][$grp]) || !is_array($content['title_styles'][$grp])) {
+                continue;
+            }
+            foreach ($content['title_styles'][$grp] as $ek => $ev) {
+                if (!is_array($ev)) continue;
+                $k_safe = preg_replace('/[^a-z0-9_]/', '', (string) $ek);
+                if (!empty($ev['c'])) {
+                    $ts_vars[] = sprintf('--tf-%s-%s-c:%s', $grp, $k_safe, esc_attr($ev['c']));
+                }
+                if (isset($ev['sh'])) {
+                    $ts_vars[] = sprintf('--tf-%s-%s-sh:%s', $grp, $k_safe, $shadow_css($ev['sh']));
+                }
+            }
+        }
+        if (!empty($ts_vars)) {
+            $dyn_css .= ':root{' . implode(';', $ts_vars) . "}\n";
         }
     }
     if ($dyn_css !== '') {

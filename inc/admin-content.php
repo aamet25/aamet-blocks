@@ -909,6 +909,91 @@ function aamet_render_admin_page() {
                     </div>
                 </details>
                 <?php
+                $tstyle_defs = function_exists('aamet_title_styles_defaults') ? aamet_title_styles_defaults() : ['home' => [], 'inner' => []];
+                $tstyle_cur  = isset($content['title_styles']) && is_array($content['title_styles']) ? $content['title_styles'] : $tstyle_defs;
+                $tstyle_labels = [
+                    'home' => [
+                        'title' => __('Group 1: Home hero title', 'aamet-blocks'),
+                        'rows'  => [
+                            'ta'    => __('Tamil title', 'aamet-blocks'),
+                            'en'    => __('English title', 'aamet-blocks'),
+                            'hi'    => __('Hindi title', 'aamet-blocks'),
+                            'reg_l' => __('Reg label', 'aamet-blocks'),
+                            'reg_n' => __('Reg number', 'aamet-blocks'),
+                        ],
+                    ],
+                    'inner' => [
+                        'title' => __('Group 2: Inner page masthead', 'aamet-blocks'),
+                        'rows'  => [
+                            'mottos' => __('Mottos (3 lines)', 'aamet-blocks'),
+                            'ta'     => __('Tamil name', 'aamet-blocks'),
+                            'en'     => __('English name', 'aamet-blocks'),
+                            'hi'     => __('Hindi line', 'aamet-blocks'),
+                            'reg_l'  => __('Reg label', 'aamet-blocks'),
+                            'reg_n'  => __('Reg number', 'aamet-blocks'),
+                        ],
+                    ],
+                ];
+                $tstyle_mod = false;
+                foreach (['home', 'inner'] as $grp) {
+                    foreach ($tstyle_defs[$grp] as $ek => $def) {
+                        $cv = $tstyle_cur[$grp][$ek] ?? $def;
+                        if (strtoupper((string) ($cv['c'] ?? $def['c'])) !== strtoupper($def['c']) || (int) ($cv['sh'] ?? $def['sh']) !== (int) $def['sh']) {
+                            $tstyle_mod = true;
+                            break 2;
+                        }
+                    }
+                }
+                ?>
+                <details class="aamet-pc-card" data-page="title_styles">
+                    <summary class="aamet-pc-summary">
+                        <strong><?php esc_html_e('Title Colors & Shadows', 'aamet-blocks'); ?></strong>
+                        <code class="aamet-pc-route"><?php esc_html_e('Hero & Inner Masthead', 'aamet-blocks'); ?></code>
+                        <?php if ($tstyle_mod) : ?>
+                            <span class="aamet-pc-badge"><?php esc_html_e('Modified', 'aamet'); ?></span>
+                        <?php endif; ?>
+                    </summary>
+                    <div class="aamet-pc-body">
+                        <div class="aamet-pc-actions">
+                            <a class="button button-small" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><?php esc_html_e('View site →', 'aamet'); ?></a>
+                        </div>
+                        <?php foreach (['home', 'inner'] as $grp) : $gmeta = $tstyle_labels[$grp]; ?>
+                            <div class="aamet-ts-group" data-group="<?php echo esc_attr($grp); ?>" style="margin-top:12px;padding-top:10px;border-top:1px solid #d0d7e2">
+                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                                    <strong><?php echo esc_html($gmeta['title']); ?></strong>
+                                    <button type="button" class="button button-small aamet-pc-group-reset"><?php esc_html_e('Reset group', 'aamet-blocks'); ?></button>
+                                </div>
+                                <div class="aamet-pc-sliders">
+                                    <?php foreach ($gmeta['rows'] as $ek => $elbl) :
+                                        $def = $tstyle_defs[$grp][$ek];
+                                        $cur = $tstyle_cur[$grp][$ek] ?? $def;
+                                        $c_val  = (string) ($cur['c'] ?? $def['c']);
+                                        $sh_val = (int) ($cur['sh'] ?? $def['sh']);
+                                    ?>
+                                        <div class="aamet-pc-slider-row" style="grid-template-columns:140px auto 1fr 48px">
+                                            <label for="aamet-tstyle-<?php echo esc_attr($grp . '-' . $ek); ?>"><?php echo esc_html($elbl); ?></label>
+                                            <input type="color" class="aamet-pc-color"
+                                                   name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][c]"
+                                                   value="<?php echo esc_attr($c_val); ?>"
+                                                   data-default="<?php echo esc_attr($def['c']); ?>"
+                                                   aria-label="<?php echo esc_attr($elbl . ' color'); ?>">
+                                            <input type="range" class="aamet-pc-range"
+                                                   id="aamet-tstyle-<?php echo esc_attr($grp . '-' . $ek); ?>"
+                                                   name="aamet_content[title_styles][<?php echo esc_attr($grp); ?>][<?php echo esc_attr($ek); ?>][sh]"
+                                                   min="0" max="100" step="5"
+                                                   value="<?php echo (int) $sh_val; ?>"
+                                                   data-default="<?php echo (int) $def['sh']; ?>"
+                                                   data-unit=""
+                                                   aria-label="<?php echo esc_attr($elbl . ' shadow'); ?>">
+                                            <output class="aamet-pc-out"><?php echo (int) $sh_val; ?></output>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
+                <?php
                 $pc_schema = aamet_page_controls_schema();
                 foreach ($pc_schema as $pid => $meta) :
                     $cfg      = isset($pc[$pid]) && is_array($pc[$pid]) ? $pc[$pid] : [];

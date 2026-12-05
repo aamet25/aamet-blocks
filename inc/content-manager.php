@@ -668,6 +668,36 @@ function aamet_sanitize_content_option($raw) {
         }
     }
 
+    // Global Title Colors & Shadows (0-100)
+    $ts_defs = aamet_title_styles_defaults();
+    if (isset($raw['title_styles']) && is_array($raw['title_styles'])) {
+        $ts_out = [];
+        foreach (['home', 'inner'] as $grp) {
+            if (empty($raw['title_styles'][$grp]) || !is_array($raw['title_styles'][$grp])) {
+                continue;
+            }
+            foreach ($ts_defs[$grp] as $ek => $def) {
+                $row = $raw['title_styles'][$grp][$ek] ?? null;
+                if (!is_array($row)) continue;
+                $c  = isset($row['c']) ? sanitize_hex_color((string) $row['c']) : '';
+                $sh = isset($row['sh']) ? max(0, min(100, (int) $row['sh'])) : (int) $def['sh'];
+                $entry = [];
+                if ($c && strtoupper($c) !== strtoupper($def['c'])) {
+                    $entry['c'] = strtoupper($c);
+                }
+                if ($sh !== (int) $def['sh']) {
+                    $entry['sh'] = $sh;
+                }
+                if (!empty($entry)) {
+                    $ts_out[$grp][$ek] = $entry;
+                }
+            }
+        }
+        if (!empty($ts_out)) {
+            $clean['title_styles'] = $ts_out;
+        }
+    }
+
     // Field-level text removals (whitelisted keys only)
     $hf_allowed = aamet_hidden_fields_whitelist();
     if (isset($raw['hidden_fields']) && is_array($raw['hidden_fields'])) {
@@ -756,5 +786,44 @@ function aamet_get_content() {
         'reg'     => isset($ts_raw['reg'])     ? max(80, min(130, (int) $ts_raw['reg']))     : 100,
     ];
 
+    $tstyle_defs = aamet_title_styles_defaults();
+    $tstyle_raw  = (isset($content['title_styles']) && is_array($content['title_styles'])) ? $content['title_styles'] : [];
+    $tstyle_out  = [];
+    foreach (['home', 'inner'] as $grp) {
+        foreach ($tstyle_defs[$grp] as $ek => $def) {
+            $row = (isset($tstyle_raw[$grp][$ek]) && is_array($tstyle_raw[$grp][$ek])) ? $tstyle_raw[$grp][$ek] : [];
+            $c   = !empty($row['c']) ? sanitize_hex_color((string) $row['c']) : '';
+            $sh  = isset($row['sh']) ? max(0, min(100, (int) $row['sh'])) : (int) $def['sh'];
+            $tstyle_out[$grp][$ek] = [
+                'c'  => $c ?: $def['c'],
+                'sh' => $sh,
+            ];
+        }
+    }
+    $content['title_styles'] = $tstyle_out;
+
     return $content;
+}
+
+/**
+ * Default per-element title colors and shadow strengths (0-100).
+ */
+function aamet_title_styles_defaults() {
+    return [
+        'home' => [
+            'ta'    => ['c' => '#E7C978', 'sh' => 80],
+            'en'    => ['c' => '#FFF4DE', 'sh' => 80],
+            'hi'    => ['c' => '#E7C978', 'sh' => 80],
+            'reg_l' => ['c' => '#FFF4DE', 'sh' => 0],
+            'reg_n' => ['c' => '#FFFFFF', 'sh' => 0],
+        ],
+        'inner' => [
+            'mottos' => ['c' => '#1E4FA3', 'sh' => 0],
+            'ta'     => ['c' => '#F0B429', 'sh' => 0],
+            'en'     => ['c' => '#14265C', 'sh' => 0],
+            'hi'     => ['c' => '#F0B429', 'sh' => 0],
+            'reg_l'  => ['c' => '#14265C', 'sh' => 0],
+            'reg_n'  => ['c' => '#F0B429', 'sh' => 0],
+        ],
+    ];
 }

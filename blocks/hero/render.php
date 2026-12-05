@@ -102,7 +102,7 @@ $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அற�
   <a class="hero-mast" href="<?php echo esc_url($hero_home_url); ?>" aria-label="<?php echo esc_attr($hero_aria); ?>">
     <span class="hm-logowrap">
       <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
-      <span class="hm-cap ta" lang="ta">பதிவு எண்: <b>1751/2025</b></span>
+      <span class="hm-cap ta" lang="ta"><span class="reg-l">பதிவு எண்: </span><span class="reg-n">1751/2025</span></span>
     </span>
     <span class="hm-stack">
       <span class="hm-ta ta" lang="ta"><?php echo esc_html($aamet_id['name_ta']); ?></span>
@@ -111,7 +111,7 @@ $follow_label  = aamet_pick_lang(['en' => 'Trust social media', 'ta' => 'அற�
     </span>
     <span class="hm-logowrap">
       <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="92" height="92" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'">
-      <span class="hm-cap">Reg. No. <b>1751/2025</b></span>
+      <span class="hm-cap"><span class="reg-l">Reg. No. </span><span class="reg-n">1751/2025</span></span>
     </span>
   </a>
   <?php endif; ?>
