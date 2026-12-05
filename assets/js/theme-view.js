@@ -51,13 +51,38 @@
     });
   }
 
+  function fitHeroGroup() {
+    var els = [
+      $('.hero-mast .hm-ta'),
+      $('.hero-mast .hm-en'),
+      $('.hero-mast .hm-hi')
+    ].filter(function (el) { return el && el.clientWidth > 0; });
+    if (!els.length) return;
+    var size = 28;
+    els.forEach(function (el) {
+      el.style.fontSize = size + 'px';
+      el.classList.remove('fit-small');
+    });
+    var guard = 0;
+    while (guard++ < 12) {
+      var maxRatio = 1;
+      els.forEach(function (el) {
+        if (el.scrollWidth > el.clientWidth) {
+          var r = el.scrollWidth / el.clientWidth;
+          if (r > maxRatio) maxRatio = r;
+        }
+      });
+      if (maxRatio <= 1.001) break;
+      size = Math.max(4, (size / maxRatio) * 0.975);
+      els.forEach(function (el) { el.style.fontSize = size + 'px'; });
+    }
+  }
+
   function fitAllTitles() {
     applyScriptLang(document);
     requestAnimationFrame(function () {
+      fitHeroGroup();
       [
-        $('.hero-mast .hm-ta'),
-        $('.hero-mast .hm-en'),
-        $('.hero-mast .hm-hi'),
         $('header.brand .tn-ta'),
         $('header.brand .tn-hi'),
         $('header.brand h1'),

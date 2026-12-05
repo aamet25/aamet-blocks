@@ -7,7 +7,6 @@
 
     var idx = 0;
     var timer = null;
-    var hovering = false;
     var focused = false;
 
     function go(n) {
@@ -25,7 +24,7 @@
     var intervalMs = secs * 1000;
 
     function isPaused() {
-      return hovering || focused;
+      return focused;
     }
 
     function stop() {
@@ -38,14 +37,6 @@
       timer = setInterval(function () { go(idx + 1); }, intervalMs);
     }
 
-    root.addEventListener('mouseenter', function () {
-      hovering = true;
-      stop();
-    });
-    root.addEventListener('mouseleave', function () {
-      hovering = false;
-      start();
-    });
     root.addEventListener('focusin', function () {
       focused = true;
       stop();

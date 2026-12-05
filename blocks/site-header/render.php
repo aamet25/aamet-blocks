@@ -80,9 +80,8 @@ $aamet_ct = aamet_get_contact();
 </svg>
 
 <div class="utility">
-  <button type="button" class="srlink" data-act="sr">Screen Reader Access</button>
-  <span class="spacer"></span>
   <?php echo aamet_render_lang_switcher(); ?>
+  <span class="spacer"></span>
   <span class="searchwrap">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
     <input id="searchIn" type="search" placeholder="Search the site…" aria-label="Search the site" autocomplete="off">
@@ -100,7 +99,7 @@ $aamet_brand_aria = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadas
       <span class="sealwrap">
         <img src="<?php echo esc_url($aamet_id['logo_ta']); ?>" alt="Arutguru Acchuthadasar Trust logo (Tamil)" width="68" height="68" decoding="async" onerror="this.remove()">
       </span>
-      <span class="reg ta" lang="ta"><?php echo aamet_format_reg_html($aamet_id['reg_ta']); ?></span>
+      <span class="reg ta" lang="ta">பதிவு எண்: <b>1751/2025</b></span>
     </span>
     <span class="names">
       <span class="mottos">
@@ -118,7 +117,7 @@ $aamet_brand_aria = 'Home — ' . ($aamet_id['name_en'] ?: 'Arutguru Acchuthadas
       <span class="sealwrap">
         <img src="<?php echo esc_url($aamet_id['logo_en']); ?>" alt="Arutguru Acchuthadasar Trust logo (English)" width="68" height="68" decoding="async" onerror="this.remove()">
       </span>
-      <span class="reg"><?php echo aamet_format_reg_html($aamet_id['reg_en']); ?></span>
+      <span class="reg">Reg. No. <b>1751/2025</b></span>
     </span>
   </a>
 </header>

@@ -90,7 +90,7 @@ function aamet_blocks_enqueue_assets() {
 
     wp_enqueue_style(
         'aamet-fonts',
-        'https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@500;600;700;800&display=swap',
+        'https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@600&display=swap',
         [],
         null
     );
@@ -98,7 +98,7 @@ function aamet_blocks_enqueue_assets() {
     if (aamet_current_lang() === 'hi' || is_front_page()) {
         wp_enqueue_style(
             'aamet-font-deva',
-            'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Serif+Devanagari:wght@600&display=swap',
             [],
             null
         );
