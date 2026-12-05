@@ -286,7 +286,8 @@ body.is-home header.brand{display:none}
 
 /* S2 president desk */
 .desk{display:grid;grid-template-columns:300px 1fr;gap:1.8rem;align-items:start}
-.portrait{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 12px 30px rgba(20,38,92,.14)}
+.desk>.wp-block-column:first-child{align-self:start}
+.portrait{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 12px 30px rgba(20,38,92,.14);align-self:start;height:auto}
 .portrait .art{aspect-ratio:4/4.4}
 .portrait .cap{padding:.7rem .9rem;border-top:3px solid var(--gold)}
 .portrait .cap b{font:700 .88rem var(--serif);color:var(--text-heading);display:block}
@@ -604,9 +605,11 @@ footer{background:var(--navy2);color:var(--text-on-dark-soft)}
 }
 /* Compact Hero — controls offset */
 @media (max-width:900px){
-  .hero-mast{position:static;pointer-events:auto;background:var(--navy2);padding:.8rem;gap:.6rem}
+  .hero-mast{position:static;pointer-events:auto;background:var(--navy2);padding:.8rem;gap:.6rem;align-items:center}
   .hero-mast img{width:44px;height:44px}
-  .hm-cap,.hm-cap.ta{font-size:calc(.55rem * var(--sz-reg,1))}
+  .reg,.reg.ta,.hm-cap,.hm-cap.ta{display:none}
+  .regwrap{gap:0}
+  .brand-a{align-items:center}
   .slider-ctrl{display:none}
   .dots{bottom:.75rem;left:1rem}
 }
