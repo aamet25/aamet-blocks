@@ -2,10 +2,10 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "aamet/gallery-slider",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "AAMET Gallery Slider",
   "category": "aamet",
-  "description": "Auto-playing image slider sourced from Gallery Albums or hand-picked images.",
+  "description": "Cinematic coverflow image carousel with reflections, sourced from Gallery Albums or hand-picked images.",
   "attributes": {
     "source": {
       "type": "string",
@@ -29,7 +29,27 @@
     },
     "aspect": {
       "type": "string",
-      "default": "21:9"
+      "default": "3:4"
+    },
+    "cardHeight": {
+      "type": "integer",
+      "default": 440
+    },
+    "spacing": {
+      "type": "number",
+      "default": 0.62
+    },
+    "sideDim": {
+      "type": "integer",
+      "default": 45
+    },
+    "tilt": {
+      "type": "integer",
+      "default": 0
+    },
+    "reflection": {
+      "type": "boolean",
+      "default": true
     },
     "showCaptions": {
       "type": "boolean",

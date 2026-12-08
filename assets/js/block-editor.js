@@ -542,7 +542,12 @@
       var imageIds = Array.isArray(a.imageIds) ? a.imageIds : [];
       var limit = typeof a.limit === 'number' ? a.limit : 12;
       var interval = typeof a.interval === 'number' ? a.interval : 4500;
-      var aspect = a.aspect || '21:9';
+      var aspect = a.aspect || '3:4';
+      var cardHeight = typeof a.cardHeight === 'number' ? a.cardHeight : 440;
+      var spacing = typeof a.spacing === 'number' ? a.spacing : 0.62;
+      var sideDim = typeof a.sideDim === 'number' ? a.sideDim : 45;
+      var tilt = typeof a.tilt === 'number' ? a.tilt : 0;
+      var reflection = a.reflection !== false;
       var showCaptions = a.showCaptions !== false;
       var linkToAlbum = a.linkToAlbum !== false;
 
@@ -689,14 +694,51 @@
             onChange: function (v) { props.setAttributes({ interval: v || 4500 }); }
           }),
           SelectControl && el(SelectControl, {
-            label: 'Aspect Ratio (Desktop)',
+            label: 'Card Aspect Ratio',
             value: aspect,
             options: [
-              { label: '21:9 (Wide)', value: '21:9' },
-              { label: '16:9 (Standard)', value: '16:9' },
-              { label: '4:3 (Classic)', value: '4:3' }
+              { label: '3:4 (Portrait)', value: '3:4' },
+              { label: '4:3 (Landscape)', value: '4:3' },
+              { label: '1:1 (Square)', value: '1:1' }
             ],
             onChange: function (v) { props.setAttributes({ aspect: v }); }
+          }),
+          RangeControl && el(RangeControl, {
+            label: 'Card Height (' + cardHeight + 'px)',
+            value: cardHeight,
+            min: 320,
+            max: 560,
+            step: 20,
+            onChange: function (v) { props.setAttributes({ cardHeight: v || 440 }); }
+          }),
+          RangeControl && el(RangeControl, {
+            label: 'Spacing (' + spacing.toFixed(2) + ')',
+            value: spacing,
+            min: 0.50,
+            max: 0.95,
+            step: 0.01,
+            onChange: function (v) { props.setAttributes({ spacing: typeof v === 'number' ? v : 0.62 }); }
+          }),
+          RangeControl && el(RangeControl, {
+            label: 'Side Dim (' + sideDim + '%)',
+            value: sideDim,
+            min: 0,
+            max: 80,
+            step: 5,
+            onChange: function (v) { props.setAttributes({ sideDim: typeof v === 'number' ? v : 45 }); }
+          }),
+          RangeControl && el(RangeControl, {
+            label: 'Side Tilt (' + tilt + '°)',
+            value: tilt,
+            min: 0,
+            max: 30,
+            step: 2,
+            onChange: function (v) { props.setAttributes({ tilt: typeof v === 'number' ? v : 0 }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            label: 'Show Reflections',
+            checked: reflection,
+            onChange: function (v) { props.setAttributes({ reflection: !!v }); }
           }),
           ToggleControl && el(ToggleControl, {
             label: 'Show Captions',
