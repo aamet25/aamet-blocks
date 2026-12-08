@@ -1053,7 +1053,14 @@ figure.wp-block-image.pr-photo{margin:0;flex:none}
 .grid.g3 .tile{height:100%}
 .wp-block-group.grid.is-layout-flow > *,
 .wp-block-group.pr-grid.is-layout-flow > *,
-.wp-block-group.is-style-course-grid.is-layout-flow > *{margin-block-start:0!important}
+.wp-block-group.is-style-course-grid.is-layout-flow > *,
+.wp-block-group.content.is-layout-flow > * + *{margin-block-start:0!important}
+.content > nav.tabs{margin-top:0;margin-bottom:0!important}
+.ar-folder-view > .ar-bar,.ar-folder-view > .searchline,
+.gl-wrap > .ar-bar,.gl-wrap > .searchline{margin-top:0!important;margin-bottom:0!important}
+.content > p:empty,.content > .wp-block-spacer:empty,
+.content > :empty:not(.wp-block-aamet-explorer):not(.wp-block-aamet-gallery):not(.wp-block-aamet-activity-list):not(.wp-block-aamet-notice-list),
+.ar-folder-view > :empty,.gl-wrap > :empty{display:none!important}
 .wp-block-group.content .gurus{margin-top:.4rem}
 a.acd-back,a.acd-crumb{text-decoration:none}
 .acd-info h3.blk{align-self:flex-start;margin:0}

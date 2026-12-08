@@ -253,7 +253,7 @@
       html += '</nav>';
 
       if (!isRoot) {
-        html += '<div class="ar-bar" style="margin-bottom:1rem">'
+        html += '<div class="ar-bar">'
           + '<button type="button" class="btn btn-sm btn-alt ar-back" data-gback>' + esc(t.back || '← Back') + '</button>'
           + '<nav class="ar-crumbs" aria-label="Gallery breadcrumb">'
           + '<button type="button" class="ar-crumb" data-gjump="root">' + esc(t.gallery || 'Gallery') + '</button>';
@@ -273,7 +273,7 @@
         html += '</nav></div>';
       }
 
-      html += '<div class="searchline" style="margin:1rem 0">'
+      html += '<div class="searchline">'
         + '<input id="glSearch" type="search" placeholder="' + esc(t.searchFolder || 'Search within folder') + '" aria-label="' + esc(t.searchFolder || 'Search within folder') + '" value="' + esc(state.query) + '">'
         + '<span class="count" id="glCount">' + esc(computeCountLabel(level, list)) + '</span>'
         + '</div>';

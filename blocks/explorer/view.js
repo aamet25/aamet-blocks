@@ -228,7 +228,7 @@
       var videos = hits.filter(function (n) { return n.type === 'video'; });
 
       var crumbs = currentCrumbs();
-      var html = '<div class="ar-bar" style="margin-bottom:1rem">';
+      var html = '<div class="ar-bar">';
       if (path.length > 0) {
         html += '<button type="button" class="btn btn-sm btn-alt ar-back">' + esc(t.back || '← Back') + '</button>';
       }
@@ -246,7 +246,7 @@
       html += '</nav></div>';
 
       if (root.getAttribute('data-show-search') !== '0') {
-        html += '<div class="searchline" style="margin:1rem 0">'
+        html += '<div class="searchline">'
           + '<input id="incSearch-' + esc(panelKey) + '" type="search" class="ar-search" placeholder="' + esc(t.arSearchFolder || 'Search within folder') + '" value="' + esc(query) + '" aria-label="' + esc(t.arSearchFolder || 'Search within folder') + '">'
           + '<span class="count" id="incCount-' + esc(panelKey) + '">' + esc(formatCountLabel(folders.length, docs.length, audios.length, videos.length)) + '</span>'
           + '</div>';
