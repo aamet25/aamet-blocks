@@ -39,6 +39,26 @@
 
     var state = { cat: initCat, year: null, month: null, eventId: null, query: '', shown: 12 };
 
+    function getAlbum(id) {
+      return albums.filter(function (a) { return a.id === id; })[0] || null;
+    }
+
+    function getChildren(parentId) {
+      return albums.filter(function (a) { return a.parentId === parentId; });
+    }
+
+    function getAncestors(evObj) {
+      var chain = [];
+      var seen = {};
+      var cur = evObj;
+      while (cur && !seen[cur.id]) {
+        seen[cur.id] = true;
+        chain.unshift(cur);
+        cur = cur.parentId ? getAlbum(cur.parentId) : null;
+      }
+      return chain;
+    }
+
     // Deep-link ?album=<slug|id>
     var initAlbum = urlParams.get('album') || root.getAttribute('data-album') || '';
     if (initAlbum) {
@@ -46,25 +66,30 @@
         return a.slug === initAlbum || a.id === initAlbum || a.id === 'album-' + initAlbum;
       })[0];
       if (matched) {
-        state.cat = validCats.indexOf(matched.cat) > -1 ? matched.cat : 'all';
-        state.year = (matched.date || '2026').slice(0, 4);
-        state.month = (matched.date || '2026-01').slice(5, 7);
+        var chain = getAncestors(matched);
+        var rootAlb = chain[0] || matched;
+        state.cat = validCats.indexOf(rootAlb.cat) > -1 ? rootAlb.cat : 'all';
+        state.year = (rootAlb.date || '2026').slice(0, 4);
+        state.month = (rootAlb.date || '2026-01').slice(5, 7);
         state.eventId = matched.id;
       }
     }
 
     function filteredAlbums() {
       return albums.filter(function (a) {
-        return state.cat === 'all' || a.cat === state.cat;
+        return !a.parentId && (state.cat === 'all' || a.cat === state.cat);
       });
     }
 
-    function formatCounts(evCount, pCount, vCount) {
+    function formatCounts(evCount, pCount, vCount, cCount) {
       var parts = [];
-      if (evCount !== null) {
+      if (cCount && cCount > 0) {
+        parts.push(cCount + ' ' + (cCount === 1 ? (t.child || 'folder') : (t.children || 'folders')));
+      }
+      if (evCount !== null && evCount !== undefined) {
         parts.push(evCount + ' ' + (evCount === 1 ? (t.event || 'event') : (t.eventsCount || t.events || 'events')));
       }
-      if (pCount > 0 || evCount === null) {
+      if (pCount > 0 || (evCount === null && (!cCount || cCount === 0))) {
         parts.push(pCount + ' ' + (pCount === 1 ? (t.photo || 'photo') : (t.photos || 'photos')));
       }
       if (vCount > 0) {
@@ -81,8 +106,12 @@
     function computeCountLabel(level, list) {
       var q = state.query.trim().toLowerCase();
       if (level === 'event') {
-        var ev = albums.filter(function (x) { return x.id === state.eventId; })[0];
-        return ev ? formatCounts(null, ev.photos || 0, ev.videos || 0) : '';
+        var ev = getAlbum(state.eventId);
+        if (!ev) return '';
+        var ch = getChildren(ev.id).filter(function (c) {
+          return !q || (c.title || '').toLowerCase().indexOf(q) > -1 || (c.date || '').indexOf(q) > -1;
+        });
+        return formatCounts(null, ev.photos || 0, ev.videos || 0, ch.length);
       }
       if (level === 'month') {
         var mEvs = list.filter(function (a) {
@@ -107,46 +136,82 @@
     function renderContent(level, list) {
       var q = state.query.trim().toLowerCase();
       if (level === 'event') {
-        var evObj = albums.filter(function (x) { return x.id === state.eventId; })[0];
+        var evObj = getAlbum(state.eventId);
         if (!evObj) {
           return '<div class="noticebox gl-empty">' + ic('info') + '<span>' + esc(t.noEvents || 'No events here yet') + ' ' + esc(t.tbc || '[TBC]') + '</span></div>';
         }
-        var pCount = evObj.photoUrls && evObj.photoUrls.length ? evObj.photoUrls.length : (Number(evObj.photos) || 0);
-        var vCount = evObj.videoUrls && evObj.videoUrls.length ? evObj.videoUrls.length : (Number(evObj.videos) || 0);
-        var total = pCount + vCount;
-        var showCount = Math.min(state.shown, total);
         var catCols = { pooja: ['#7A1F2B', '#D9A62E'], govt: ['#14265C', '#1E4FA3'], local: ['#0E5548', '#1E8FA3'] };
         var cols = catCols[evObj.cat] || ['#14265C', '#1E4FA3'];
 
-        var h = '<div class="gl-grid-media" id="glMediaGrid">';
-        for (var i = 0; i < showCount; i++) {
-          if (i < pCount) {
-            var pUrl = evObj.photoUrls && evObj.photoUrls[i] ? evObj.photoUrls[i] : '';
-            var pCap = (t.photoOf || 'photo {i} of {n}').replace('{i}', i + 1).replace('{n}', pCount);
-            h += '<button type="button" class="gl-tile gl-tile-photo" data-lb-idx="' + i + '" aria-label="' + esc(evObj.title + ' · ' + pCap) + '">'
-              + '<div class="gl-tile-art">'
-              + (pUrl ? '<img src="' + esc(pUrl) + '" alt="' + esc(evObj.title + ' — ' + pCap) + '" style="width:100%;height:100%;object-fit:cover">' : artSVG(cols[0], cols[1], 'cam', i + 1))
-              + '</div>'
-              + '<span class="gl-tile-cap">' + esc(pCap) + '</span>'
-              + '</button>';
-          } else {
-            var vIdx = i - pCount;
-            h += '<button type="button" class="gl-tile gl-tile-video" data-gl-video="' + vIdx + '" aria-label="' + esc(evObj.title + ' · ' + (t.video || 'video') + ' ' + (vIdx + 1)) + '">'
-              + '<div class="gl-tile-art gl-tile-art-video">'
-              + artSVG(cols[0], cols[1], 'cam', 50 + vIdx)
-              + '<span class="gl-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><polygon points="8,5 19,12 8,19" fill="currentColor"/></svg></span>'
-              + '</div>'
-              + '<span class="gl-tile-cap">' + esc((t.video || 'video') + ' ' + (vIdx + 1)) + '</span>'
-              + '</button>';
+        var allChildren = getChildren(evObj.id);
+        var children = allChildren.filter(function (c) {
+          return !q || (c.title || '').toLowerCase().indexOf(q) > -1 || (c.date || '').indexOf(q) > -1;
+        });
+
+        var pCount = evObj.photoUrls && evObj.photoUrls.length ? evObj.photoUrls.length : (Number(evObj.photos) || 0);
+        var vCount = evObj.videoUrls && evObj.videoUrls.length ? evObj.videoUrls.length : (Number(evObj.videos) || 0);
+        var total = pCount + vCount;
+        var showMedia = total > 0 && (!q || (evObj.title || '').toLowerCase().indexOf(q) > -1);
+
+        var h = '';
+        if (children.length > 0) {
+          h += '<div class="grid g3 ar-grid-folders">';
+          children.forEach(function (c, idx) {
+            var cCols = catCols[c.cat] || ['#14265C', '#1E4FA3'];
+            var grandCh = getChildren(c.id);
+            var coverHtml = c.cover
+              ? '<img src="' + esc(c.cover) + '" alt="' + esc(c.title) + '">'
+              : artSVG(cCols[0], cCols[1], 'cam', idx + 1);
+            h += '<div class="card ar-card clickcard" role="button" tabindex="0" data-gevent="' + esc(c.id) + '">'
+              + '<div class="art">' + coverHtml + '</div>'
+              + '<div class="body"><h3>' + esc(c.title) + '</h3>'
+              + '<div class="ar-card-meta"><span class="ar-count">' + esc(c.date) + ' · ' + esc(formatCounts(null, c.photos || 0, c.videos || 0, grandCh.length)) + '</span>'
+              + (c.demo ? '<span class="ar-demo-chip">' + esc(t.demoFolder || 'Demo folder — contents from the Trust [TBC]') + '</span>' : '')
+              + '</div><span class="btn btn-navy btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' ' + esc(t.openFolder || 'Open folder') + '</span>'
+              + '</div></div>';
+          });
+          h += '</div>';
+        }
+
+        if (showMedia) {
+          var showCount = Math.min(state.shown, total);
+          h += '<div class="gl-grid-media' + (children.length > 0 ? ' ar-mixed-gap' : '') + '" id="glMediaGrid">';
+          for (var i = 0; i < showCount; i++) {
+            if (i < pCount) {
+              var pUrl = evObj.photoUrls && evObj.photoUrls[i] ? evObj.photoUrls[i] : '';
+              var pCap = (t.photoOf || 'photo {i} of {n}').replace('{i}', i + 1).replace('{n}', pCount);
+              h += '<button type="button" class="gl-tile gl-tile-photo" data-lb-idx="' + i + '" aria-label="' + esc(evObj.title + ' · ' + pCap) + '">'
+                + '<div class="gl-tile-art">'
+                + (pUrl ? '<img src="' + esc(pUrl) + '" alt="' + esc(evObj.title + ' — ' + pCap) + '" style="width:100%;height:100%;object-fit:cover">' : artSVG(cols[0], cols[1], 'cam', i + 1))
+                + '</div>'
+                + '<span class="gl-tile-cap">' + esc(pCap) + '</span>'
+                + '</button>';
+            } else {
+              var vIdx = i - pCount;
+              h += '<button type="button" class="gl-tile gl-tile-video" data-gl-video="' + vIdx + '" aria-label="' + esc(evObj.title + ' · ' + (t.video || 'video') + ' ' + (vIdx + 1)) + '">'
+                + '<div class="gl-tile-art gl-tile-art-video">'
+                + artSVG(cols[0], cols[1], 'cam', 50 + vIdx)
+                + '<span class="gl-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><polygon points="8,5 19,12 8,19" fill="currentColor"/></svg></span>'
+                + '</div>'
+                + '<span class="gl-tile-cap">' + esc((t.video || 'video') + ' ' + (vIdx + 1)) + '</span>'
+                + '</button>';
+            }
           }
+          h += '</div>';
+          if (total > 12) {
+            var allDone = state.shown >= total;
+            h += '<div class="gl-more-wrap"><button type="button" class="btn btn-navy gl-loadmore" data-gl-more' + (allDone ? ' disabled' : '') + '>'
+              + esc(allDone ? (t.allShown || 'All photos shown') : (t.loadMore || 'Load more')) + '</button></div>';
+          }
+          h += '<div class="noticebox" style="margin-top:1rem">' + ic('info') + '<span>' + esc(t.photosNote || 'Real photographs will be supplied by the Trust.') + ' ' + esc(t.tbc || '[TBC]') + '</span></div>';
         }
-        h += '</div>';
-        if (total > 12) {
-          var allDone = state.shown >= total;
-          h += '<div class="gl-more-wrap"><button type="button" class="btn btn-navy gl-loadmore" data-gl-more' + (allDone ? ' disabled' : '') + '>'
-            + esc(allDone ? (t.allShown || 'All photos shown') : (t.loadMore || 'Load more')) + '</button></div>';
+
+        if (!children.length && !showMedia) {
+          if (q) {
+            return '<div class="noticebox" style="margin:1rem 0">' + ic('search') + '<span>' + esc(t.noMatches || 'No matches.') + '</span></div>';
+          }
+          return '<div class="noticebox gl-empty">' + ic('info') + '<span>' + esc(t.noEvents || 'No events here yet') + ' ' + esc(t.tbc || '[TBC]') + '</span></div>';
         }
-        h += '<div class="noticebox" style="margin-top:1rem">' + ic('info') + '<span>' + esc(t.photosNote || 'Real photographs will be supplied by the Trust.') + ' ' + esc(t.tbc || '[TBC]') + '</span></div>';
         return h;
       }
 
@@ -226,12 +291,17 @@
       var h = '<div class="grid g3 ar-grid-folders">';
       evs.forEach(function (a, idx) {
         var cols = catCols[a.cat] || ['#14265C', '#1E4FA3'];
+        var chCount = getChildren(a.id).length;
+        var coverHtml = a.cover
+          ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.title) + '">'
+          : artSVG(cols[0], cols[1], 'cam', idx + 1);
+        var btnLbl = chCount > 0 ? (t.openFolder || 'Open folder') : (t.openAlbum || 'Open album');
         h += '<div class="card ar-card clickcard" role="button" tabindex="0" data-gevent="' + esc(a.id) + '">'
-          + '<div class="art">' + (a.photoUrls && a.photoUrls[0] ? '<img src="' + esc(a.photoUrls[0]) + '" alt="' + esc(a.title) + '">' : artSVG(cols[0], cols[1], 'cam', idx + 1)) + '</div>'
+          + '<div class="art">' + coverHtml + '</div>'
           + '<div class="body"><h3>' + esc(a.title) + '</h3>'
-          + '<div class="ar-card-meta"><span class="ar-count">' + esc(a.date) + ' · ' + esc(formatCounts(null, a.photos || 0, a.videos || 0)) + '</span>'
+          + '<div class="ar-card-meta"><span class="ar-count">' + esc(a.date) + ' · ' + esc(formatCounts(null, a.photos || 0, a.videos || 0, chCount)) + '</span>'
           + (a.demo ? '<span class="ar-demo-chip">' + esc(t.demoFolder || 'Demo folder — contents from the Trust [TBC]') + '</span>' : '')
-          + '</div><span class="btn btn-navy btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' ' + esc(t.openAlbum || 'Open album') + '</span>'
+          + '</div><span class="btn btn-navy btn-sm" style="align-self:flex-start" aria-hidden="true">' + ic('folder') + ' ' + esc(btnLbl) + '</span>'
           + '</div></div>';
       });
       return h + '</div>';
@@ -264,11 +334,23 @@
           html += '<span class="ar-sep">›</span><button type="button" class="ar-crumb" data-gjump="year">' + esc(state.year) + '</button>'
             + '<span class="ar-sep">›</span><span class="ar-crumb-current" id="glHeading" tabindex="-1">' + esc(mLbl) + '</span>';
         } else {
-          var ev = albums.filter(function (x) { return x.id === state.eventId; })[0];
+          var ev = getAlbum(state.eventId);
           var mLbl2 = MONTHS[Math.max(0, (parseInt(state.month, 10) || 1) - 1)] || state.month;
           html += '<span class="ar-sep">›</span><button type="button" class="ar-crumb" data-gjump="year">' + esc(state.year) + '</button>'
-            + '<span class="ar-sep">›</span><button type="button" class="ar-crumb" data-gjump="month">' + esc(mLbl2) + '</button>'
-            + '<span class="ar-sep">›</span><span class="ar-crumb-current" id="glHeading" tabindex="-1">' + esc(ev ? ev.title : 'Event') + '</span>';
+            + '<span class="ar-sep">›</span><button type="button" class="ar-crumb" data-gjump="month">' + esc(mLbl2) + '</button>';
+          var chain = ev ? getAncestors(ev) : [];
+          if (chain.length) {
+            chain.forEach(function (anc, idx) {
+              html += '<span class="ar-sep">›</span>';
+              if (idx < chain.length - 1) {
+                html += '<button type="button" class="ar-crumb" data-gjump="album" data-gjump-id="' + esc(anc.id) + '">' + esc(anc.title) + '</button>';
+              } else {
+                html += '<span class="ar-crumb-current" id="glHeading" tabindex="-1">' + esc(anc.title) + '</span>';
+              }
+            });
+          } else {
+            html += '<span class="ar-sep">›</span><span class="ar-crumb-current" id="glHeading" tabindex="-1">Event</span>';
+          }
         }
         html += '</nav></div>';
       }
@@ -320,7 +402,11 @@
       var ev = e.target.closest('[data-gevent]');
       if (ev) { state.eventId = ev.getAttribute('data-gevent'); state.shown = 12; state.query = ''; render(true); return; }
       if (e.target.closest('[data-gback]')) {
-        if (state.eventId !== null) state.eventId = null;
+        if (state.eventId !== null) {
+          var curEv = getAlbum(state.eventId);
+          state.eventId = (curEv && curEv.parentId) ? curEv.parentId : null;
+          state.shown = 12;
+        }
         else if (state.month !== null) state.month = null;
         else state.year = null;
         state.query = ''; render(true); return;
@@ -331,6 +417,7 @@
         if (j === 'root') { state.year = null; state.month = null; state.eventId = null; }
         else if (j === 'year') { state.month = null; state.eventId = null; }
         else if (j === 'month') { state.eventId = null; }
+        else if (j === 'album') { state.eventId = jump.getAttribute('data-gjump-id') || null; state.shown = 12; }
         state.query = ''; render(true); return;
       }
       if (e.target.closest('[data-gl-more]')) { state.shown += 12; render(); return; }

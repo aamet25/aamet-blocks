@@ -53,12 +53,13 @@ function aamet_register_list_cpts() {
             'add_new_item'  => __('Add New Album', 'aamet'),
             'edit_item'     => __('Edit Album', 'aamet'),
         ],
-        'public'       => false,
-        'show_ui'      => true,
-        'show_in_menu' => true,
-        'menu_icon'    => 'dashicons-format-gallery',
-        'menu_position'=> 28,
-        'supports'     => ['title', 'thumbnail', 'page-attributes'],
+        'public'        => false,
+        'show_ui'       => true,
+        'show_in_menu'  => true,
+        'hierarchical'  => true,
+        'menu_icon'     => 'dashicons-format-gallery',
+        'menu_position' => 28,
+        'supports'      => ['title', 'thumbnail', 'page-attributes'],
         'capability_type' => 'post',
     ]);
 }
@@ -835,6 +836,7 @@ add_filter('manage_aamet_album_posts_columns', function ($cols) {
     if (isset($cols['cb'])) $new['cb'] = $cols['cb'];
     $new['aamet_cover']      = __('Cover', 'aamet-blocks');
     $new['title']            = $cols['title'] ?? __('Title', 'aamet-blocks');
+    $new['aamet_parent']     = __('Parent', 'aamet-blocks');
     $new['aamet_album_cat']  = __('Category', 'aamet-blocks');
     $new['aamet_album_date'] = __('Event Date', 'aamet-blocks');
     $new['aamet_contents']   = __('Contents', 'aamet-blocks');
@@ -877,6 +879,9 @@ add_action('manage_aamet_album_posts_custom_column', function ($col, $post_id) {
             $thumb_html = '<span style="display:inline-block;width:40px;height:40px;border-radius:4px;background:linear-gradient(135deg,' . esc_attr($cc[0]) . ',' . esc_attr($cc[1]) . ');color:#fff;font-size:10px;font-weight:700;line-height:40px;text-align:center">SVG</span>';
         }
         echo '<a href="' . esc_url($edit_url) . '" title="' . esc_attr__('Edit Album', 'aamet-blocks') . '">' . $thumb_html . '</a>';
+    } elseif ($col === 'aamet_parent') {
+        $pid = (int) wp_get_post_parent_id($post_id);
+        echo $pid > 0 ? '<a href="' . esc_url(get_edit_post_link($pid)) . '">' . esc_html(get_the_title($pid)) . '</a>' : '<em>' . esc_html__('Root', 'aamet-blocks') . '</em>';
     } elseif ($col === 'aamet_album_cat') {
         $demo = get_post_meta($post_id, '_aamet_demo', true) === '1';
         echo '<span class="aamet-alb-cat-val" data-cat="' . esc_attr($cat) . '" data-demo="' . ($demo ? '1' : '0') . '" style="background:#eef2f7;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">' . esc_html($cc[2]) . '</span>';
@@ -887,13 +892,24 @@ add_action('manage_aamet_album_posts_custom_column', function ($col, $post_id) {
         $d = get_post_meta($post_id, '_aamet_album_date', true) ?: substr((string) get_post_field('post_date', $post_id), 0, 10);
         echo esc_html($d);
     } elseif ($col === 'aamet_contents') {
+        $c_children  = count(get_posts([
+            'post_type'      => 'aamet_album',
+            'post_parent'    => $post_id,
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+        ]));
         $photo_raw   = (string) get_post_meta($post_id, '_aamet_photo_ids', true);
         $photo_ids   = array_values(array_filter(array_map('absint', explode(',', $photo_raw))));
         $video_urls  = get_post_meta($post_id, '_aamet_video_urls', true);
         $video_cnt   = is_array($video_urls) ? count(array_filter($video_urls)) : 0;
         $p_cnt       = !empty($photo_ids) ? count($photo_ids) : (int) get_post_meta($post_id, '_aamet_seed_photos', true);
         $v_cnt       = $video_cnt > 0 ? $video_cnt : (int) get_post_meta($post_id, '_aamet_seed_videos', true);
-        echo esc_html("{$p_cnt} photos · {$v_cnt} videos");
+        echo esc_html("{$c_children} children · {$p_cnt} photos · {$v_cnt} videos");
+
+        if ($c_children > 0) {
+            echo '<br><small style="color:#b45309">' . esc_html__('reassign children before trashing', 'aamet-blocks') . '</small>';
+        }
 
         $slug = (string) get_post_field('post_name', $post_id);
         $seed_id = (string) get_post_meta($post_id, '_aamet_seed_id', true);

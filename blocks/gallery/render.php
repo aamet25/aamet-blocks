@@ -33,6 +33,7 @@ if ($variant === 'home-albums') {
         $cat_albums = get_posts([
             'post_type'      => 'aamet_album',
             'post_status'    => 'publish',
+            'post_parent'    => 0,
             'posts_per_page' => 1,
             'meta_key'       => '_aamet_album_date',
             'orderby'        => ['menu_order' => 'ASC', 'meta_value' => 'DESC', 'ID' => 'DESC'],
@@ -81,7 +82,7 @@ $q = new WP_Query([
     'post_status'    => 'publish',
     'posts_per_page' => -1,
     'meta_key'       => '_aamet_album_date',
-    'orderby'        => ['meta_value' => 'DESC', 'ID' => 'DESC'],
+    'orderby'        => ['menu_order' => 'ASC', 'meta_value' => 'DESC', 'ID' => 'DESC'],
     'no_found_rows'  => true,
 ]);
 
@@ -89,8 +90,9 @@ $albums = [];
 if ($q->have_posts()) {
     while ($q->have_posts()) {
         $q->the_post();
-        $pid   = get_the_ID();
-        $title = get_the_title();
+        $pid       = get_the_ID();
+        $parent_id = (int) wp_get_post_parent_id($pid);
+        $title     = get_the_title();
         if ($lang === 'ta') {
             $title = get_post_meta($pid, '_aamet_title_ta', true) ?: $title;
         } elseif ($lang === 'hi') {
@@ -111,6 +113,7 @@ if ($q->have_posts()) {
         $thumb_url = get_the_post_thumbnail_url($pid, 'large') ?: '';
         $albums[] = [
             'id'        => 'album-' . $pid,
+            'parentId'  => $parent_id > 0 ? ('album-' . $parent_id) : '',
             'slug'      => get_post_field('post_name', $pid),
             'title'     => $title,
             'date'      => get_post_meta($pid, '_aamet_album_date', true) ?: get_the_date('Y-m-d'),
@@ -134,7 +137,7 @@ $str_all = [
         'demoFolder' => 'Demo folder — contents from the Trust [TBC]', 'searchFolder' => 'Search within folder',
         'loadMore' => 'Load more', 'allShown' => 'All photos shown',
         'noMatches' => 'No matches — try another spelling.', 'noEvents' => 'No events here yet',
-        'event' => 'event', 'eventsCount' => 'events', 'events' => 'events', 'photo' => 'photo', 'photos' => 'photos', 'video' => 'video', 'videos' => 'videos',
+        'event' => 'event', 'eventsCount' => 'events', 'events' => 'events', 'child' => 'folder', 'children' => 'folders', 'photo' => 'photo', 'photos' => 'photos', 'video' => 'video', 'videos' => 'videos',
         'videoPending' => 'Video will be published by the Trust', 'photoOf' => 'photo {i} of {n}',
         'photosNote' => 'Real photographs will be supplied by the Trust; these are styled placeholders.', 'tbc' => '[TBC]',
         'months' => ['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -146,7 +149,7 @@ $str_all = [
         'demoFolder' => 'மாதிரி கோப்புறை — அறக்கட்டளையிடமிருந்து ஆவணங்கள் [TBC]', 'searchFolder' => 'கோப்புறையினுள் தேட',
         'loadMore' => 'மேலும் ஏற்றுக', 'allShown' => 'அனைத்து படங்களும் காட்டப்பட்டன',
         'noMatches' => 'பொருத்தம் இல்லை — வேறு எழுத்துப்பிழை முயற்சிக்கவும்.', 'noEvents' => 'இங்கு இன்னும் நிகழ்வுகள் இல்லை',
-        'event' => 'நிகழ்வு', 'eventsCount' => 'நிகழ்வுகள்', 'events' => 'நிகழ்வுகள்', 'photo' => 'புகைப்படம்', 'photos' => 'புகைப்படங்கள்', 'video' => 'காணொளி', 'videos' => 'காணொளிகள்',
+        'event' => 'நிகழ்வு', 'eventsCount' => 'நிகழ்வுகள்', 'events' => 'நிகழ்வுகள்', 'child' => 'கோப்புறை', 'children' => 'கோப்புறைகள்', 'photo' => 'புகைப்படம்', 'photos' => 'புகைப்படங்கள்', 'video' => 'காணொளி', 'videos' => 'காணொளிகள்',
         'videoPending' => 'காணொளி அறக்கட்டளையால் விரைவில் வெளியிடப்படும்', 'photoOf' => 'படம் {i} / {n}',
         'photosNote' => 'உண்மையான புகைப்படங்கள் அறக்கட்டளையால் வழங்கப்படும்; இவை வடிவமைப்பு இடம்பிடிப்பிகள்.', 'tbc' => '[TBC]',
         'months' => ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'],
@@ -158,7 +161,7 @@ $str_all = [
         'demoFolder' => 'डेमो फ़ोल्डर — ट्रस्ट से सामग्री [TBC]', 'searchFolder' => 'फ़ोल्डर में खोजें',
         'loadMore' => 'और लोड करें', 'allShown' => 'सभी फ़ोटो दिखाई गईं',
         'noMatches' => 'कोई मिलान नहीं — दूसरी वर्तनी आज़माएँ।', 'noEvents' => 'यहाँ अभी कोई कार्यक्रम नहीं है',
-        'event' => 'कार्यक्रम', 'eventsCount' => 'कार्यक्रम', 'events' => 'कार्यक्रम', 'photo' => 'तस्वीर', 'photos' => 'तस्वीरें', 'video' => 'वीडियो', 'videos' => 'वीडियो',
+        'event' => 'कार्यक्रम', 'eventsCount' => 'कार्यक्रम', 'events' => 'कार्यक्रम', 'child' => 'फ़ोल्डर', 'children' => 'फ़ोल्डर', 'photo' => 'तस्वीर', 'photos' => 'तस्वीरें', 'video' => 'वीडियो', 'videos' => 'वीडियो',
         'videoPending' => 'वीडियो ट्रस्ट द्वारा जल्द प्रकाशित किया जाएगा', 'photoOf' => 'तस्वीर {i} / {n}',
         'photosNote' => 'वास्तविक फ़ोटो ट्रस्ट द्वारा दिए जाएँगे; ये शैलीबद्ध प्लेसहोल्डर हैं।', 'tbc' => '[TBC]',
         'months' => ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितम्बर','अक्टूबर','नवम्बर','दिसम्बर'],
