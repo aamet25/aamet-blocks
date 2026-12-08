@@ -528,4 +528,199 @@
       { href: URLS.settingsContact, label: 'Manage Contact in Site Settings' }
     )
   });
+
+  registerBlockType('aamet/gallery-slider', {
+    edit: function (props) {
+      var a = props.attributes;
+      var blockProps = useBlockProps();
+      var SSR = wp.serverSideRender || (wp.components && wp.components.ServerSideRender);
+      var CheckboxControl = C.CheckboxControl;
+      var Button = C.Button;
+      var albumList = Array.isArray(INFO.galleryAlbums) ? INFO.galleryAlbums : [];
+      var source = a.source === 'manual' ? 'manual' : 'albums';
+      var albumIds = Array.isArray(a.albumIds) ? a.albumIds : [];
+      var imageIds = Array.isArray(a.imageIds) ? a.imageIds : [];
+      var limit = typeof a.limit === 'number' ? a.limit : 12;
+      var interval = typeof a.interval === 'number' ? a.interval : 4500;
+      var aspect = a.aspect || '21:9';
+      var showCaptions = a.showCaptions !== false;
+      var linkToAlbum = a.linkToAlbum !== false;
+
+      var dragState = wp.element.useState({ dragIdx: null });
+      var dragIdx = dragState[0].dragIdx;
+      var setDragState = dragState[1];
+
+      function toggleAlbum(id, checked) {
+        var next = albumIds.slice();
+        var pos = next.indexOf(id);
+        if (checked && pos === -1) next.push(id);
+        if (!checked && pos > -1) next.splice(pos, 1);
+        props.setAttributes({ albumIds: next });
+      }
+
+      function openMediaPicker() {
+        if (!wp.media) return;
+        var frame = wp.media({
+          title: 'Select Gallery Slider Images',
+          button: { text: 'Use selected images' },
+          multiple: true,
+          library: { type: 'image' }
+        });
+        frame.on('select', function () {
+          var sel = frame.state().get('selection').toJSON();
+          var picked = sel.map(function (item) { return item.id; }).filter(Boolean);
+          var merged = imageIds.slice();
+          picked.forEach(function (id) {
+            if (merged.indexOf(id) === -1) merged.push(id);
+          });
+          props.setAttributes({ imageIds: merged });
+        });
+        frame.open();
+      }
+
+      function removeImage(idx) {
+        var next = imageIds.slice();
+        next.splice(idx, 1);
+        props.setAttributes({ imageIds: next });
+      }
+
+      function moveImage(fromIdx, toIdx) {
+        if (fromIdx === null || fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+        var next = imageIds.slice();
+        var moved = next.splice(fromIdx, 1)[0];
+        next.splice(toIdx, 0, moved);
+        props.setAttributes({ imageIds: next });
+      }
+
+      var manualRows = imageIds.map(function (id, idx) {
+        var thumbUrl = '';
+        var att = wp.data && wp.data.select('core') ? wp.data.select('core').getMedia(id) : null;
+        if (att && att.media_details && att.media_details.sizes && att.media_details.sizes.thumbnail) {
+          thumbUrl = att.media_details.sizes.thumbnail.source_url;
+        } else if (att && att.source_url) {
+          thumbUrl = att.source_url;
+        }
+        return el('div', {
+          key: 'img-' + id + '-' + idx,
+          draggable: true,
+          onDragStart: function () { setDragState({ dragIdx: idx }); },
+          onDragOver: function (e) { e.preventDefault(); },
+          onDrop: function (e) {
+            e.preventDefault();
+            moveImage(dragIdx, idx);
+            setDragState({ dragIdx: null });
+          },
+          style: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '4px 6px',
+            border: '1px solid #d0d7e2',
+            borderRadius: '4px',
+            marginBottom: '6px',
+            background: '#fff',
+            cursor: 'grab'
+          }
+        },
+          el('span', { style: { color: '#64748b', fontSize: '12px' } }, '⋮⋮'),
+          thumbUrl
+            ? el('img', { src: thumbUrl, alt: '', style: { width: '36px', height: '36px', objectFit: 'cover', borderRadius: '3px' } })
+            : el('span', { style: { width: '36px', height: '36px', background: '#eef2f7', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', borderRadius: '3px' } }, '#' + id),
+          el('span', { style: { flex: 1, fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, (att && att.title && att.title.rendered) ? att.title.rendered : ('Image #' + id)),
+          Button && el(Button, {
+            isSmall: true,
+            isDestructive: true,
+            onClick: function () { removeImage(idx); },
+            'aria-label': 'Remove image'
+          }, '✕')
+        );
+      });
+
+      var sidebar = InspectorControls && PanelBody && el(
+        InspectorControls,
+        { key: 'insp' },
+        el(PanelBody, { title: 'Gallery Slider Settings', initialOpen: true },
+          SelectControl && el(SelectControl, {
+            label: 'Source',
+            value: source,
+            options: [
+              { label: 'Auto from Gallery Albums', value: 'albums' },
+              { label: 'Hand-picked images', value: 'manual' }
+            ],
+            onChange: function (v) { props.setAttributes({ source: v }); }
+          }),
+          source === 'albums' && el('div', { style: { marginBottom: '12px' } },
+            el('div', { style: { fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', marginBottom: '6px' } },
+              'Albums (' + (albumIds.length ? albumIds.length + ' selected' : 'All published') + ')'
+            ),
+            albumList.length
+              ? albumList.map(function (alb) {
+                  var lbl = [alb.title_en, alb.title_ta, alb.title_hi].filter(Boolean).join(' / ') + (alb.date ? ' (' + alb.date + ')' : '');
+                  return CheckboxControl && el(CheckboxControl, {
+                    key: 'alb-' + alb.id,
+                    label: lbl,
+                    checked: albumIds.indexOf(alb.id) > -1,
+                    onChange: function (chk) { toggleAlbum(alb.id, chk); }
+                  });
+                })
+              : el('small', { style: { color: '#64748b' } }, 'No published Gallery Albums found.')
+          ),
+          source === 'manual' && el('div', { style: { marginBottom: '12px' } },
+            Button && el(Button, {
+              isSecondary: true,
+              onClick: openMediaPicker,
+              style: { marginBottom: '8px', width: '100%', justifyContent: 'center' }
+            }, 'Pick Images (' + imageIds.length + ' selected)'),
+            manualRows
+          ),
+          RangeControl && el(RangeControl, {
+            label: 'Photo Limit',
+            value: limit,
+            min: 1,
+            max: 24,
+            onChange: function (v) { props.setAttributes({ limit: v || 12 }); }
+          }),
+          RangeControl && el(RangeControl, {
+            label: 'Autoplay Interval (' + (interval / 1000).toFixed(1) + 's)',
+            value: interval,
+            min: 2500,
+            max: 9000,
+            step: 500,
+            onChange: function (v) { props.setAttributes({ interval: v || 4500 }); }
+          }),
+          SelectControl && el(SelectControl, {
+            label: 'Aspect Ratio (Desktop)',
+            value: aspect,
+            options: [
+              { label: '21:9 (Wide)', value: '21:9' },
+              { label: '16:9 (Standard)', value: '16:9' },
+              { label: '4:3 (Classic)', value: '4:3' }
+            ],
+            onChange: function (v) { props.setAttributes({ aspect: v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            label: 'Show Captions',
+            checked: showCaptions,
+            onChange: function (v) { props.setAttributes({ showCaptions: !!v }); }
+          }),
+          ToggleControl && el(ToggleControl, {
+            label: 'Click-through to Gallery',
+            checked: linkToAlbum,
+            onChange: function (v) { props.setAttributes({ linkToAlbum: !!v }); }
+          })
+        )
+      );
+
+      var canvas = SSR
+        ? el(SSR, { block: 'aamet/gallery-slider', attributes: a })
+        : el('div', { className: 'aamet-editor-placeholder' },
+            el('span', { className: 'aamet-ep-badge' }, 'aamet/gallery-slider'),
+            el('strong', null, 'Gallery Slider'),
+            el('small', null, 'Source: ' + source + ' · Limit: ' + limit + ' · ' + (interval / 1000).toFixed(1) + 's')
+          );
+
+      return el('div', blockProps, sidebar, canvas);
+    },
+    save: function () { return null; }
+  });
 })(window.wp);

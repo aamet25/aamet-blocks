@@ -18,6 +18,7 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 - **Title Shadow Mapping (`0–100`)**: `0` emits `none`. `s > 0` emits a two-layer shadow `0 1px {round(2*s/100)}px rgba(0,0,0,{0.70*s/100}), 2px 3px {round(5*s/100)}px rgba(0,0,0,{0.56*s/100})` (default `80` for hero titles = `0 1px 2px rgba(0,0,0,0.56), 2px 3px 4px rgba(0,0,0,0.45)`, default `0` for hero reg & inner masthead).
 - **Tab pages**: subnav → content rhythm = `1.6rem` (`25.6px`) via `.content` flex gap (`1.2rem` / `19.2px` inside `.gl-wrap`); never insert empty paragraphs/spacers between tab row and content; empty blocks collapse automatically.
 - **Gallery nesting**: children live only under parent; roots auto-place by date; folder = album with children.
+- **Home section order**: 1 hero + ticker → 2 President's Desk + 3 notice columns → 3 `aamet/gallery-slider` → 4 The Gurus strip → 5 Programmes Offered + admissions band → 6 Faculty strip + Learn-Swayam tiles → 7 From the Gallery → 8 Inclusion → 9 stats band → 10 Heritage, Music & Archives tiles → 11 Vision & Mission (6 tiles) → donate band + footer.
 
 ## Query & Integration Contracts
 

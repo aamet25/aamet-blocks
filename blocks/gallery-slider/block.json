@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/gallery-slider",
+  "version": "1.0.0",
+  "title": "AAMET Gallery Slider",
+  "category": "aamet",
+  "description": "Auto-playing image slider sourced from Gallery Albums or hand-picked images.",
+  "attributes": {
+    "source": {
+      "type": "string",
+      "default": "albums"
+    },
+    "albumIds": {
+      "type": "array",
+      "default": []
+    },
+    "imageIds": {
+      "type": "array",
+      "default": []
+    },
+    "limit": {
+      "type": "integer",
+      "default": 12
+    },
+    "interval": {
+      "type": "integer",
+      "default": 4500
+    },
+    "aspect": {
+      "type": "string",
+      "default": "21:9"
+    },
+    "showCaptions": {
+      "type": "boolean",
+      "default": true
+    },
+    "linkToAlbum": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js"
+}

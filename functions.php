@@ -318,10 +318,17 @@ function aamet_blocks_editor_assets() {
     $theme_uri = get_template_directory_uri();
     $ed_path   = $theme_dir . '/assets/js/block-editor.js';
     if (file_exists($ed_path)) {
+        if (function_exists('wp_enqueue_media')) {
+            wp_enqueue_media();
+        }
+        $deps = ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components'];
+        if (wp_script_is('wp-server-side-render', 'registered')) {
+            $deps[] = 'wp-server-side-render';
+        }
         wp_enqueue_script(
             'aamet-block-editor',
             $theme_uri . '/assets/js/block-editor.js',
-            ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components'],
+            $deps,
             filemtime($ed_path),
             true
         );
@@ -329,8 +336,33 @@ function aamet_blocks_editor_assets() {
             $c = wp_count_posts($pt);
             return isset($c->publish) ? (int) $c->publish : 0;
         };
+        $album_posts = get_posts([
+            'post_type'      => 'aamet_album',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'meta_key'       => '_aamet_album_date',
+            'orderby'        => ['meta_value' => 'DESC', 'ID' => 'DESC'],
+            'no_found_rows'  => true,
+        ]);
+        $gallery_albums = [];
+        foreach ($album_posts as $ap) {
+            $p_raw = (string) get_post_meta($ap->ID, '_aamet_photo_ids', true);
+            $p_cnt = count(array_filter(array_map('absint', explode(',', $p_raw))));
+            if ($p_cnt === 0 && has_post_thumbnail($ap->ID)) {
+                $p_cnt = 1;
+            }
+            $gallery_albums[] = [
+                'id'         => (int) $ap->ID,
+                'title_en'   => $ap->post_title,
+                'title_ta'   => (string) get_post_meta($ap->ID, '_aamet_title_ta', true),
+                'title_hi'   => (string) get_post_meta($ap->ID, '_aamet_title_hi', true),
+                'date'       => (string) (get_post_meta($ap->ID, '_aamet_album_date', true) ?: substr((string) $ap->post_date, 0, 10)),
+                'photoCount' => $p_cnt,
+            ];
+        }
         wp_localize_script('aamet-block-editor', 'AAMET_EDITOR_INFO', [
-            'counts' => [
+            'galleryAlbums' => $gallery_albums,
+            'counts'        => [
                 'slides'       => $cnt('aamet_slide'),
                 'gurus'        => $cnt('aamet_guru'),
                 'faculty'      => $cnt('aamet_faculty'),
