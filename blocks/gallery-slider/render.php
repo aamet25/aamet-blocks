@@ -151,8 +151,6 @@ $b1         = max(0.2, 1.0 - ($side_dim / 100.0) * 0.84);
 $b2         = max(0.15, 1.0 - ($side_dim / 100.0) * 1.22);
 ?>
 <section <?php echo $wrapper_attrs; ?> style="--cf-h:<?php echo (int) $card_height; ?>px;--cf-ar:<?php echo esc_attr($ar_css); ?>;--cf-ar-n:<?php echo esc_attr(number_format($ar_num, 4, '.', '')); ?>">
-  <div class="aamet-cf-glow" aria-hidden="true"></div>
-  <svg class="aamet-cf-wm" aria-hidden="true"><use href="#i-music"/></svg>
   <div class="aamet-cf-stage"
        data-aamet-cf
        data-interval="<?php echo (int) $interval; ?>"
