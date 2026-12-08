@@ -187,21 +187,15 @@ $b2         = max(0.15, 1.0 - ($side_dim / 100.0) * 1.22);
              data-cf-off="<?php echo (int) $d; ?>"
              style="transform:<?php echo esc_attr($tf); ?>;z-index:<?php echo (int) $z; ?>;opacity:<?php echo esc_attr(number_format($op, 2, '.', '')); ?>;filter:brightness(<?php echo esc_attr(number_format($br, 2, '.', '')); ?>)">
           <div class="aamet-cf-card"
-               role="<?php echo $is_center && !empty($s['href']) ? 'link' : 'button'; ?>"
+               role="<?php echo !empty($s['href']) ? 'link' : 'button'; ?>"
                tabindex="<?php echo $is_center ? '0' : '-1'; ?>"
                <?php if ($is_center) : ?>aria-current="true"<?php endif; ?>
                aria-label="<?php echo esc_attr($s['title']); ?>">
-            <img src="<?php echo esc_url($s['url']); ?>" alt="<?php echo esc_attr($s['alt']); ?>" loading="<?php echo esc_attr($loading); ?>" decoding="async">
-            <?php if ($show_captions && (!empty($s['title']) || !empty($s['sub']))) : ?>
-              <div class="aamet-cf-cap">
-                <?php if (!empty($s['title'])) : ?><div class="aamet-cf-title"><?php echo esc_html($s['title']); ?></div><?php endif; ?>
-                <?php if (!empty($s['sub'])) : ?><div class="aamet-cf-sub"><?php echo esc_html($s['sub']); ?></div><?php endif; ?>
-              </div>
-            <?php endif; ?>
+            <img src="<?php echo esc_url($s['url']); ?>" alt="<?php echo esc_attr($s['alt']); ?>" loading="<?php echo esc_attr($loading); ?>" decoding="async" draggable="false">
           </div>
           <?php if ($reflection) : ?>
             <div class="aamet-cf-refl" aria-hidden="true">
-              <img src="<?php echo esc_url($s['url']); ?>" alt="" loading="<?php echo esc_attr($loading); ?>" decoding="async">
+              <img src="<?php echo esc_url($s['url']); ?>" alt="" loading="<?php echo esc_attr($loading); ?>" decoding="async" draggable="false">
             </div>
           <?php endif; ?>
         </div>

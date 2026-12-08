@@ -741,11 +741,6 @@
             onChange: function (v) { props.setAttributes({ reflection: !!v }); }
           }),
           ToggleControl && el(ToggleControl, {
-            label: 'Show Captions',
-            checked: showCaptions,
-            onChange: function (v) { props.setAttributes({ showCaptions: !!v }); }
-          }),
-          ToggleControl && el(ToggleControl, {
             label: 'Click-through to Gallery',
             checked: linkToAlbum,
             onChange: function (v) { props.setAttributes({ linkToAlbum: !!v }); }
