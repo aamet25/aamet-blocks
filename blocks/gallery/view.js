@@ -423,16 +423,45 @@
       if (e.target.closest('[data-gl-more]')) { state.shown += 12; render(); return; }
       var vTile = e.target.closest('[data-gl-video]');
       var curUI = getUI();
-      if (vTile && typeof curUI.openModal === 'function') {
+      if (vTile) {
         var evV = albums.filter(function (x) { return x.id === state.eventId; })[0];
         var vIdx = parseInt(vTile.getAttribute('data-gl-video'), 10) || 0;
-        var vTitle = (evV ? evV.title + ' — ' : '') + (t.video || 'video') + ' ' + (vIdx + 1);
-        var vBody = '<div style="text-align:center;padding:1.4rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1rem">'
-          + '<div style="width:64px;height:64px;border-radius:50%;background:var(--alt);color:var(--text-accent);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)">'
-          + ic('video') + '</div>'
-          + '<p class="tbc" style="margin:0;font-size:.92rem">' + esc(t.videoPending || 'Video will be published by the Trust') + ' <span class="tbc">' + esc(t.tbc || '[TBC]') + '</span></p></div>';
-        curUI.openModal(esc(vTitle), vBody, false);
-        return;
+        var vUrl = evV && evV.videoUrls && evV.videoUrls[vIdx] ? evV.videoUrls[vIdx] : '';
+        if (vUrl && typeof curUI.openLightbox === 'function') {
+          var vpCount = evV.photoUrls && evV.photoUrls.length ? evV.photoUrls.length : (Number(evV.photos) || 0);
+          var vCount = evV.videoUrls && evV.videoUrls.length ? evV.videoUrls.length : (Number(evV.videos) || 0);
+          var allMedia = [];
+          for (var pi = 0; pi < vpCount; pi++) {
+            var pCapV = (t.photoOf || 'photo {i} of {n}').replace('{i}', pi + 1).replace('{n}', vpCount);
+            allMedia.push({
+              type: 'photo',
+              title: evV.title,
+              url: evV.photoUrls && evV.photoUrls[pi] ? evV.photoUrls[pi] : '',
+              caption: evV.title + ' — ' + pCapV,
+              seed: pi + 1
+            });
+          }
+          for (var vi = 0; vi < vCount; vi++) {
+            allMedia.push({
+              type: 'video',
+              title: evV.title,
+              url: evV.videoUrls && evV.videoUrls[vi] ? evV.videoUrls[vi] : '',
+              caption: evV.title + ' — ' + (t.video || 'video') + ' ' + (vi + 1),
+              seed: 50 + vi
+            });
+          }
+          curUI.openLightbox(allMedia, vpCount + vIdx);
+          return;
+        }
+        if (typeof curUI.openModal === 'function') {
+          var vTitle = (evV ? evV.title + ' — ' : '') + (t.video || 'video') + ' ' + (vIdx + 1);
+          var vBody = '<div style="text-align:center;padding:1.4rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1rem">'
+            + '<div style="width:64px;height:64px;border-radius:50%;background:var(--alt);color:var(--text-accent);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)">'
+            + ic('video') + '</div>'
+            + '<p class="tbc" style="margin:0;font-size:.92rem">' + esc(t.videoPending || 'Video will be published by the Trust') + ' <span class="tbc">' + esc(t.tbc || '[TBC]') + '</span></p></div>';
+          curUI.openModal(esc(vTitle), vBody, false);
+          return;
+        }
       }
       var tile = e.target.closest('[data-lb-idx]');
       if (tile && typeof curUI.openLightbox === 'function') {

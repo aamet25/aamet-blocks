@@ -127,16 +127,15 @@ $foot_notices = get_posts([
   </div>
 </div>
 
-<div class="overlay" id="lightbox" hidden>
-  <div class="modal lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <div class="mhead">
-      <button type="button" class="mnav" data-act="lb-prev" aria-label="Previous photo"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <h3 id="lbTitle"></h3>
-      <button type="button" class="mnav" data-act="lb-next" aria-label="Next photo"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button type="button" class="mnav" data-act="lb-close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="mbody"><div class="art" id="lbArt"></div><div class="lbcap"><span id="lbCap"></span><span id="lbIdx"></span></div></div>
+<div class="lb-ov" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button type="button" class="lb-btn lb-close" data-act="lb-close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <button type="button" class="lb-btn lb-arrow lb-prev" data-act="lb-prev" aria-label="Previous photo"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
+  <button type="button" class="lb-btn lb-arrow lb-next" data-act="lb-next" aria-label="Next photo"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+  <div class="lb-stage" id="lbStage">
+    <div class="lb-art" id="lbArt"></div>
   </div>
+  <div class="lb-meta" id="lbMeta"><span id="lbCap"></span><span id="lbIdx"></span></div>
+  <div class="lb-strip" id="lbStrip" role="list" aria-label="Album thumbnails"></div>
 </div>
 
 <div class="overlay" id="reader" hidden>
