@@ -20,6 +20,7 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 - **Gallery nesting**: children live only under parent; roots auto-place by date; folder = album with children.
 - **Home section order**: 1 hero + ticker → 2 President's Desk + 3 notice columns → 3 `aamet/gallery-slider` → 4 The Gurus strip → 5 Programmes Offered + admissions band → 6 Faculty strip + Learn-Swayam tiles → 7 From the Gallery → 8 Inclusion → 9 stats band → 10 Heritage, Music & Archives tiles → 11 Vision & Mission (6 tiles) → donate band + footer.
 - **gallery-slider**: autoplay never pauses on hover; no captions on cards; click any card = its album; drag = slide.
+- **Donate method URLs (`?amount=` contract)**: Clicking `UPI`, `Bank transfer`, or `Card / NB` (or the bottom `Donate ₹N securely` button) navigates to `/donate/upi/`, `/donate/bank-transfer/`, or `/donate/card/` (and Polylang TA/HI equivalents) with `?amount=<int>` (`>= 1`). Bank/UPI/QR data remains in **Site Settings → Donation** (rendered on the dedicated method pages in the next phase).
 
 ## Query & Integration Contracts
 

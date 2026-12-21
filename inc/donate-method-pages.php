@@ -1,0 +1,244 @@
+<?php
+/**
+ * Donate method shells: /donate/upi/, /donate/bank-transfer/, /donate/card/ (+ TA/HI Polylang pages).
+ * Provides [aamet_donate_method method="upi|bank|card"] shortcode and one-time guarded page creator.
+ *
+ * @package AAMET_Blocks
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('AAMET_DN_METHODS_OPT', 'aamet_donate_method_pages_created');
+
+/**
+ * Resolve localized Donate method URLs (used by aamet/donate-panel and shells).
+ */
+function aamet_donate_method_urls($lang = '') {
+    if ($lang === '') {
+        $lang = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
+    }
+    $slugs = [
+        'upi'  => ['en' => 'upi', 'ta' => 'upi-ta', 'hi' => 'upi-hi'],
+        'bank' => ['en' => 'bank-transfer', 'ta' => 'bank-transfer-ta', 'hi' => 'bank-transfer-hi'],
+        'card' => ['en' => 'card', 'ta' => 'card-ta', 'hi' => 'card-hi'],
+    ];
+    $parent_slug = $lang === 'en' ? 'donate' : ('donate-' . $lang);
+    $out = [];
+    foreach ($slugs as $key => $map) {
+        $path = $parent_slug . '/' . ($map[$lang] ?? $map['en']);
+        $page = get_page_by_path($path);
+        if ($page instanceof WP_Post && $page->post_status === 'publish') {
+            $out[$key] = get_permalink($page->ID);
+        } else {
+            $prefix = $lang === 'en' ? '' : ($lang . '/');
+            $out[$key] = home_url('/' . $prefix . $path . '/');
+        }
+    }
+    return $out;
+}
+
+/**
+ * Verbatim strings for Donate method shells (EN/TA/HI).
+ */
+function aamet_donate_method_strings($method, $lang) {
+    $h1 = [
+        'upi' => [
+            'en' => 'UPI payment',
+            'ta' => 'UPI வழி பணம்',
+            'hi' => 'UPI भुगतान',
+        ],
+        'bank' => [
+            'en' => 'Bank transfer',
+            'ta' => 'வங்கி பரிமாற்றம்',
+            'hi' => 'बैंक ट्रांसफर',
+        ],
+        'card' => [
+            'en' => 'Card / Net banking',
+            'ta' => 'அட்டை / நெட் வங்கி',
+            'hi' => 'कार्ड / नेट बैंकिंग',
+        ],
+    ];
+    $line = [
+        'en' => 'Detailed payment steps for this method will be published here shortly.',
+        'ta' => 'இந்த வழிக்கான விரிவான பணம் செலுத்தும் படிகள் விரைவில் இங்கு வெளியிடப்படும்.',
+        'hi' => 'इस विधि के विस्तृत भुगतान चरण शीघ्र ही यहाँ प्रकाशित किए जाएँगे।',
+    ];
+    $amt_tpl = [
+        'en' => 'Selected amount: ₹{n}',
+        'ta' => 'தேர்ந்த தொகை: ₹{n}',
+        'hi' => 'चुनी गई राशि: ₹{n}',
+    ];
+    $back = [
+        'en' => '← Back to Donate',
+        'ta' => '← நன்கொடை பக்கத்திற்கு',
+        'hi' => '← दान पृष्ठ पर वापस',
+    ];
+    $home_lbl = [
+        'en' => 'Home',
+        'ta' => 'முகப்பு',
+        'hi' => 'मुखपृष्ठ',
+    ];
+    $donate_lbl = [
+        'en' => 'Donate',
+        'ta' => 'நன்கொடை',
+        'hi' => 'दान',
+    ];
+    $l = isset($line[$lang]) ? $lang : 'en';
+    $m = isset($h1[$method]) ? $method : 'upi';
+    return [
+        'h1'         => $h1[$m][$l],
+        'line'       => $line[$l],
+        'amt_tpl'    => $amt_tpl[$l],
+        'back'       => $back[$l],
+        'home_lbl'   => $home_lbl[$l],
+        'donate_lbl' => $donate_lbl[$l],
+    ];
+}
+
+/**
+ * Shortcode [aamet_donate_method method="upi|bank|card"].
+ */
+add_shortcode('aamet_donate_method', function ($atts) {
+    $atts   = shortcode_atts(['method' => 'upi'], $atts, 'aamet_donate_method');
+    $method = in_array($atts['method'], ['upi', 'bank', 'card'], true) ? $atts['method'] : 'upi';
+    $lang   = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
+    $str    = aamet_donate_method_strings($method, $lang);
+
+    $home_url   = function_exists('pll_home_url') ? pll_home_url($lang) : home_url('/');
+    $donate_pg  = get_page_by_path($lang === 'en' ? 'donate' : ('donate-' . $lang));
+    $donate_url = ($donate_pg instanceof WP_Post) ? get_permalink($donate_pg->ID) : home_url($lang === 'en' ? '/donate/' : "/{$lang}/donate-{$lang}/");
+
+    $raw_amt = isset($_GET['amount']) ? wp_unslash($_GET['amount']) : '';
+    $amt     = (is_string($raw_amt) && ctype_digit(trim($raw_amt)) && (int) trim($raw_amt) >= 1) ? (int) trim($raw_amt) : 0;
+    $amt_fmt = '';
+    if ($amt > 0) {
+        $s_n = (string) $amt;
+        if (strlen($s_n) > 3) {
+            $last3 = substr($s_n, -3);
+            $rest  = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($s_n, 0, -3));
+            $amt_fmt = $rest . ',' . $last3;
+        } else {
+            $amt_fmt = $s_n;
+        }
+    }
+
+    $content = function_exists('aamet_get_content') ? aamet_get_content() : [];
+    $contact = isset($content['contact']) && is_array($content['contact']) ? $content['contact'] : [];
+    $phone1  = !empty($contact['phone1']) ? (string) $contact['phone1'] : '+91 97894 40664';
+    $wa_num  = !empty($contact['whatsapp']) ? preg_replace('/\D+/', '', (string) $contact['whatsapp']) : '917358697514';
+    $wa_disp = !empty($contact['whatsapp']) ? (string) $contact['whatsapp'] : '+91 73586 97514';
+
+    ob_start();
+    ?>
+    <div class="pagehead"><div class="wrap">
+      <nav class="crumb2" aria-label="Breadcrumb">
+        <a href="<?php echo esc_url($home_url); ?>"><?php echo esc_html($str['home_lbl']); ?></a>
+        <span class="sep">›</span>
+        <a href="<?php echo esc_url($donate_url); ?>"><?php echo esc_html($str['donate_lbl']); ?></a>
+        <span class="sep">›</span>
+        <span class="cur"><?php echo esc_html($str['h1']); ?></span>
+      </nav>
+    </div></div>
+    <section class="dn-method-shell">
+      <div class="wrap">
+        <div class="dn-method-card">
+          <h1><?php echo esc_html($str['h1']); ?></h1>
+          <?php if ($amt > 0) : ?>
+            <p class="dn-method-amt"><?php echo esc_html(str_replace('{n}', $amt_fmt, $str['amt_tpl'])); ?></p>
+          <?php endif; ?>
+          <p class="dn-method-lead"><?php echo esc_html($str['line']); ?></p>
+          <p class="dn-method-contact">
+            <a href="<?php echo esc_url('tel:' . preg_replace('/[^\d+]/', '', $phone1)); ?>"><?php echo esc_html($phone1); ?></a>
+            &nbsp;·&nbsp;
+            <a href="<?php echo esc_url('https://wa.me/' . $wa_num); ?>" target="_blank" rel="noopener">WhatsApp <?php echo esc_html($wa_disp); ?></a>
+          </p>
+          <p class="dn-method-back"><a class="btn btn-navy" href="<?php echo esc_url($donate_url); ?>"><?php echo esc_html($str['back']); ?></a></p>
+        </div>
+      </div>
+    </section>
+    <?php
+    return (string) ob_get_clean();
+});
+
+/**
+ * One-time guarded creation of the 6 Donate method shell pages + Polylang translation linking.
+ */
+function aamet_donate_ensure_method_pages() {
+    if (get_option(AAMET_DN_METHODS_OPT) === '1') {
+        return;
+    }
+    $defs = [
+        'upi' => [
+            'en' => ['slug' => 'upi', 'title' => 'UPI payment'],
+            'ta' => ['slug' => 'upi-ta', 'title' => 'UPI வழி பணம்'],
+            'hi' => ['slug' => 'upi-hi', 'title' => 'UPI भुगतान'],
+        ],
+        'bank' => [
+            'en' => ['slug' => 'bank-transfer', 'title' => 'Bank transfer'],
+            'ta' => ['slug' => 'bank-transfer-ta', 'title' => 'வங்கி பரிமாற்றம்'],
+            'hi' => ['slug' => 'bank-transfer-hi', 'title' => 'बैंक ट्रांसफर'],
+        ],
+        'card' => [
+            'en' => ['slug' => 'card', 'title' => 'Card / Net banking'],
+            'ta' => ['slug' => 'card-ta', 'title' => 'அட்டை / நெட் வங்கி'],
+            'hi' => ['slug' => 'card-hi', 'title' => 'कार्ड / नेट बैंकिंग'],
+        ],
+    ];
+
+    $parent_ids = [];
+    foreach (['en' => 'donate', 'ta' => 'donate-ta', 'hi' => 'donate-hi'] as $lang => $pslug) {
+        $pg = get_page_by_path($pslug);
+        $parent_ids[$lang] = ($pg instanceof WP_Post) ? (int) $pg->ID : 0;
+    }
+
+    foreach ($defs as $method => $langs) {
+        $created_map = [];
+        foreach (['en', 'ta', 'hi'] as $lang) {
+            $parent_id = $parent_ids[$lang];
+            $slug      = $langs[$lang]['slug'];
+            $title     = $langs[$lang]['title'];
+            $parent_path = $lang === 'en' ? 'donate' : ('donate-' . $lang);
+            $existing  = get_page_by_path($parent_path . '/' . $slug);
+            $content   = "<!-- wp:shortcode -->\n[aamet_donate_method method=\"{$method}\"]\n<!-- /wp:shortcode -->";
+
+            if ($existing instanceof WP_Post) {
+                $pid = (int) $existing->ID;
+            } else {
+                $pid = wp_insert_post([
+                    'post_type'    => 'page',
+                    'post_status'  => 'publish',
+                    'post_title'   => $title,
+                    'post_name'    => $slug,
+                    'post_parent'  => $parent_id,
+                    'post_content' => $content,
+                ]);
+                if (is_wp_error($pid)) {
+                    continue;
+                }
+                $pid = (int) $pid;
+            }
+            if ($pid > 0 && function_exists('pll_set_post_language')) {
+                pll_set_post_language($pid, $lang);
+            }
+            if ($pid > 0) {
+                $created_map[$lang] = $pid;
+            }
+        }
+        if (count($created_map) > 1 && function_exists('pll_save_post_translations')) {
+            pll_save_post_translations($created_map);
+        }
+    }
+
+    update_option(AAMET_DN_METHODS_OPT, '1', false);
+}
+
+add_action('admin_init', function () {
+    if (!current_user_can('publish_pages') || wp_doing_ajax()) {
+        return;
+    }
+    if (get_option(AAMET_DN_METHODS_OPT) !== '1') {
+        aamet_donate_ensure_method_pages();
+    }
+}, 22);

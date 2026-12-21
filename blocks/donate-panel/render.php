@@ -156,9 +156,16 @@ $dn_cap = function ($key, $str_key) use ($dn_slots, $lang, $tr) {
     return $tr($str_key, '');
 };
 
+$method_urls = function_exists('aamet_donate_method_urls')
+    ? aamet_donate_method_urls($lang)
+    : [
+        'upi'  => home_url($lang === 'en' ? '/donate/upi/' : "/{$lang}/donate-{$lang}/upi-{$lang}/"),
+        'bank' => home_url($lang === 'en' ? '/donate/bank-transfer/' : "/{$lang}/donate-{$lang}/bank-transfer-{$lang}/"),
+        'card' => home_url($lang === 'en' ? '/donate/card/' : "/{$lang}/donate-{$lang}/card-{$lang}/"),
+    ];
 $wrapper_attrs = get_block_wrapper_attributes();
 ?>
-<div <?php echo $wrapper_attrs; ?> data-aamet-donate data-qr="<?php echo esc_url($qr_url); ?>" data-strings="<?php echo esc_attr(wp_json_encode($js_strings)); ?>" data-bank="<?php echo esc_attr(wp_json_encode($bank_payload)); ?>">
+<div <?php echo $wrapper_attrs; ?> data-aamet-donate data-method-urls="<?php echo esc_attr(wp_json_encode($method_urls)); ?>" data-qr="<?php echo esc_url($qr_url); ?>" data-strings="<?php echo esc_attr(wp_json_encode($js_strings)); ?>" data-bank="<?php echo esc_attr(wp_json_encode($bank_payload)); ?>">
   <?php if ($mode === 'full') : ?>
   <section class="dn-hero" id="donate-hero">
     <?php if (!empty($dn_slots['hero']) && has_post_thumbnail($dn_slots['hero']->ID)) : ?>
@@ -239,25 +246,6 @@ $wrapper_attrs = get_block_wrapper_attributes();
               <button type="button" class="dn-paybtn" data-pay="bank" aria-pressed="false"><?php echo esc_html($tr('dnBank')); ?></button>
               <button type="button" class="dn-paybtn" data-pay="card" aria-pressed="false"><?php echo esc_html($tr('dnCard')); ?></button>
             </div>
-            <p class="dn-paynote" id="dnPayNote"><?php echo esc_html($js_strings['dnNoteUpi']); ?></p>
-
-            <?php if ($show_bank || $show_qr) : ?>
-            <div class="dn-bankbox on" id="dnBankBox">
-              <?php if ($show_bank) : ?>
-              <dl class="dn-bankgrid">
-                <dt><?php echo esc_html($tr('dnBankName')); ?></dt><dd><?php echo esc_html($payee); ?></dd>
-                <dt><?php echo esc_html($tr('dnBranch')); ?></dt><dd><?php echo esc_html($bank_ac); ?></dd>
-                <dt><?php echo esc_html($tr('dnUpiId')); ?></dt><dd><?php echo $vpa === '[TBC]' ? '<span class="dn-tbc">[TBC]</span>' : esc_html($vpa); ?></dd>
-              </dl>
-              <?php endif; ?>
-              <?php if ($show_qr) : ?>
-              <div class="dn-qr">
-                <img src="<?php echo esc_url($qr_url); ?>" alt="<?php echo esc_attr($tr('dnQrCap')); ?>" width="84" height="84">
-                <p><?php echo esc_html($tr('dnQrCap')); ?></p>
-              </div>
-              <?php endif; ?>
-            </div>
-            <?php endif; ?>
 
             <button type="submit" class="btn btn-gold dn-submit" id="dnSubmitBtn"><?php echo esc_html(str_replace('{amt}', $fmt_inr($default_amt), $tr('dnDonate', 'Donate {amt} securely'))); ?></button>
             <?php if ($receipt_note !== '') : ?>
