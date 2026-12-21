@@ -1,0 +1,244 @@
+/* Admin-only Media Library Folder System styles (kit palette: navy/teal/gold) */
+.aamet-mf-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 10px;
+}
+.aamet-mf-sidebar {
+  flex: 0 0 260px;
+  width: 260px;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-top: 3px solid #16384d;
+  border-radius: 6px;
+  padding: 12px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 42px;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(240, 180, 41, 0.55) transparent;
+}
+.aamet-mf-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.aamet-mf-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.aamet-mf-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(240, 180, 41, 0.55);
+  border-radius: 4px;
+}
+.aamet-mf-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.aamet-mf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.aamet-mf-head strong {
+  color: #16384d;
+  font-size: 13px;
+}
+.aamet-mf-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aamet-mf-tree ul {
+  list-style: none;
+  margin: 2px 0 2px 16px;
+  padding: 0;
+}
+.aamet-mf-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  color: #1d2327;
+  font-size: 13px;
+  position: relative;
+}
+.aamet-mf-row:hover {
+  background: #eef2f7;
+}
+.aamet-mf-row.is-active {
+  background: rgba(54, 156, 187, 0.12);
+  border-left-color: #F0B429;
+  font-weight: 600;
+  color: #16384d;
+}
+.aamet-mf-row.is-drag-over {
+  background: rgba(240, 180, 41, 0.22);
+  outline: 2px dashed #F0B429;
+  outline-offset: -2px;
+}
+.aamet-mf-row:focus-visible {
+  outline: 2px solid #F0B429;
+  outline-offset: -2px;
+}
+.aamet-mf-toggle {
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: transparent;
+  color: #16384d;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 11px;
+}
+.aamet-mf-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aamet-mf-count {
+  font-size: 11px;
+  color: #50575e;
+  background: #eef2f7;
+  border-radius: 10px;
+  padding: 1px 6px;
+  flex: none;
+}
+.aamet-mf-row.is-active .aamet-mf-count {
+  background: #16384d;
+  color: #fff;
+}
+.aamet-mf-more {
+  border: none;
+  background: transparent;
+  color: #50575e;
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 1;
+  border-radius: 3px;
+  opacity: 0.65;
+}
+.aamet-mf-more:hover {
+  opacity: 1;
+  background: rgba(22, 56, 77, 0.08);
+}
+.aamet-mf-menu {
+  position: absolute;
+  right: 4px;
+  top: 100%;
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-top: 2px solid #F0B429;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(12, 24, 56, 0.18);
+  min-width: 130px;
+  padding: 4px 0;
+}
+.aamet-mf-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #1d2327;
+}
+.aamet-mf-menu button:hover {
+  background: #eef2f7;
+}
+.aamet-mf-menu button.is-danger {
+  color: #b3261e;
+}
+.aamet-mf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-left: 4px solid #369cbb;
+  border-radius: 5px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.aamet-mf-crumb {
+  font-size: 13px;
+  color: #16384d;
+}
+.aamet-mf-bulk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aamet-mf-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  background: rgba(54, 156, 187, 0.14);
+  color: #16384d;
+}
+.aamet-mf-badge.is-unsorted {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.aamet-mf-modal-select {
+  margin-left: 6px;
+  max-width: 210px;
+  vertical-align: middle;
+}
+/* Media -> Folders collapsible cards */
+.aamet-mf-page {
+  max-width: 1180px;
+}
+.aamet-mf-card {
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-left: 4px solid #369cbb;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.aamet-mf-card > summary {
+  padding: 12px 16px;
+  cursor: pointer;
+  background: #eef6fa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #16384d;
+}
+.aamet-mf-card-body {
+  padding: 14px 16px;
+  border-top: 1px solid #d0d7e2;
+}
+@media (max-width: 900px) {
+  .aamet-mf-layout {
+    flex-direction: column;
+  }
+  .aamet-mf-sidebar {
+    position: static;
+    width: 100%;
+    flex: none;
+    max-height: 280px;
+  }
+}
