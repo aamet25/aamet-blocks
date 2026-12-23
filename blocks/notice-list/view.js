@@ -232,7 +232,6 @@
         html += '<div class="noticebox">' + ic('info') + '<span>' + esc(t.noNotices || 'No notices in this category yet.') + '</span></div>';
       }
 
-      html += '<div class="noticebox" style="margin-top:1rem">' + ic('info') + '<span>' + esc(t.demoNote || '') + '</span></div>';
       host.innerHTML = html;
 
       var sIn = host.querySelector('.n-search');
