@@ -643,9 +643,30 @@ function aamet_list_column_value($col, $post_id) {
         }
     } elseif ($col === 'aamet_cat') {
         if ($ptype === 'aamet_notice') {
-            $c = get_post_meta($post_id, '_aamet_notice_cat', true);
-            $s = get_post_meta($post_id, '_aamet_notice_sub', true);
-            echo esc_html($c . ($s ? ' / ' . $s : ''));
+            $c = get_post_meta($post_id, '_aamet_notice_cat', true) ?: 'events';
+            $s = (string) get_post_meta($post_id, '_aamet_notice_sub', true);
+            $demo = get_post_meta($post_id, '_aamet_demo', true) === '1';
+            $cat_labels = [
+                'events'      => 'Programmes & Events',
+                'releases'    => 'Learn-Swayam Releases',
+                'recruitment' => 'Recruitment',
+                'admissions'  => 'Admissions',
+                'tender'      => 'Tender',
+                'circulars'   => 'Circulars & News',
+            ];
+            $sub_labels = [
+                'teaching'    => 'Teaching',
+                'nonteaching' => 'Non-Teaching',
+                'audio'       => 'Audio',
+                'video'       => 'Video',
+                'module'      => 'Module',
+                'notes'       => 'Notes',
+            ];
+            $c_lbl = $cat_labels[$c] ?? $c;
+            echo '<span class="aamet-not-cat-val" data-cat="' . esc_attr($c) . '" data-sub="' . esc_attr($s) . '" data-demo="' . ($demo ? '1' : '0') . '" style="background:#eef2f7;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">' . esc_html($c_lbl) . '</span>';
+            if ($s !== '') {
+                echo ' <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#f1f5f9;color:#475569;font-size:10px;font-weight:600">' . esc_html($sub_labels[$s] ?? $s) . '</span>';
+            }
         } elseif ($ptype === 'aamet_activity') {
             echo esc_html(get_post_meta($post_id, '_aamet_act_cat', true));
         } else {
@@ -968,6 +989,153 @@ add_action('pre_get_posts', function ($query) {
         $query->set('meta_key', '_aamet_album_date');
         $query->set('orderby', 'meta_value');
     }
+});
+
+/**
+ * Notices Admin: Category & DEMO filters, sortable headers, Quick Edit parity
+ * (mirrors the Gallery Albums list-screen pattern).
+ */
+add_filter('manage_edit-aamet_notice_sortable_columns', function ($cols) {
+    $cols['title']      = 'title';
+    $cols['aamet_date'] = 'aamet_date';
+    $cols['date']       = 'date';
+    return $cols;
+});
+
+add_action('restrict_manage_posts', function ($post_type) {
+    if ($post_type !== 'aamet_notice') return;
+    $cat = isset($_GET['aamet_notice_cat']) ? sanitize_key(wp_unslash($_GET['aamet_notice_cat'])) : '';
+    $cats = [
+        'events'      => 'Programmes & Events',
+        'releases'    => 'Learn-Swayam Releases',
+        'recruitment' => 'Recruitment',
+        'admissions'  => 'Admissions',
+        'tender'      => 'Tender',
+        'circulars'   => 'Circulars & News',
+    ];
+    echo '<select name="aamet_notice_cat"><option value="">' . esc_html__('All Categories', 'aamet-blocks') . '</option>';
+    foreach ($cats as $k => $lbl) {
+        echo '<option value="' . esc_attr($k) . '"' . selected($cat, $k, false) . '>' . esc_html($lbl) . '</option>';
+    }
+    echo '</select>';
+    $demo = isset($_GET['aamet_notice_demo']) ? sanitize_text_field(wp_unslash($_GET['aamet_notice_demo'])) : '';
+    echo '<select name="aamet_notice_demo">';
+    echo '<option value="">' . esc_html__('All Items', 'aamet-blocks') . '</option>';
+    echo '<option value="1"' . selected($demo, '1', false) . '>' . esc_html__('DEMO only', 'aamet-blocks') . '</option>';
+    echo '<option value="0"' . selected($demo, '0', false) . '>' . esc_html__('Real only', 'aamet-blocks') . '</option>';
+    echo '</select>';
+});
+
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() || !$query->is_main_query() || $query->get('post_type') !== 'aamet_notice') return;
+    $mq = (array) $query->get('meta_query');
+    if (!empty($_GET['aamet_notice_cat'])) {
+        $cat = sanitize_key(wp_unslash($_GET['aamet_notice_cat']));
+        $allowed = ['events', 'releases', 'recruitment', 'admissions', 'tender', 'circulars'];
+        if (in_array($cat, $allowed, true)) {
+            $mq[] = ['key' => '_aamet_notice_cat', 'value' => $cat];
+        }
+    }
+    if (isset($_GET['aamet_notice_demo']) && $_GET['aamet_notice_demo'] !== '') {
+        $demo = sanitize_text_field(wp_unslash($_GET['aamet_notice_demo']));
+        if ($demo === '1') {
+            $mq[] = ['key' => '_aamet_demo', 'value' => '1'];
+        } elseif ($demo === '0') {
+            $mq[] = [
+                'relation' => 'OR',
+                ['key' => '_aamet_demo', 'compare' => 'NOT EXISTS'],
+                ['key' => '_aamet_demo', 'value' => '1', 'compare' => '!='],
+            ];
+        }
+    }
+    if (!empty($mq)) {
+        $query->set('meta_query', $mq);
+    }
+    if ($query->get('orderby') === 'aamet_date') {
+        $query->set('meta_key', '_aamet_notice_date');
+        $query->set('orderby', 'meta_value');
+    }
+});
+
+add_action('quick_edit_custom_box', function ($col, $post_type) {
+    if ($post_type !== 'aamet_notice' || $col !== 'aamet_cat') return;
+    wp_nonce_field('aamet_notice_qe_save', 'aamet_notice_qe_nonce');
+    ?>
+    <fieldset class="inline-edit-col-right">
+      <div class="inline-edit-col">
+        <label class="inline-edit-group">
+          <span class="title"><?php esc_html_e('Category', 'aamet-blocks'); ?></span>
+          <select name="_aamet_notice_cat">
+            <option value="events">Programmes &amp; Events</option>
+            <option value="releases">Learn-Swayam Releases</option>
+            <option value="recruitment">Recruitment</option>
+            <option value="admissions">Admissions</option>
+            <option value="tender">Tender</option>
+            <option value="circulars">Circulars &amp; News</option>
+          </select>
+        </label>
+        <label class="inline-edit-group">
+          <span class="title"><?php esc_html_e('Subcategory', 'aamet-blocks'); ?></span>
+          <select name="_aamet_notice_sub">
+            <option value="">— None —</option>
+            <option value="teaching">Teaching</option>
+            <option value="nonteaching">Non-Teaching</option>
+            <option value="audio">Audio</option>
+            <option value="video">Video</option>
+            <option value="module">Module</option>
+            <option value="notes">Notes</option>
+          </select>
+        </label>
+        <label class="inline-edit-group">
+          <input type="checkbox" name="_aamet_demo" value="1">
+          <span class="checkbox-title"><?php esc_html_e('DEMO item', 'aamet-blocks'); ?></span>
+        </label>
+      </div>
+    </fieldset>
+    <?php
+}, 10, 2);
+
+add_action('save_post_aamet_notice', function ($post_id) {
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!isset($_POST['aamet_notice_qe_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aamet_notice_qe_nonce'])), 'aamet_notice_qe_save')) return;
+    if (!current_user_can('edit_post', $post_id)) return;
+    if (isset($_POST['_aamet_notice_cat'])) {
+        $c = sanitize_key(wp_unslash($_POST['_aamet_notice_cat']));
+        if (in_array($c, ['events', 'releases', 'recruitment', 'admissions', 'tender', 'circulars'], true)) {
+            update_post_meta($post_id, '_aamet_notice_cat', $c);
+        }
+    }
+    if (isset($_POST['_aamet_notice_sub'])) {
+        $s = sanitize_key(wp_unslash($_POST['_aamet_notice_sub']));
+        if (in_array($s, ['', 'teaching', 'nonteaching', 'audio', 'video', 'module', 'notes'], true)) {
+            update_post_meta($post_id, '_aamet_notice_sub', $s);
+        }
+    }
+    update_post_meta($post_id, '_aamet_demo', !empty($_POST['_aamet_demo']) ? '1' : '0');
+});
+
+add_action('admin_footer-edit.php', function () {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->post_type !== 'aamet_notice') return;
+    ?>
+    <script>
+    jQuery(function($){
+      var orig = inlineEditPost.edit;
+      inlineEditPost.edit = function(id){
+        orig.apply(this, arguments);
+        var pid = typeof id === 'object' ? parseInt(this.getId(id), 10) : parseInt(id, 10);
+        if (!pid) return;
+        var row = $('#post-' + pid), editRow = $('#edit-' + pid);
+        var meta = row.find('.aamet-not-cat-val');
+        if (meta.length) {
+          editRow.find('select[name="_aamet_notice_cat"]').val(meta.data('cat') || 'events');
+          editRow.find('select[name="_aamet_notice_sub"]').val(meta.data('sub') || '');
+          editRow.find('input[name="_aamet_demo"]').prop('checked', String(meta.data('demo')) === '1');
+        }
+      };
+    });
+    </script>
+    <?php
 });
 
 add_action('quick_edit_custom_box', function ($col, $post_type) {
