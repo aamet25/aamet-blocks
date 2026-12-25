@@ -564,7 +564,7 @@ function aamet_sanitize_content_option($raw) {
             }
         }
         if (isset($dn['bank']) && is_array($dn['bank'])) {
-            foreach (['payee', 'name', 'number', 'ifsc', 'branch', 'address', 'micr', 'swift'] as $k) {
+            foreach (['payee', 'name', 'number', 'ifsc', 'branch', 'address', 'micr', 'swift', 'account_type'] as $k) {
                 if (isset($dn['bank'][$k])) {
                     $clean['donation']['bank'][$k] = trim(sanitize_text_field(wp_unslash($dn['bank'][$k])));
                 }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/bank-pay",
+  "version": "1.0.0",
+  "title": "AAMET Bank Transfer Payment",
+  "category": "aamet",
+  "description": "Bank transfer details with per-row and copy-all buttons, gift card, and green UTR confirmation form.",
+  "attributes": {
+    "tiers": {
+      "type": "string",
+      "default": "500,1000,2500,5000,10000"
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "editorScript": "file:./editor.js",
+  "viewScript": "file:./view.js"
+}

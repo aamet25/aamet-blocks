@@ -844,6 +844,10 @@ function aamet_render_admin_page() {
                         <label class="aamet-field-label">SWIFT Code</label>
                         <input type="text" name="aamet_content[donation][bank][swift]" value="<?php echo esc_attr($bk['swift']); ?>">
                     </div>
+                    <div>
+                        <label class="aamet-field-label">Account Type (optional — e.g. Current / Savings)</label>
+                        <input type="text" name="aamet_content[donation][bank][account_type]" value="<?php echo esc_attr($bk['account_type'] ?? ''); ?>">
+                    </div>
                 </div>
                 <div class="aamet-field-group">
                     <label class="aamet-field-label">UPI ID (VPA — leave blank while awaiting verification)</label>

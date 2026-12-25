@@ -1288,6 +1288,16 @@ a.acd-back,a.acd-crumb{text-decoration:none}
 .upi-sticky-bar{display:none}
 .upi-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy2);color:#fff;padding:10px 18px;border-radius:8px;font-size:.88rem;font-weight:600;z-index:99999}
 
+/* Bank transfer copy-rows (reuses .upi-* shell/card/confirm tokens) */
+.bk-rows{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 14px;background:var(--paper)}
+.bk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.bk-row:last-child{border-bottom:none}
+.bk-row-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bk-row-lbl{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.bk-row-val{font-size:.96rem;font-weight:700;color:var(--text-heading);word-break:break-word}
+.bk-copy-all{width:100%;justify-content:center;margin:0 0 12px}
+.bk-timing{margin:0 0 14px;font-size:.84rem;color:var(--text-muted);text-align:center}
+
 @media (max-width:900px){
   .upi-grid{grid-template-columns:1fr}
   .upi-gift-card{position:static}

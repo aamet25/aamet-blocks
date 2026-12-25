@@ -232,6 +232,123 @@ function aamet_upi_strings($lang = 'en') {
 }
 
 /**
+ * Verbatim EN/TA/HI strings for the Bank transfer page.
+ */
+function aamet_bank_strings($lang = 'en') {
+    $all = [
+        'en' => [
+            'title'        => 'Pay via Bank transfer',
+            'subline'      => 'NEFT · IMPS · RTGS · 80G receipt by email',
+            'leftHead'     => 'Transfer details',
+            'rPayee'       => 'Account name',
+            'rBank'        => 'Bank',
+            'rBranch'      => 'Branch',
+            'rAcctNo'      => 'Account number',
+            'rIfsc'        => 'IFSC',
+            'rType'        => 'Account type',
+            'copyAll'      => 'Copy all details',
+            'allCopied'    => 'All details copied',
+            'bkStep1'      => 'Copy details',
+            'bkStep2'      => 'Transfer from your bank app',
+            'bkStep3'      => 'Confirm with UTR',
+            'timing'       => 'IMPS is instant; NEFT and RTGS follow your bank\'s timings.',
+            'typeLabel'    => 'Transfer type (optional)',
+            'errBankUtr'   => 'Enter a valid UTR / reference (8–35 alphanumeric characters).',
+            'q1'           => 'How long does NEFT / IMPS / RTGS take?',
+            'a1'           => 'IMPS is usually instant. NEFT settles in bank batches; RTGS is for ₹2 lakh and above and settles in real time during bank hours.',
+            'q2'           => 'What if I forget the UTR / reference number?',
+            'a2'           => 'Find it in your bank app\'s transaction history or SMS/email alert; or contact the Trust with the date and amount and we will match it.',
+            'q3'           => 'Can I transfer from outside India?',
+            'a3'           => 'Foreign contributions must go to the Trust\'s designated FCRA account — please contact the Trust before transferring.',
+            'upiTitle'     => 'UPI payment',
+            'upiDesc'      => 'Scan QR or pay directly via GPay, PhonePe, Paytm or BHIM.',
+            'cardTitle'    => 'Card / Net banking',
+            'cardDesc'     => 'Pay securely using debit/credit card or net banking.',
+            'stickyCopy'   => 'Copy bank details',
+            'notifySuffix' => '· Bank',
+        ],
+        'ta' => [
+            'title'        => 'வங்கி பரிமாற்றம் வழி பணம்',
+            'subline'      => 'NEFT · IMPS · RTGS · 80G ரசீது மின்னஞ்சலில்',
+            'leftHead'     => 'பரிமாற்ற விவரங்கள்',
+            'rPayee'       => 'கணக்கு பெயர்',
+            'rBank'        => 'வங்கி',
+            'rBranch'      => 'கிளை',
+            'rAcctNo'      => 'கணக்கு எண்',
+            'rIfsc'        => 'IFSC',
+            'rType'        => 'கணக்கு வகை',
+            'copyAll'      => 'அனைத்து விவரங்களையும் நகலெடு',
+            'allCopied'    => 'அனைத்து விவரங்கள் நகலெடுக்கப்பட்டன',
+            'bkStep1'      => 'விவரங்களை நகலெடு',
+            'bkStep2'      => 'உங்கள் வங்கி செயலியில் பரிமாற்றம்',
+            'bkStep3'      => 'UTR மூலம் உறுதி',
+            'timing'       => 'IMPS உடனடி; NEFT மற்றும் RTGS உங்கள் வங்கி நேரங்களைப் பின்பற்றும்.',
+            'typeLabel'    => 'பரிமாற்ற வகை (விருப்பம்)',
+            'errBankUtr'   => 'சரியான UTR / குறிப்பு எண்ணை (8–35 எழுத்து/எண்கள்) உள்ளிடவும்.',
+            'q1'           => 'NEFT / IMPS / RTGS எவ்வளவு நேரம் எடுக்கும்?',
+            'a1'           => 'IMPS பொதுவாக உடனடி. NEFT வங்கி தொகுப்புகளில் சேரும்; RTGS ₹2 லட்சம் மற்றும் அதற்கு மேல், வங்கி நேரத்தில் உடனடி.',
+            'q2'           => 'UTR / குறிப்பு எண் மறந்துவிட்டால்?',
+            'a2'           => 'உங்கள் வங்கி செயலியின் வரலாறு அல்லது SMS/மின்னஞ்சலில் காணலாம்; அல்லது தேதி மற்றும் தொகையுடன் அறக்கட்டளையைத் தொடர்பு கொள்ளவும்.',
+            'q3'           => 'இந்தியாவிற்கு வெளியிலிருந்து பரிமாற்றலாமா?',
+            'a3'           => 'வெளிநாட்டு பங்களிப்புகள் அறக்கட்டளையின் FCRA கணக்கிற்கே செல்ல வேண்டும் — பரிமாற்றும் முன் அறக்கட்டளையைத் தொடர்பு கொள்ளவும்.',
+            'upiTitle'     => 'UPI வழி பணம்',
+            'upiDesc'      => 'QR ஸ்கேன் அல்லது GPay, PhonePe, Paytm, BHIM வழியாக.',
+            'cardTitle'    => 'அட்டை / நெட் வங்கி',
+            'cardDesc'     => 'டெபிட்/கிரெடிட் அட்டை அல்லது நெட் வங்கி வழியாக.',
+            'stickyCopy'   => 'வங்கி விவரங்களை நகலெடு',
+            'notifySuffix' => '· வங்கி',
+        ],
+        'hi' => [
+            'title'        => 'बैंक ट्रांसफर से भुगतान',
+            'subline'      => 'NEFT · IMPS · RTGS · 80G रसीद ईमेल से',
+            'leftHead'     => 'ट्रांसफर विवरण',
+            'rPayee'       => 'खाता नाम',
+            'rBank'        => 'बैंक',
+            'rBranch'      => 'शाखा',
+            'rAcctNo'      => 'खाता संख्या',
+            'rIfsc'        => 'IFSC',
+            'rType'        => 'खाता प्रकार',
+            'copyAll'      => 'सभी विवरण कॉपी करें',
+            'allCopied'    => 'सभी विवरण कॉपी हो गए',
+            'bkStep1'      => 'विवरण कॉपी करें',
+            'bkStep2'      => 'अपने बैंक ऐप से ट्रांसफर करें',
+            'bkStep3'      => 'UTR से पुष्टि',
+            'timing'       => 'IMPS तुरंत; NEFT और RTGS आपके बैंक के समयानुसार।',
+            'typeLabel'    => 'ट्रांसफर प्रकार (वैकल्पिक)',
+            'errBankUtr'   => 'सही UTR / संदर्भ संख्या (8–35 अक्षर/अंक) दर्ज करें।',
+            'q1'           => 'NEFT / IMPS / RTGS में कितना समय लगता है?',
+            'a1'           => 'IMPS आमतौर पर तुरंत। NEFT बैंक बैचों में निपटता है; RTGS ₹2 लाख व अधिक हेतु, बैंक समय में रीयल-टाइम।',
+            'q2'           => 'UTR / संदर्भ संख्या भूल गए तो?',
+            'a2'           => 'अपने बैंक ऐप के इतिहास या SMS/ईमेल अलर्ट में देखें; या तिथि व राशि सहित ट्रस्ट से संपर्क करें।',
+            'q3'           => 'क्या मैं भारत के बाहर से ट्रांसफर कर सकता हूँ?',
+            'a3'           => 'विदेशी योगदान ट्रस्ट के निर्दिष्ट FCRA खाते में ही जाने चाहिए — ट्रांसफर से पहले ट्रस्ट से संपर्क करें।',
+            'upiTitle'     => 'UPI भुगतान',
+            'upiDesc'      => 'QR स्कैन या GPay, PhonePe, Paytm, BHIM से भुगतान।',
+            'cardTitle'    => 'कार्ड / नेट बैंकिंग',
+            'cardDesc'     => 'डेबिट/क्रेडिट कार्ड या नेट बैंकिंग द्वारा भुगतान।',
+            'stickyCopy'   => 'बैंक विवरण कॉपी करें',
+            'notifySuffix' => '· बैंक',
+        ],
+    ];
+    return $all[$lang] ?? $all['en'];
+}
+
+/**
+ * Format receipt method label (e.g. "Bank transfer (IMPS)" or "UPI").
+ */
+function aamet_donation_method_label($pid) {
+    $m  = (string) (get_post_meta($pid, '_aamet_dn_method', true) ?: 'upi');
+    $tt = (string) get_post_meta($pid, '_aamet_dn_transfer_type', true);
+    if ($m === 'bank') {
+        return 'Bank transfer' . ($tt !== '' ? " ({$tt})" : '');
+    }
+    if ($m === 'card') {
+        return 'Card / Net banking';
+    }
+    return 'UPI';
+}
+
+/**
  * Format integer amount in Indian grouping (e.g. 125000 -> 1,25,000).
  */
 function aamet_fmt_inr_plain($n) {
@@ -369,8 +486,12 @@ function aamet_handle_donation_post() {
     if (!in_array($method, ['upi', 'bank', 'card'], true)) {
         $method = 'upi';
     }
-    $utr      = isset($_POST['utr']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['utr'])))) : '';
-    $pay_date = isset($_POST['pay_date']) ? trim(sanitize_text_field(wp_unslash($_POST['pay_date']))) : '';
+    $utr           = isset($_POST['utr']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['utr'])))) : '';
+    $transfer_type = isset($_POST['transfer_type']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['transfer_type'])))) : '';
+    if (!in_array($transfer_type, ['', 'NEFT', 'IMPS', 'RTGS'], true)) {
+        $transfer_type = '';
+    }
+    $pay_date      = isset($_POST['pay_date']) ? trim(sanitize_text_field(wp_unslash($_POST['pay_date']))) : '';
     $lang     = isset($_POST['lang']) ? sanitize_key(wp_unslash($_POST['lang'])) : 'en';
     if (!in_array($lang, ['en', 'ta', 'hi'], true)) {
         $lang = 'en';
@@ -396,8 +517,10 @@ function aamet_handle_donation_post() {
     if ($pan !== '' && !preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/', $pan)) {
         wp_send_json_error(['message' => $str['errPan'], 'field' => 'pan'], 400);
     }
-    if (!preg_match('/^[A-Za-z0-9]{12,22}$/', $utr)) {
-        wp_send_json_error(['message' => $str['errUtr'], 'field' => 'utr'], 400);
+    $utr_re = ($method === 'bank') ? '/^[A-Za-z0-9]{8,35}$/' : '/^[A-Za-z0-9]{12,22}$/';
+    if (!preg_match($utr_re, $utr)) {
+        $b_str = ($method === 'bank') ? aamet_bank_strings($lang) : [];
+        wp_send_json_error(['message' => $b_str['errBankUtr'] ?? $str['errUtr'], 'field' => 'utr'], 400);
     }
     if ($pay_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $pay_date)) {
         $pay_date = '';
@@ -431,6 +554,7 @@ function aamet_handle_donation_post() {
     update_post_meta($pid, '_aamet_dn_verified_at', '');
     update_post_meta($pid, '_aamet_dn_verified_by', '');
     update_post_meta($pid, '_aamet_dn_method', $method);
+    update_post_meta($pid, '_aamet_dn_transfer_type', $transfer_type);
     update_post_meta($pid, '_aamet_dn_utr', $utr);
     update_post_meta($pid, '_aamet_dn_pay_date', $pay_date);
     update_post_meta($pid, '_aamet_dn_lang', $lang);
@@ -447,13 +571,14 @@ function aamet_handle_donation_post() {
     if ($cc && $cc !== $to) {
         $trust_headers[] = 'Cc: ' . $cc;
     }
-    $trust_subj = "New donation confirmation — ₹{$amt_fmt} ({$utr})";
+    $bk_suffix  = ($method === 'bank') ? ' ' . (aamet_bank_strings($lang)['notifySuffix'] ?? '· Bank') : '';
+    $trust_subj = "New donation confirmation — ₹{$amt_fmt} ({$utr}){$bk_suffix}";
     $trust_body = implode("\n", [
         'New donation confirmation received on the website:',
         '',
         'Donor: ' . $name . ($anon === '1' ? ' (Anonymous on public lists)' : ''),
         "Selected ₹{$sel_fmt} · Declared paid ₹{$amt_fmt}",
-        'Method: ' . strtoupper($method),
+        'Method: ' . strtoupper($method) . ($transfer_type !== '' ? " ({$transfer_type})" : ''),
         'UTR / Ref: ' . $utr,
         'Payment Date: ' . ($pay_date ?: '(not provided)'),
         'Email: ' . $email,
@@ -533,7 +658,12 @@ add_action('manage_aamet_donation_posts_custom_column', function ($col, $post_id
             echo '<br><small style="color:#646970">selected ₹' . esc_html(aamet_fmt_inr_plain($sel)) . '</small>';
         }
     } elseif ($col === 'aamet_dn_meth') {
-        echo '<code>' . esc_html(strtoupper((string) get_post_meta($post_id, '_aamet_dn_method', true) ?: 'UPI')) . '</code>';
+        $m  = strtoupper((string) (get_post_meta($post_id, '_aamet_dn_method', true) ?: 'UPI'));
+        $tt = (string) get_post_meta($post_id, '_aamet_dn_transfer_type', true);
+        echo '<code>' . esc_html($m) . '</code>';
+        if ($tt !== '') {
+            echo ' <small style="color:#475569;font-weight:600">' . esc_html($tt) . '</small>';
+        }
     } elseif ($col === 'aamet_dn_utr') {
         echo '<code>' . esc_html((string) get_post_meta($post_id, '_aamet_dn_utr', true)) . '</code>';
     } elseif ($col === 'aamet_dn_stat') {
@@ -639,7 +769,7 @@ add_action('admin_post_aamet_donations_csv', function () {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="aamet-donations-' . wp_date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['ID', 'Received', 'Name', 'Email', 'Mobile', 'PAN', 'Anonymous', 'Selected Amount', 'Paid Amount', 'Verified Amount', 'Verified At', 'Verified By', 'Method', 'UTR', 'Payment Date', 'Lang', 'Status', 'Receipt No', 'Voided Receipts', 'Notes']);
+    fputcsv($out, ['ID', 'Received', 'Name', 'Email', 'Mobile', 'PAN', 'Anonymous', 'Selected Amount', 'Paid Amount', 'Verified Amount', 'Verified At', 'Verified By', 'Method', 'Transfer Type', 'UTR', 'Payment Date', 'Lang', 'Status', 'Receipt No', 'Voided Receipts', 'Notes']);
     foreach ($posts as $p) {
         $paid_csv = get_post_meta($p->ID, '_aamet_dn_paid_amount', true) ?: get_post_meta($p->ID, '_aamet_dn_amount', true);
         $voids    = get_post_meta($p->ID, '_aamet_dn_voided_receipts', true);
@@ -658,6 +788,7 @@ add_action('admin_post_aamet_donations_csv', function () {
             get_post_meta($p->ID, '_aamet_dn_verified_at', true),
             get_post_meta($p->ID, '_aamet_dn_verified_by', true),
             get_post_meta($p->ID, '_aamet_dn_method', true),
+            get_post_meta($p->ID, '_aamet_dn_transfer_type', true),
             get_post_meta($p->ID, '_aamet_dn_utr', true),
             get_post_meta($p->ID, '_aamet_dn_pay_date', true),
             get_post_meta($p->ID, '_aamet_dn_lang', true),
@@ -742,7 +873,7 @@ function aamet_render_donation_metabox($post) {
         <strong>Declared paid:</strong> ₹<?php echo esc_html(aamet_fmt_inr_plain($paid_amt)); ?> &nbsp;·&nbsp;
         <strong>Verified:</strong> <?php echo $ver_amt > 0 ? '₹' . esc_html(aamet_fmt_inr_plain($ver_amt)) . ($ver_at ? ' <small style="color:#646970">(' . esc_html($ver_at . ($ver_by ? ' by ' . $ver_by : '')) . ')</small>' : '') : '<em style="color:#b45309">Pending verification</em>'; ?>
       </td></tr>
-      <tr><th>Method</th><td><code><?php echo esc_html(strtoupper($method)); ?></code></td></tr>
+      <tr><th>Method</th><td><code><?php echo esc_html(strtoupper($method)); ?></code><?php $tt_d = (string) get_post_meta($pid, '_aamet_dn_transfer_type', true); if ($tt_d !== '') echo ' · <strong>' . esc_html($tt_d) . '</strong>'; ?></td></tr>
       <tr><th>UTR / Payment Date</th><td><code><?php echo esc_html($utr); ?></code> &nbsp;·&nbsp; <?php echo esc_html($pay_date ?: '(not provided)'); ?></td></tr>
       <tr><th>Language</th><td><code><?php echo esc_html(strtoupper($lang)); ?></code></td></tr>
       <tr>
@@ -909,7 +1040,7 @@ function aamet_void_and_reissue_receipt($pid, $reason = 'Amount correction') {
         'mobile'        => (string) get_post_meta($pid, '_aamet_dn_mobile', true),
         'pan'           => (string) get_post_meta($pid, '_aamet_dn_pan', true),
         'amount'        => $ver_amt,
-        'method'        => (string) get_post_meta($pid, '_aamet_dn_method', true),
+        'method'        => aamet_donation_method_label($pid),
         'utr'           => (string) get_post_meta($pid, '_aamet_dn_utr', true),
         'pay_date'      => (string) get_post_meta($pid, '_aamet_dn_pay_date', true),
         'trust_address' => (string) ($ct['address_en'] ?? 'Lawspet, Puducherry, India  |  aametngopy.org.in'),
@@ -1023,7 +1154,7 @@ add_action('admin_post_aamet_donation_action', function () {
                     'mobile'        => (string) get_post_meta($pid, '_aamet_dn_mobile', true),
                     'pan'           => (string) get_post_meta($pid, '_aamet_dn_pan', true),
                     'amount'        => $ver_amt,
-                    'method'        => (string) get_post_meta($pid, '_aamet_dn_method', true),
+                    'method'        => aamet_donation_method_label($pid),
                     'utr'           => (string) get_post_meta($pid, '_aamet_dn_utr', true),
                     'pay_date'      => (string) get_post_meta($pid, '_aamet_dn_pay_date', true),
                     'trust_address' => (string) ($ct['address_en'] ?? 'Lawspet, Puducherry, India  |  aametngopy.org.in'),
