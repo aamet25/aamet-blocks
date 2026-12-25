@@ -334,6 +334,117 @@ function aamet_bank_strings($lang = 'en') {
 }
 
 /**
+ * Verbatim EN/TA/HI strings for the Card / Net banking secure-link page.
+ */
+function aamet_card_strings($lang = 'en') {
+    $all = [
+        'en' => [
+            'title'       => 'Pay via Card / Net banking',
+            'subline'     => 'Secure payment link by email · 80G receipt after verification',
+            'leftHead'    => 'How card payment works',
+            'cdStep1'     => 'Choose amount & details',
+            'cdStep2'     => 'We email a secure link',
+            'cdStep3'     => 'Pay & receive 80G receipt',
+            'safety'      => 'Your card details never touch this website — payment happens on our payment partner\'s bank-grade secure page.',
+            'chips'       => 'Cards · RuPay · Net banking',
+            'timing'      => 'The link arrives within 1 working day. For instant giving, use',
+            'panelHead'   => 'Request secure payment link',
+            'amountLabel' => 'Amount (₹)',
+            'reqBtn'      => 'Request payment link',
+            'cdSuccess'   => 'Request received — your secure payment link will arrive by email within 1 working day. Your 80G receipt follows after the Trust verifies the payment.',
+            'cdAckSubj'   => 'We received your card payment request',
+            'cdNotifyTpl' => 'Card payment link requested — ₹{sel} · {name}',
+            'linkLabel'   => 'Payment link URL',
+            'sendLinkBtn' => 'Send payment link',
+            'linkSubjTpl' => 'Your secure payment link — ₹{amt}',
+            'linkLineTpl' => 'Pay exactly ₹{amt} on the secure page, then keep the reference number for your records.',
+            'stLinkReq'   => 'Link requested',
+            'stLinkSent'  => 'Link sent',
+            'q1'          => 'Is my card data safe?',
+            'a1'          => 'Yes — this website never collects card numbers, CVV or OTP. Payment happens on the payment partner\'s secure page.',
+            'q2'          => 'When will my link arrive?',
+            'a2'          => 'Within 1 working day by email; check spam too. Need it faster? Use UPI or Bank transfer.',
+            'q3'          => 'What if the link fails or expires?',
+            'a3'          => 'Reply to the link email or contact the Trust — we will reissue it. Your request stays in our records.',
+            'upiTitle'    => 'UPI payment',
+            'upiDesc'     => 'Scan QR or pay directly via GPay, PhonePe, Paytm or BHIM.',
+            'bankTitle'   => 'Bank transfer',
+            'bankDesc'    => 'NEFT / RTGS / IMPS to the Trust bank account.',
+            'stickyReq'   => 'Request link',
+        ],
+        'ta' => [
+            'title'       => 'அட்டை / நெட் வங்கி வழி பணம்',
+            'subline'     => 'மின்னஞ்சலில் பாதுகாப்பான கட்டண இணைப்பு · சரிபார்ப்புக்குப் பின் 80G ரசீது',
+            'leftHead'    => 'அட்டை கட்டணம் எப்படி',
+            'cdStep1'     => 'தொகை மற்றும் விவரங்கள்',
+            'cdStep2'     => 'பாதுகாப்பான இணைப்பு மின்னஞ்சலில்',
+            'cdStep3'     => 'செலுத்தி 80G ரசீது பெறுங்கள்',
+            'safety'      => 'உங்கள் அட்டை விவரங்கள் இந்த இணையதளத்தைத் தொடுவதில்லை — கட்டணம் எங்கள் கட்டண கூட்டாளரின் வங்கி-தர பாதுகாப்பான பக்கத்தில் நடக்கும்.',
+            'chips'       => 'அட்டைகள் · RuPay · நெட் வங்கி',
+            'timing'      => 'இணைப்பு 1 வேலை நாளில் வரும். உடனடி நன்கொடைக்கு',
+            'panelHead'   => 'பாதுகாப்பான கட்டண இணைப்பைக் கோருங்கள்',
+            'amountLabel' => 'தொகை (₹)',
+            'reqBtn'      => 'கட்டண இணைப்பைக் கோரு',
+            'cdSuccess'   => 'கோரிக்கை பெறப்பட்டது — பாதுகாப்பான கட்டண இணைப்பு 1 வேலை நாளில் மின்னஞ்சலில் வரும். அறக்கட்டளை சரிபார்த்த பின் 80G ரசீது வரும்.',
+            'cdAckSubj'   => 'உங்கள் அட்டை கட்டண கோரிக்கை கிடைத்தது',
+            'cdNotifyTpl' => 'அட்டை கட்டண இணைப்பு கோரிக்கை — ₹{sel} · {name}',
+            'linkLabel'   => 'கட்டண இணைப்பு URL',
+            'sendLinkBtn' => 'கட்டண இணைப்பை அனுப்பு',
+            'linkSubjTpl' => 'உங்கள் பாதுகாப்பான கட்டண இணைப்பு — ₹{amt}',
+            'linkLineTpl' => 'பாதுகாப்பான பக்கத்தில் சரியாக ₹{amt} செலுத்தவும்; குறிப்பு எண்ணை வைத்திருக்கவும்.',
+            'stLinkReq'   => 'இணைப்பு கோரப்பட்டது',
+            'stLinkSent'  => 'இணைப்பு அனுப்பப்பட்டது',
+            'q1'          => 'என் அட்டை தரவு பாதுகாப்பானதா?',
+            'a1'          => 'ஆம் — இந்த இணையதளம் அட்டை எண், CVV, OTP சேகரிப்பதில்லை. கட்டணம் கூட்டாளரின் பாதுகாப்பான பக்கத்தில்.',
+            'q2'          => 'இணைப்பு எப்போது வரும்?',
+            'a2'          => '1 வேலை நாளில் மின்னஞ்சலில்; ஸ்பேமையும் பார்க்கவும். விரைவாக வேண்டுமா? UPI அல்லது வங்கி பரிமாற்றம்.',
+            'q3'          => 'இணைப்பு தோல்வி அல்லது காலாவதி ஆனால்?',
+            'a3'          => 'இணைப்பு மின்னஞ்சலுக்கு பதிலளிக்கவும் அல்லது அறக்கட்டளையைத் தொடர்பு கொள்ளவும் — மீண்டும் வழங்குவோம்.',
+            'upiTitle'    => 'UPI வழி பணம்',
+            'upiDesc'     => 'QR ஸ்கேன் அல்லது GPay, PhonePe, Paytm, BHIM வழியாக.',
+            'bankTitle'   => 'வங்கி பரிமாற்றம்',
+            'bankDesc'    => 'அறக்கட்டளை வங்கி கணக்கிற்கு NEFT / RTGS / IMPS.',
+            'stickyReq'   => 'இணைப்பைக் கோரு',
+        ],
+        'hi' => [
+            'title'       => 'कार्ड / नेट बैंकिंग से भुगतान',
+            'subline'     => 'ईमेल से सुरक्षित भुगतान लिंक · सत्यापन के बाद 80G रसीद',
+            'leftHead'    => 'कार्ड भुगतान कैसे होता है',
+            'cdStep1'     => 'राशि व विवरण चुनें',
+            'cdStep2'     => 'हम सुरक्षित लिंक ईमेल करते हैं',
+            'cdStep3'     => 'भुगतान करें व 80G रसीद पाएँ',
+            'safety'      => 'आपके कार्ड विवरण इस वेबसाइट पर नहीं आते — भुगतान हमारे भुगतान साझेदार के बैंक-ग्रेड सुरक्षित पृष्ठ पर होता है।',
+            'chips'       => 'कार्ड · RuPay · नेट बैंकिंग',
+            'timing'      => 'लिंक 1 कार्य दिवस में आता है। तुरंत दान हेतु',
+            'panelHead'   => 'सुरक्षित भुगतान लिंक का अनुरोध करें',
+            'amountLabel' => 'राशि (₹)',
+            'reqBtn'      => 'भुगतान लिंक का अनुरोध करें',
+            'cdSuccess'   => 'अनुरोध प्राप्त — सुरक्षित भुगतान लिंक 1 कार्य दिवस में ईमेल से आएगा। ट्रस्ट सत्यापन के बाद 80G रसीद मिलेगी।',
+            'cdAckSubj'   => 'आपका कार्ड भुगतान अनुरोध प्राप्त हुआ',
+            'cdNotifyTpl' => 'कार्ड भुगतान लिंक अनुरोध — ₹{sel} · {name}',
+            'linkLabel'   => 'भुगतान लिंक URL',
+            'sendLinkBtn' => 'भुगतान लिंक भेजें',
+            'linkSubjTpl' => 'आपका सुरक्षित भुगतान लिंक — ₹{amt}',
+            'linkLineTpl' => 'सुरक्षित पृष्ठ पर ठीक ₹{amt} भुगतान करें; संदर्भ संख्या अपने पास रखें।',
+            'stLinkReq'   => 'लिंक अनुरोधित',
+            'stLinkSent'  => 'लिंक भेजा गया',
+            'q1'          => 'क्या मेरा कार्ड डेटा सुरक्षित है?',
+            'a1'          => 'हाँ — यह वेबसाइट कार्ड नंबर, CVV या OTP नहीं लेती। भुगतान साझेदार के सुरक्षित पृष्ठ पर होता है।',
+            'q2'          => 'लिंक कब आएगा?',
+            'a2'          => '1 कार्य दिवस में ईमेल से; स्पैम भी देखें। जल्दी चाहिए? UPI या बैंक ट्रांसफर।',
+            'q3'          => 'लिंक विफल या समाप्त हो जाए तो?',
+            'a3'          => 'लिंक ईमेल का उत्तर दें या ट्रस्ट से संपर्क करें — हम पुनः जारी करेंगे।',
+            'upiTitle'    => 'UPI भुगतान',
+            'upiDesc'     => 'QR स्कैन या GPay, PhonePe, Paytm, BHIM से भुगतान।',
+            'bankTitle'   => 'बैंक ट्रांसफर',
+            'bankDesc'    => 'ट्रस्ट बैंक खाते में NEFT / RTGS / IMPS।',
+            'stickyReq'   => 'लिंक अनुरोध',
+        ],
+    ];
+    return $all[$lang] ?? $all['en'];
+}
+
+/**
  * Format receipt method label (e.g. "Bank transfer (IMPS)" or "UPI").
  */
 function aamet_donation_method_label($pid) {
@@ -343,7 +454,7 @@ function aamet_donation_method_label($pid) {
         return 'Bank transfer' . ($tt !== '' ? " ({$tt})" : '');
     }
     if ($m === 'card') {
-        return 'Card / Net banking';
+        return 'Card / Net banking (secure link)';
     }
     return 'UPI';
 }
@@ -403,8 +514,11 @@ function aamet_count_new_donations() {
         'post_type'      => 'aamet_donation',
         'post_status'    => 'private',
         'posts_per_page' => -1,
-        'meta_key'       => '_aamet_dn_status',
-        'meta_value'     => 'new',
+        'meta_query'     => [[
+            'key'     => '_aamet_dn_status',
+            'value'   => ['new', 'link_requested'],
+            'compare' => 'IN',
+        ]],
         'fields'         => 'ids',
         'no_found_rows'  => true,
     ]);
@@ -499,7 +613,13 @@ function aamet_handle_donation_post() {
 
     $str = aamet_upi_strings($lang);
 
-    if ($amount < 1) {
+    $is_card = ($method === 'card');
+    if ($is_card) {
+        $paid_amt = 0;
+        $amount   = $sel_amt;
+    }
+
+    if ($is_card ? ($sel_amt < 1) : ($amount < 1)) {
         wp_send_json_error(['message' => $str['errAmt'], 'field' => 'amount'], 400);
     }
     if ($name === '') {
@@ -517,10 +637,12 @@ function aamet_handle_donation_post() {
     if ($pan !== '' && !preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]$/', $pan)) {
         wp_send_json_error(['message' => $str['errPan'], 'field' => 'pan'], 400);
     }
-    $utr_re = ($method === 'bank') ? '/^[A-Za-z0-9]{8,35}$/' : '/^[A-Za-z0-9]{12,22}$/';
-    if (!preg_match($utr_re, $utr)) {
-        $b_str = ($method === 'bank') ? aamet_bank_strings($lang) : [];
-        wp_send_json_error(['message' => $b_str['errBankUtr'] ?? $str['errUtr'], 'field' => 'utr'], 400);
+    if (!$is_card) {
+        $utr_re = ($method === 'bank') ? '/^[A-Za-z0-9]{8,35}$/' : '/^[A-Za-z0-9]{12,22}$/';
+        if (!preg_match($utr_re, $utr)) {
+            $b_str = ($method === 'bank') ? aamet_bank_strings($lang) : [];
+            wp_send_json_error(['message' => $b_str['errBankUtr'] ?? $str['errUtr'], 'field' => 'utr'], 400);
+        }
     }
     if ($pay_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $pay_date)) {
         $pay_date = '';
@@ -558,10 +680,13 @@ function aamet_handle_donation_post() {
     update_post_meta($pid, '_aamet_dn_utr', $utr);
     update_post_meta($pid, '_aamet_dn_pay_date', $pay_date);
     update_post_meta($pid, '_aamet_dn_lang', $lang);
-    update_post_meta($pid, '_aamet_dn_status', 'new');
+    $init_status = $is_card ? 'link_requested' : 'new';
+    update_post_meta($pid, '_aamet_dn_status', $init_status);
     update_post_meta($pid, '_aamet_dn_notes', '');
     update_post_meta($pid, '_aamet_dn_receipt_id', '0');
     update_post_meta($pid, '_aamet_dn_receipt_no', '');
+    update_post_meta($pid, '_aamet_dn_link_url', '');
+    update_post_meta($pid, '_aamet_dn_link_sent_at', '');
 
     // Trust notification email (both Trust emails)
     $ct = function_exists('aamet_get_contact') ? aamet_get_contact() : [];
@@ -571,15 +696,18 @@ function aamet_handle_donation_post() {
     if ($cc && $cc !== $to) {
         $trust_headers[] = 'Cc: ' . $cc;
     }
+    $c_str = $is_card ? aamet_card_strings($lang) : [];
     $bk_suffix  = ($method === 'bank') ? ' ' . (aamet_bank_strings($lang)['notifySuffix'] ?? '· Bank') : '';
-    $trust_subj = "New donation confirmation — ₹{$amt_fmt} ({$utr}){$bk_suffix}";
+    $trust_subj = $is_card
+        ? str_replace(['{sel}', '{name}'], [$sel_fmt, $name], $c_str['cdNotifyTpl'])
+        : "New donation confirmation — ₹{$amt_fmt} ({$utr}){$bk_suffix}";
     $trust_body = implode("\n", [
-        'New donation confirmation received on the website:',
+        $is_card ? 'New card / net banking payment link request received:' : 'New donation confirmation received on the website:',
         '',
         'Donor: ' . $name . ($anon === '1' ? ' (Anonymous on public lists)' : ''),
-        "Selected ₹{$sel_fmt} · Declared paid ₹{$amt_fmt}",
+        $is_card ? "Requested amount: ₹{$sel_fmt}" : "Selected ₹{$sel_fmt} · Declared paid ₹{$amt_fmt}",
         'Method: ' . strtoupper($method) . ($transfer_type !== '' ? " ({$transfer_type})" : ''),
-        'UTR / Ref: ' . $utr,
+        'UTR / Ref: ' . ($utr ?: '(pending payment)'),
         'Payment Date: ' . ($pay_date ?: '(not provided)'),
         'Email: ' . $email,
         'Mobile: ' . $d,
@@ -587,27 +715,36 @@ function aamet_handle_donation_post() {
         'Language: ' . strtoupper($lang),
         'Received: ' . $now_str,
         '',
-        'Review & issue 80G receipt: ' . admin_url('post.php?post=' . $pid . '&action=edit'),
+        'Review in WordPress Admin: ' . admin_url('post.php?post=' . $pid . '&action=edit'),
     ]);
     $mailed = $to ? (bool) wp_mail($to, $trust_subj, $trust_body, $trust_headers) : false;
 
     // Donor acknowledgement email in submission language
+    $ack_subj = $is_card ? $c_str['cdAckSubj'] : $str['ackSubject'];
+    $ack_msg  = $is_card ? $c_str['cdSuccess'] : $str['success'];
     $ack_body = implode("\n", [
-        $str['success'],
+        $ack_msg,
         '',
-        $str['yourGift'] . ': ₹' . $amt_fmt,
-        $str['utr'] . ': ' . $utr,
+        $str['yourGift'] . ': ₹' . ($is_card ? $sel_fmt : $amt_fmt),
+        ($is_card ? '' : ($str['utr'] . ': ' . $utr)),
         '',
         'Arutguru Acchuthadasar Musical & Educational Trust',
         'https://aametngopy.org.in',
     ]);
-    $ack_mailed = (bool) wp_mail($email, $str['ackSubject'], $ack_body, ['Content-Type: text/plain; charset=UTF-8']);
+    $ack_mailed = (bool) wp_mail($email, $ack_subj, $ack_body, ['Content-Type: text/plain; charset=UTF-8']);
+
+    // Support non-JS standard POST form submission on Card page
+    if ($is_card && empty($_POST['aamet_ajax'])) {
+        $ref = wp_get_referer() ?: home_url('/donate/card/');
+        wp_safe_redirect(add_query_arg('card_sent', '1', $ref));
+        exit;
+    }
 
     wp_send_json_success([
         'id'         => $pid,
         'mailed'     => $mailed,
         'ack_mailed' => $ack_mailed,
-        'message'    => $str['success'],
+        'message'    => $ack_msg,
         'smtp_note'  => (!$mailed || !$ack_mailed) ? $str['smtpNote'] : '',
     ]);
 }
@@ -639,9 +776,11 @@ add_filter('manage_edit-aamet_donation_sortable_columns', function ($cols) {
 
 function aamet_donation_status_badge($st) {
     $map = [
-        'new'          => ['New', '#dbeafe', '#1e40af'],
-        'verified'     => ['Verified', '#fef3c7', '#92400e'],
-        'receipt_sent' => ['Receipt sent', '#dcfce7', '#166534'],
+        'new'            => ['New', '#dbeafe', '#1e40af'],
+        'link_requested' => ['Link requested', '#f3e8ff', '#6b21a8'],
+        'link_sent'      => ['Link sent', '#e0f2fe', '#075985'],
+        'verified'       => ['Verified', '#fef3c7', '#92400e'],
+        'receipt_sent'   => ['Receipt sent', '#dcfce7', '#166534'],
     ];
     $info = $map[$st] ?? $map['new'];
     return '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:' . $info[1] . ';color:' . $info[2] . '">' . esc_html($info[0]) . '</span>';
@@ -680,6 +819,8 @@ add_action('restrict_manage_posts', function ($post_type) {
     echo '<select name="aamet_dn_status">';
     echo '<option value="">' . esc_html__('All Statuses', 'aamet-blocks') . '</option>';
     echo '<option value="new"' . selected($st, 'new', false) . '>' . esc_html__('New', 'aamet-blocks') . '</option>';
+    echo '<option value="link_requested"' . selected($st, 'link_requested', false) . '>' . esc_html__('Link requested', 'aamet-blocks') . '</option>';
+    echo '<option value="link_sent"' . selected($st, 'link_sent', false) . '>' . esc_html__('Link sent', 'aamet-blocks') . '</option>';
     echo '<option value="verified"' . selected($st, 'verified', false) . '>' . esc_html__('Verified', 'aamet-blocks') . '</option>';
     echo '<option value="receipt_sent"' . selected($st, 'receipt_sent', false) . '>' . esc_html__('Receipt sent', 'aamet-blocks') . '</option>';
     echo '</select>';
@@ -698,7 +839,7 @@ add_action('pre_get_posts', function ($query) {
     $mq = (array) $query->get('meta_query');
     if (!empty($_GET['aamet_dn_status'])) {
         $st = sanitize_key(wp_unslash($_GET['aamet_dn_status']));
-        if (in_array($st, ['new', 'verified', 'receipt_sent'], true)) {
+        if (in_array($st, ['new', 'link_requested', 'link_sent', 'verified', 'receipt_sent'], true)) {
             $mq[] = ['key' => '_aamet_dn_status', 'value' => $st];
         }
     }
@@ -752,7 +893,7 @@ add_action('admin_post_aamet_donations_csv', function () {
     ];
     if (!empty($_GET['aamet_dn_status'])) {
         $st = sanitize_key(wp_unslash($_GET['aamet_dn_status']));
-        if (in_array($st, ['new', 'verified', 'receipt_sent'], true)) {
+        if (in_array($st, ['new', 'link_requested', 'link_sent', 'verified', 'receipt_sent'], true)) {
             $args['meta_query'] = [['key' => '_aamet_dn_status', 'value' => $st]];
         }
     }
@@ -769,7 +910,7 @@ add_action('admin_post_aamet_donations_csv', function () {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="aamet-donations-' . wp_date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['ID', 'Received', 'Name', 'Email', 'Mobile', 'PAN', 'Anonymous', 'Selected Amount', 'Paid Amount', 'Verified Amount', 'Verified At', 'Verified By', 'Method', 'Transfer Type', 'UTR', 'Payment Date', 'Lang', 'Status', 'Receipt No', 'Voided Receipts', 'Notes']);
+    fputcsv($out, ['ID', 'Received', 'Name', 'Email', 'Mobile', 'PAN', 'Anonymous', 'Selected Amount', 'Paid Amount', 'Verified Amount', 'Verified At', 'Verified By', 'Method', 'Transfer Type', 'UTR', 'Payment Date', 'Link URL', 'Link Sent At', 'Lang', 'Status', 'Receipt No', 'Voided Receipts', 'Notes']);
     foreach ($posts as $p) {
         $paid_csv = get_post_meta($p->ID, '_aamet_dn_paid_amount', true) ?: get_post_meta($p->ID, '_aamet_dn_amount', true);
         $voids    = get_post_meta($p->ID, '_aamet_dn_voided_receipts', true);
@@ -791,6 +932,8 @@ add_action('admin_post_aamet_donations_csv', function () {
             get_post_meta($p->ID, '_aamet_dn_transfer_type', true),
             get_post_meta($p->ID, '_aamet_dn_utr', true),
             get_post_meta($p->ID, '_aamet_dn_pay_date', true),
+            get_post_meta($p->ID, '_aamet_dn_link_url', true),
+            get_post_meta($p->ID, '_aamet_dn_link_sent_at', true),
             get_post_meta($p->ID, '_aamet_dn_lang', true),
             get_post_meta($p->ID, '_aamet_dn_status', true),
             get_post_meta($p->ID, '_aamet_dn_receipt_no', true),
@@ -874,13 +1017,30 @@ function aamet_render_donation_metabox($post) {
         <strong>Verified:</strong> <?php echo $ver_amt > 0 ? '₹' . esc_html(aamet_fmt_inr_plain($ver_amt)) . ($ver_at ? ' <small style="color:#646970">(' . esc_html($ver_at . ($ver_by ? ' by ' . $ver_by : '')) . ')</small>' : '') : '<em style="color:#b45309">Pending verification</em>'; ?>
       </td></tr>
       <tr><th>Method</th><td><code><?php echo esc_html(strtoupper($method)); ?></code><?php $tt_d = (string) get_post_meta($pid, '_aamet_dn_transfer_type', true); if ($tt_d !== '') echo ' · <strong>' . esc_html($tt_d) . '</strong>'; ?></td></tr>
-      <tr><th>UTR / Payment Date</th><td><code><?php echo esc_html($utr); ?></code> &nbsp;·&nbsp; <?php echo esc_html($pay_date ?: '(not provided)'); ?></td></tr>
+      <tr><th>UTR / Gateway Ref</th><td><input type="text" name="aamet_dn_utr" value="<?php echo esc_attr($utr); ?>" style="min-width:240px"> &nbsp;·&nbsp; <?php echo esc_html($pay_date ?: '(not provided)'); ?></td></tr>
+      <?php if ($method === 'card') :
+        $link_url     = (string) get_post_meta($pid, '_aamet_dn_link_url', true);
+        $link_sent_at = (string) get_post_meta($pid, '_aamet_dn_link_sent_at', true);
+      ?>
+      <tr>
+        <th>Payment link URL</th>
+        <td>
+          <input type="url" id="aametLinkUrl" name="aamet_dn_link_url" value="<?php echo esc_attr($link_url); ?>" placeholder="https://..." style="width:100%;max-width:460px">
+          <button type="button" class="button button-secondary" id="aametSendLinkBtn" data-href="<?php echo esc_url($act_url('send_link')); ?>" style="margin-left:6px">Send payment link</button>
+          <?php if ($link_sent_at !== '') : ?>
+            <div style="margin-top:4px;font-size:12px;color:#075985">Last sent: <?php echo esc_html($link_sent_at); ?></div>
+          <?php endif; ?>
+        </td>
+      </tr>
+      <?php endif; ?>
       <tr><th>Language</th><td><code><?php echo esc_html(strtoupper($lang)); ?></code></td></tr>
       <tr>
         <th>Status</th>
         <td>
           <select name="aamet_dn_status">
             <option value="new" <?php selected($status, 'new'); ?>>New</option>
+            <option value="link_requested" <?php selected($status, 'link_requested'); ?>>Link requested</option>
+            <option value="link_sent" <?php selected($status, 'link_sent'); ?>>Link sent</option>
             <option value="verified" <?php selected($status, 'verified'); ?>>Verified</option>
             <option value="receipt_sent" <?php selected($status, 'receipt_sent'); ?>>Receipt sent</option>
           </select>
@@ -960,6 +1120,11 @@ function aamet_render_donation_metabox($post) {
         if (isNaN(v) || v < 1) { alert('Enter a valid bank-matched amount (>= 1).'); return; }
         window.location.href = $(this).data('href') + '&verified_amount=' + encodeURIComponent(String(v));
       });
+      $('#aametSendLinkBtn').on('click', function(){
+        var u = ($('#aametLinkUrl').val() || '').trim();
+        if (!/^https:\/\//i.test(u)) { alert('Enter a valid https:// payment link URL.'); return; }
+        window.location.href = $(this).data('href') + '&link_url=' + encodeURIComponent(u);
+      });
       $('#aametVoidBtn').on('click', function(){
         var r = window.prompt('Reason for voiding receipt <?php echo esc_js($rcpt_no); ?>:', 'Amount correction');
         if (r === null) return;
@@ -990,12 +1155,29 @@ add_action('save_post_aamet_donation', function ($post_id) {
     if (isset($_POST['aamet_dn_receipt_id'])) {
         update_post_meta($post_id, '_aamet_dn_receipt_id', (string) absint($_POST['aamet_dn_receipt_id']));
     }
+    if (isset($_POST['aamet_dn_utr'])) {
+        update_post_meta($post_id, '_aamet_dn_utr', strtoupper(trim(sanitize_text_field(wp_unslash($_POST['aamet_dn_utr'])))));
+    }
+    if (isset($_POST['aamet_dn_link_url'])) {
+        $lu = trim((string) wp_unslash($_POST['aamet_dn_link_url']));
+        if ($lu === '' || stripos($lu, 'https://') === 0) {
+            update_post_meta($post_id, '_aamet_dn_link_url', $lu === '' ? '' : esc_url_raw($lu));
+        } else {
+            set_transient('aamet_dn_status_warn_' . get_current_user_id(), 'Payment link URL must start with https://.', 60);
+        }
+    }
     if (isset($_POST['aamet_dn_status'])) {
         $st = sanitize_key(wp_unslash($_POST['aamet_dn_status']));
-        if (in_array($st, ['new', 'verified', 'receipt_sent'], true)) {
+        if (in_array($st, ['new', 'link_requested', 'link_sent', 'verified', 'receipt_sent'], true)) {
             $has_rcpt = (int) get_post_meta($post_id, '_aamet_dn_receipt_id', true) > 0;
+            $has_ver  = (int) get_post_meta($post_id, '_aamet_dn_verified_amount', true) >= 1;
+            $has_link = (string) get_post_meta($post_id, '_aamet_dn_link_sent_at', true) !== '';
             if ($st === 'receipt_sent' && !$has_rcpt) {
                 set_transient('aamet_dn_status_warn_' . get_current_user_id(), 'Status not changed: no receipt attached.', 60);
+            } elseif ($st === 'verified' && !$has_ver) {
+                set_transient('aamet_dn_status_warn_' . get_current_user_id(), 'Status not changed: use Mark verified with a bank-matched amount.', 60);
+            } elseif ($st === 'link_sent' && !$has_link) {
+                set_transient('aamet_dn_status_warn_' . get_current_user_id(), 'Status not changed: send the payment link first.', 60);
             } else {
                 update_post_meta($post_id, '_aamet_dn_status', $st);
             }
@@ -1114,10 +1296,40 @@ add_action('admin_post_aamet_donation_action', function () {
         }
         $user = wp_get_current_user();
         update_post_meta($pid, '_aamet_dn_verified_amount', (string) $ver_amt);
+        if ((string) get_post_meta($pid, '_aamet_dn_method', true) === 'card') {
+            update_post_meta($pid, '_aamet_dn_paid_amount', (string) $ver_amt);
+            update_post_meta($pid, '_aamet_dn_amount', (string) $ver_amt);
+        }
         update_post_meta($pid, '_aamet_dn_verified_at', wp_date('Y-m-d H:i:s T'));
         update_post_meta($pid, '_aamet_dn_verified_by', $user->user_login ?: 'admin');
         update_post_meta($pid, '_aamet_dn_status', 'verified');
         $msg = 'Donation verified at ₹' . aamet_fmt_inr_plain($ver_amt) . '.';
+    } elseif ($act === 'send_link') {
+        $link_url = isset($_GET['link_url']) ? trim((string) wp_unslash($_GET['link_url'])) : '';
+        if ($link_url === '' || stripos($link_url, 'https://') !== 0) {
+            $msg = 'Payment link rejected: URL must start with https://.';
+        } else {
+            $link_url = esc_url_raw($link_url);
+            $lang     = (string) (get_post_meta($pid, '_aamet_dn_lang', true) ?: 'en');
+            $c_str    = aamet_card_strings($lang);
+            $sel_amt  = (int) (get_post_meta($pid, '_aamet_dn_selected_amount', true) ?: get_post_meta($pid, '_aamet_dn_amount', true));
+            $amt_fmt  = aamet_fmt_inr_plain($sel_amt);
+            $d_email  = sanitize_email((string) get_post_meta($pid, '_aamet_dn_email', true));
+            $d_name   = (string) get_post_meta($pid, '_aamet_dn_name', true);
+            $subj     = str_replace('{amt}', $amt_fmt, $c_str['linkSubjTpl']);
+            $body     = "Namaskaram {$d_name},\n\n"
+                . str_replace('{amt}', $amt_fmt, $c_str['linkLineTpl']) . "\n\n"
+                . "Secure payment link:\n{$link_url}\n\n"
+                . "Support: aamet2025@gmail.com | +91 97894 40664\n"
+                . "Arutguru Acchuthadasar Musical & Educational Trust\nhttps://aametngopy.org.in";
+            $mailed = $d_email ? (bool) wp_mail($d_email, $subj, $body, ['Content-Type: text/plain; charset=UTF-8']) : false;
+            update_post_meta($pid, '_aamet_dn_link_url', $link_url);
+            update_post_meta($pid, '_aamet_dn_link_sent_at', wp_date('Y-m-d H:i:s T'));
+            update_post_meta($pid, '_aamet_dn_status', 'link_sent');
+            $msg = $mailed
+                ? "Payment link sent to {$d_email} (status: Link sent)."
+                : "Payment link saved (mail failed — check SMTP). Status set to Link sent.";
+        }
     } elseif ($act === 'mark_sent') {
         $rcpt_id = (int) get_post_meta($pid, '_aamet_dn_receipt_id', true);
         if ($rcpt_id <= 0) {

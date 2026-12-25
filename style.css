@@ -1298,6 +1298,12 @@ a.acd-back,a.acd-crumb{text-decoration:none}
 .bk-copy-all{width:100%;justify-content:center;margin:0 0 12px}
 .bk-timing{margin:0 0 14px;font-size:.84rem;color:var(--text-muted);text-align:center}
 
+/* Card / Net banking secure-link helpers */
+.cd-safety{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--gold);background:var(--alt);border-radius:0 8px 8px 0}
+.cd-safety p{margin:0;font-size:.9rem;color:var(--text-body);line-height:1.45}
+.cd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cd-chip{display:inline-block;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--text-heading);font-size:.8rem;font-weight:700}
+
 @media (max-width:900px){
   .upi-grid{grid-template-columns:1fr}
   .upi-gift-card{position:static}

@@ -247,6 +247,9 @@ add_action('admin_init', function () {
     if (get_option('aamet_bank_page_v2_done') !== '1') {
         aamet_bank_upgrade_pages_v2();
     }
+    if (get_option('aamet_card_page_v2_done') !== '1') {
+        aamet_card_upgrade_pages_v2();
+    }
 }, 22);
 
 /**
@@ -411,4 +414,86 @@ function aamet_bank_upgrade_pages_v2() {
         ]);
     }
     update_option('aamet_bank_page_v2_done', '1', false);
+}
+
+/**
+ * Guarded one-time upgrade of /donate/card/ (+ TA/HI) from shell shortcode
+ * to native editable prose blocks + locked aamet/card-pay block.
+ * Leaves UPI and Bank pages untouched.
+ */
+function aamet_card_upgrade_pages_v2() {
+    if (get_option('aamet_card_page_v2_done') === '1' || !function_exists('aamet_upi_strings') || !function_exists('aamet_card_strings')) {
+        return;
+    }
+    $targets = [
+        'en' => 'donate/card',
+        'ta' => 'donate-ta/card-ta',
+        'hi' => 'donate-hi/card-hi',
+    ];
+    foreach ($targets as $lang => $path) {
+        $pg = get_page_by_path($path);
+        if (!$pg instanceof WP_Post) {
+            continue;
+        }
+        $s          = array_merge(aamet_upi_strings($lang), aamet_card_strings($lang));
+        $home_url   = function_exists('pll_home_url') ? pll_home_url($lang) : home_url('/');
+        $donate_pg  = get_page_by_path($lang === 'en' ? 'donate' : ('donate-' . $lang));
+        $donate_url = ($donate_pg instanceof WP_Post) ? get_permalink($donate_pg->ID) : home_url($lang === 'en' ? '/donate/' : "/{$lang}/donate-{$lang}/");
+        $urls       = aamet_donate_method_urls($lang);
+
+        $blocks = [];
+        $blocks[] = "<!-- wp:group {\"className\":\"upi-page-head\",\"layout\":{\"type\":\"constrained\"}} -->\n"
+            . "<div class=\"wp-block-group upi-page-head\">"
+            . "<!-- wp:paragraph {\"className\":\"upi-crumb\"} -->\n"
+            . "<p class=\"upi-crumb\"><a href=\"" . esc_url($home_url) . "\">" . esc_html($s['home']) . "</a> › <a href=\"" . esc_url($donate_url) . "\">" . esc_html($s['donate']) . "</a> › <span>" . esc_html($s['title']) . "</span></p>\n"
+            . "<!-- /wp:paragraph -->\n"
+            . "<!-- wp:paragraph {\"className\":\"upi-kicker\"} -->\n"
+            . "<p class=\"upi-kicker\">" . esc_html($s['kicker']) . "</p>\n"
+            . "<!-- /wp:paragraph -->\n"
+            . "<!-- wp:heading {\"level\":1,\"className\":\"upi-h1\"} -->\n"
+            . "<h1 class=\"wp-block-heading upi-h1\">" . esc_html($s['title']) . "</h1>\n"
+            . "<!-- /wp:heading -->\n"
+            . "<!-- wp:paragraph {\"className\":\"upi-subline\"} -->\n"
+            . "<p class=\"upi-subline\">" . esc_html($s['subline']) . "</p>\n"
+            . "<!-- /wp:paragraph -->"
+            . "</div>\n<!-- /wp:group -->";
+
+        $blocks[] = '<!-- wp:aamet/card-pay {"lock":{"move":true,"remove":true}} /-->';
+
+        $blocks[] = "<!-- wp:group {\"className\":\"upi-more-sec\",\"layout\":{\"type\":\"constrained\"}} -->\n"
+            . "<div class=\"wp-block-group upi-more-sec\">"
+            . "<!-- wp:heading {\"level\":2,\"className\":\"upi-sec-h\"} -->\n"
+            . "<h2 class=\"wp-block-heading upi-sec-h\">" . esc_html($s['otherWays']) . "</h2>\n"
+            . "<!-- /wp:heading -->\n"
+            . "<!-- wp:html -->\n"
+            . "<div class=\"upi-other-cards\">"
+            . "<a class=\"upi-other-card\" href=\"" . esc_url($urls['upi']) . "\"><strong>" . esc_html($s['upiTitle']) . "</strong><span>" . esc_html($s['upiDesc']) . "</span></a>"
+            . "<a class=\"upi-other-card\" href=\"" . esc_url($urls['bank']) . "\"><strong>" . esc_html($s['bankTitle']) . "</strong><span>" . esc_html($s['bankDesc']) . "</span></a>"
+            . "</div>\n"
+            . "<!-- /wp:html -->"
+            . "</div>\n<!-- /wp:group -->";
+
+        $blocks[] = "<!-- wp:group {\"className\":\"upi-faq-sec\",\"layout\":{\"type\":\"constrained\"}} -->\n"
+            . "<div class=\"wp-block-group upi-faq-sec\">"
+            . "<!-- wp:heading {\"level\":2,\"className\":\"upi-sec-h\"} -->\n"
+            . "<h2 class=\"wp-block-heading upi-sec-h\">" . esc_html($s['faqH']) . "</h2>\n"
+            . "<!-- /wp:heading -->\n"
+            . "<!-- wp:details {\"className\":\"upi-faq\"} -->\n"
+            . "<details class=\"wp-block-details upi-faq\"><summary>" . esc_html($s['q1']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a1']) . "</p><!-- /wp:paragraph --></details>\n"
+            . "<!-- /wp:details -->\n"
+            . "<!-- wp:details {\"className\":\"upi-faq\"} -->\n"
+            . "<details class=\"wp-block-details upi-faq\"><summary>" . esc_html($s['q2']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a2']) . "</p><!-- /wp:paragraph --></details>\n"
+            . "<!-- /wp:details -->\n"
+            . "<!-- wp:details {\"className\":\"upi-faq\"} -->\n"
+            . "<details class=\"wp-block-details upi-faq\"><summary>" . esc_html($s['q3']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a3']) . "</p><!-- /wp:paragraph --></details>\n"
+            . "<!-- /wp:details -->"
+            . "</div>\n<!-- /wp:group -->";
+
+        wp_update_post([
+            'ID'           => (int) $pg->ID,
+            'post_title'   => $s['title'],
+            'post_content' => implode("\n\n", $blocks),
+        ]);
+    }
+    update_option('aamet_card_page_v2_done', '1', false);
 }

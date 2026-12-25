@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/card-pay",
+  "version": "1.0.0",
+  "title": "AAMET Card / Net Banking Payment",
+  "category": "aamet",
+  "description": "Secure payment-link request workflow for Card and Net banking donations.",
+  "attributes": {
+    "tiers": {
+      "type": "string",
+      "default": "500,1000,2500,5000,10000"
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "editorScript": "file:./editor.js",
+  "viewScript": "file:./view.js"
+}
