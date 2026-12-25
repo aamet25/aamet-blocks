@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/donate-tabs",
+  "version": "1.0.0",
+  "title": "AAMET Donate Tabs",
+  "category": "aamet",
+  "description": "Shared 3-tab navigation bar (Donate Money / Donate Food / Donate Pooja items) with auto-detected active tab.",
+  "attributes": {
+    "active": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "editorScript": "file:./editor.js"
+}

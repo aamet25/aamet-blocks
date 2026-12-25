@@ -23,6 +23,7 @@ require_once __DIR__ . '/inc/admin-media-folders.php';
 require_once __DIR__ . '/inc/donate-method-pages.php';
 require_once __DIR__ . '/inc/donations.php';
 require_once __DIR__ . '/inc/food-pledges.php';
+require_once __DIR__ . '/inc/donate-native-builder.php';
 require_once __DIR__ . '/inc/mail.php';
 
 /**
@@ -451,6 +452,11 @@ function aamet_blocks_register_styles() {
     register_block_style('core/group', ['name' => 'band-gradient', 'label' => __('Maroon Admissions Band', 'aamet-blocks')]);
     register_block_style('core/group', ['name' => 'stats-band', 'label' => __('Dark Stats Band', 'aamet-blocks')]);
     register_block_style('core/columns', ['name' => 'pub-covers', 'label' => __('Publications Cover Grid', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'dn-icard', 'label' => __('Donate Impact Card', 'aamet-blocks')]);
+    register_block_style('core/cover', ['name' => 'dn-cover', 'label' => __('Donate Cover Art', 'aamet-blocks')]);
+    register_block_style('core/cover', ['name' => 'dn-collage-tile', 'label' => __('Donate Story Tile', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'dn-trust-band', 'label' => __('Donate Trust Band', 'aamet-blocks')]);
+    register_block_style('core/group', ['name' => 'dn-trust-card', 'label' => __('Donate Trust Card', 'aamet-blocks')]);
 }
 add_action('init', 'aamet_blocks_register_styles');
 
