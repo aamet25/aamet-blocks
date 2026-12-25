@@ -21,6 +21,7 @@ require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/forms.php';
 require_once __DIR__ . '/inc/admin-media-folders.php';
 require_once __DIR__ . '/inc/donate-method-pages.php';
+require_once __DIR__ . '/inc/donations.php';
 
 /**
  * Theme setup.
