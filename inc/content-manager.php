@@ -576,6 +576,10 @@ function aamet_sanitize_content_option($raw) {
         if (isset($dn['qr_image'])) {
             $clean['donation']['qr_image'] = absint($dn['qr_image']);
         }
+        if (isset($dn['qr_mode'])) {
+            $qm = sanitize_key(wp_unslash($dn['qr_mode']));
+            $clean['donation']['qr_mode'] = in_array($qm, ['static', 'dynamic'], true) ? $qm : 'static';
+        }
     }
 
     // Hero (3 slides)

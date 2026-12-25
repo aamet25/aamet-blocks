@@ -16,7 +16,17 @@ $dn      = isset($content['donation']) && is_array($content['donation']) ? $cont
 $bank    = isset($dn['bank']) && is_array($dn['bank']) ? $dn['bank'] : [];
 $vpa     = trim((string) ($dn['vpa'] ?? ''));
 $payee   = trim((string) ($bank['payee'] ?? 'Arutguru Acchuthadasar Musical and Educational Trust'));
-$qr_img  = !empty($dn['qr_image']) ? (string) $dn['qr_image'] : (get_template_directory_uri() . '/assets/img/photos/qr_code/Qr_Code.jpeg');
+$saved_qr_raw = $dn['qr_image'] ?? '';
+$has_qr_img   = !empty($saved_qr_raw);
+$qr_img       = $has_qr_img ? (string) $saved_qr_raw : '';
+$saved_mode   = isset($dn['qr_mode']) ? (string) $dn['qr_mode'] : '';
+$qr_mode      = in_array($saved_mode, ['static', 'dynamic'], true)
+    ? $saved_mode
+    : ($has_qr_img ? 'static' : 'dynamic');
+// Fallback to dynamic if static selected but no image saved
+if ($qr_mode === 'static' && !$has_qr_img) {
+    $qr_mode = 'dynamic';
+}
 
 $raw_tiers = isset($attributes['tiers']) ? (string) $attributes['tiers'] : '500,1000,2500,5000,10000';
 $tiers     = array_values(array_filter(array_map('absint', explode(',', $raw_tiers)), static function ($n) {
@@ -74,6 +84,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
   data-aamet-upi
   data-vpa="<?php echo esc_attr($vpa); ?>"
   data-payee="<?php echo esc_attr($payee); ?>"
+  data-qr-mode="<?php echo esc_attr($qr_mode); ?>"
   data-lang="<?php echo esc_attr($lang); ?>"
   data-initial-amt="<?php echo (int) $initial_amt; ?>"
   data-post-url="<?php echo esc_url($post_url); ?>"
@@ -104,12 +115,17 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
             <span class="upi-corner bl" aria-hidden="true"></span>
             <span class="upi-corner br" aria-hidden="true"></span>
             <div class="upi-qr-box" data-upi-qr>
-              <?php if ($vpa === '') : ?>
+              <?php if ($qr_mode === 'static' && $qr_img !== '') : ?>
+                <img src="<?php echo esc_url($qr_img); ?>" alt="Trust UPI QR code" class="upi-qr-static">
+              <?php elseif ($vpa === '' && $qr_img !== '') : ?>
                 <img src="<?php echo esc_url($qr_img); ?>" alt="Trust UPI QR code" class="upi-qr-fallback">
               <?php endif; ?>
             </div>
           </div>
-          <p class="upi-qr-cap" data-upi-cap><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $str['caption'])); ?></p>
+          <p class="upi-qr-cap" data-upi-cap><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $qr_mode === 'static' ? $str['captionStatic'] : $str['caption'])); ?></p>
+          <?php if ($qr_mode === 'static') : ?>
+            <p class="upi-qr-amt-line" data-upi-amt-line><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $str['amountLine'])); ?></p>
+          <?php endif; ?>
         </div>
 
         <div class="upi-id-row">
@@ -139,7 +155,9 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
         <noscript>
           <div class="upi-noscript">
             <h3><?php echo esc_html($str['noscriptTitle']); ?></h3>
-            <img src="<?php echo esc_url($qr_img); ?>" alt="Trust UPI QR code" style="max-width:220px;height:auto">
+            <?php if ($qr_img !== '') : ?>
+              <img src="<?php echo esc_url($qr_img); ?>" alt="Trust UPI QR code" style="max-width:260px;height:auto">
+            <?php endif; ?>
             <p><strong><?php echo esc_html($str['upiId']); ?>:</strong> <?php echo esc_html($vpa !== '' ? $vpa : $str['upiNotSet']); ?></p>
             <p><strong><?php echo esc_html($str['noscriptAmt']); ?>:</strong>
               <?php echo esc_html(implode(' · ', array_map(static function ($n) use ($fmt_n) { return '₹' . $fmt_n($n); }, $tiers))); ?>

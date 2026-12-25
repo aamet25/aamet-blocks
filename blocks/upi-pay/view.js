@@ -8,6 +8,7 @@
   function initUpi(root) {
     var vpa = (root.getAttribute('data-vpa') || '').trim();
     var payee = (root.getAttribute('data-payee') || 'Arutguru Acchuthadasar Trust').trim();
+    var qrMode = root.getAttribute('data-qr-mode') || 'dynamic';
     var amount = Math.max(1, parseInt(root.getAttribute('data-initial-amt'), 10) || 1000);
     var postUrl = root.getAttribute('data-post-url') || '/wp-admin/admin-post.php';
     var impacts = {};
@@ -17,6 +18,7 @@
 
     var qrBox = root.querySelector('[data-upi-qr]');
     var capEl = root.querySelector('[data-upi-cap]');
+    var amtLineEl = root.querySelector('[data-upi-amt-line]');
     var otherWrap = root.querySelector('[data-upi-other-wrap]');
     var customIn = root.querySelector('[data-upi-custom]');
     var giftAmt = root.querySelector('[data-upi-gift-amt]');
@@ -66,7 +68,15 @@
 
     function render() {
       var fmt = fmtInr(amount).replace('₹', '');
-      if (capEl) capEl.textContent = (str.caption || 'Scan with any UPI app · ₹{n} embedded').replace('{n}', fmt);
+      if (capEl) {
+        var capTpl = qrMode === 'static'
+          ? (str.captionStatic || 'Scan with any UPI app · enter ₹{n} in the app')
+          : (str.caption || 'Scan with any UPI app · ₹{n} embedded');
+        capEl.textContent = capTpl.replace('{n}', fmt);
+      }
+      if (amtLineEl) {
+        amtLineEl.textContent = (str.amountLine || 'Amount to enter: ₹{n}').replace('{n}', fmt);
+      }
       if (giftAmt) giftAmt.textContent = '₹' + fmt;
       if (stickyAmt) stickyAmt.textContent = '₹' + fmt;
       if (amtHidden) amtHidden.value = String(amount);
@@ -74,7 +84,7 @@
         impactEl.textContent = impacts[String(amount)] || impacts.custom || '';
       }
 
-      if (qrBox && vpa && window.AAMET_QR && typeof window.AAMET_QR.svg === 'function') {
+      if (qrMode === 'dynamic' && qrBox && vpa && window.AAMET_QR && typeof window.AAMET_QR.svg === 'function') {
         qrBox.innerHTML = window.AAMET_QR.svg(upiUri('upi://pay'), { margin: 2, fg: '#14265C', bg: '#FFFFFF' });
       }
 

@@ -834,6 +834,24 @@ function aamet_render_admin_page() {
                     );
                     ?>
                 </div>
+                <?php
+                $has_qr_img = !empty(aamet_arr_get($saved, ['donation', 'qr_image'])) || !empty($dn['qr_image']);
+                $saved_qr_mode = aamet_arr_get($saved, ['donation', 'qr_mode']);
+                $qr_mode = in_array($saved_qr_mode, ['static', 'dynamic'], true)
+                    ? $saved_qr_mode
+                    : ($has_qr_img ? 'static' : 'dynamic');
+                ?>
+                <div class="aamet-field-group">
+                    <label class="aamet-field-label" for="aamet_dn_qr_mode">QR shown on UPI page</label>
+                    <select id="aamet_dn_qr_mode" name="aamet_content[donation][qr_mode]" style="max-width:340px">
+                        <option value="static" <?php selected($qr_mode, 'static'); ?>>Trust QR image (static)</option>
+                        <option value="dynamic" <?php selected($qr_mode, 'dynamic'); ?>>Auto-generated with amount (dynamic)</option>
+                    </select>
+                    <p class="description" style="margin:6px 0 0;max-width:640px">Static = your bank's QR; the donor types the amount in their app. Dynamic = the amount is embedded in the QR automatically.</p>
+                    <?php if ($qr_mode === 'static' && empty(aamet_arr_get($saved, ['donation', 'qr_image'])) && empty($dn['qr_image'])) : ?>
+                        <div class="notice notice-warning inline" style="margin:10px 0 0"><p>No QR image saved — upload one or switch to auto-generated.</p></div>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <!-- 11. HERO -->
