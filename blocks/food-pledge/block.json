@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "aamet/food-pledge",
+  "version": "1.0.0",
+  "title": "AAMET Food Pledge Form",
+  "category": "aamet",
+  "description": "Locked right-column food donation pledge card (items, qty/unit, drop/pickup, phone validation).",
+  "supports": {
+    "html": false,
+    "lock": true
+  },
+  "render": "file:./render.php",
+  "editorScript": "file:./editor.js",
+  "viewScript": "file:./view.js"
+}
