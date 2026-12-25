@@ -578,7 +578,10 @@ function aamet_sanitize_content_option($raw) {
         }
         if (isset($dn['qr_mode'])) {
             $qm = sanitize_key(wp_unslash($dn['qr_mode']));
-            $clean['donation']['qr_mode'] = in_array($qm, ['static', 'dynamic'], true) ? $qm : 'static';
+            if ($qm === 'dynamic') {
+                $qm = 'smart';
+            }
+            $clean['donation']['qr_mode'] = in_array($qm, ['smart', 'static'], true) ? $qm : 'smart';
         }
     }
 

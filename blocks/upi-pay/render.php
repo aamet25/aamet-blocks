@@ -20,13 +20,8 @@ $saved_qr_raw = $dn['qr_image'] ?? '';
 $has_qr_img   = !empty($saved_qr_raw);
 $qr_img       = $has_qr_img ? (string) $saved_qr_raw : '';
 $saved_mode   = isset($dn['qr_mode']) ? (string) $dn['qr_mode'] : '';
-$qr_mode      = in_array($saved_mode, ['static', 'dynamic'], true)
-    ? $saved_mode
-    : ($has_qr_img ? 'static' : 'dynamic');
-// Fallback to dynamic if static selected but no image saved
-if ($qr_mode === 'static' && !$has_qr_img) {
-    $qr_mode = 'dynamic';
-}
+// Smart is the default (replaces legacy 'dynamic').
+$qr_mode      = ($saved_mode === 'static' && $has_qr_img) ? 'static' : 'smart';
 
 $raw_tiers = isset($attributes['tiers']) ? (string) $attributes['tiers'] : '500,1000,2500,5000,10000';
 $tiers     = array_values(array_filter(array_map('absint', explode(',', $raw_tiers)), static function ($n) {
@@ -62,14 +57,23 @@ $fmt_n = static function ($n) {
     return function_exists('aamet_fmt_inr_plain') ? aamet_fmt_inr_plain($n) : (string) (int) $n;
 };
 
-// Ensure QR vendor script is enqueued before view.js
-$qr_js_path = get_template_directory() . '/assets/js/vendor/qrcode-gen.js';
-$qr_js_uri  = get_template_directory_uri() . '/assets/js/vendor/qrcode-gen.js';
+// Ensure QR encoder + jsQR decoder are enqueued before view.js
+$qr_js_path   = get_template_directory() . '/assets/js/vendor/qrcode-gen.js';
+$qr_js_uri    = get_template_directory_uri() . '/assets/js/vendor/qrcode-gen.js';
+$jsqr_path    = get_template_directory() . '/assets/js/vendor/jsQR.min.js';
+$jsqr_uri     = get_template_directory_uri() . '/assets/js/vendor/jsQR.min.js';
 wp_enqueue_script(
     'aamet-qrcode-gen',
     $qr_js_uri,
     [],
     file_exists($qr_js_path) ? (string) filemtime($qr_js_path) : '1.0.0',
+    true
+);
+wp_enqueue_script(
+    'aamet-jsqr',
+    $jsqr_uri,
+    [],
+    file_exists($jsqr_path) ? (string) filemtime($jsqr_path) : '1.4.0',
     true
 );
 
@@ -85,6 +89,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
   data-vpa="<?php echo esc_attr($vpa); ?>"
   data-payee="<?php echo esc_attr($payee); ?>"
   data-qr-mode="<?php echo esc_attr($qr_mode); ?>"
+  data-qr-img="<?php echo esc_url($qr_img); ?>"
   data-lang="<?php echo esc_attr($lang); ?>"
   data-initial-amt="<?php echo (int) $initial_amt; ?>"
   data-post-url="<?php echo esc_url($post_url); ?>"
@@ -115,17 +120,18 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
             <span class="upi-corner bl" aria-hidden="true"></span>
             <span class="upi-corner br" aria-hidden="true"></span>
             <div class="upi-qr-box" data-upi-qr>
-              <?php if ($qr_mode === 'static' && $qr_img !== '') : ?>
+              <?php if ($qr_img !== '') : ?>
                 <img src="<?php echo esc_url($qr_img); ?>" alt="Trust UPI QR code" class="upi-qr-static">
-              <?php elseif ($vpa === '' && $qr_img !== '') : ?>
-                <img src="<?php echo esc_url($qr_img); ?>" alt="Trust UPI QR code" class="upi-qr-fallback">
               <?php endif; ?>
             </div>
           </div>
           <p class="upi-qr-cap" data-upi-cap><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $qr_mode === 'static' ? $str['captionStatic'] : $str['caption'])); ?></p>
           <?php if ($qr_mode === 'static') : ?>
             <p class="upi-qr-amt-line" data-upi-amt-line><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $str['amountLine'])); ?></p>
+          <?php else : ?>
+            <p class="upi-qr-assurance" data-upi-assurance><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $str['assurance'])); ?></p>
           <?php endif; ?>
+          <p class="upi-qr-notice" data-upi-notice hidden role="status"></p>
         </div>
 
         <div class="upi-id-row">
