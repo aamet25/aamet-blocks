@@ -1262,6 +1262,8 @@ a.acd-back,a.acd-crumb{text-decoration:none}
 /* Green ONLY for confirm & success panels */
 .upi-confirm-panel{background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:10px;padding:16px}
 .upi-confirm-panel h4{margin:0 0 10px;font-size:1rem;color:#166534}
+.upi-paid-help{margin:4px 0 0;font-size:.76rem;color:#166534;line-height:1.35}
+.upi-mismatch-hint{margin:6px 0 0;padding:6px 9px;border-radius:6px;background:#FEF3C7;color:#92400E;font-size:.78rem;font-weight:600;line-height:1.35}
 .upi-confirm-btn{width:100%;padding:11px 16px;border:none;border-radius:8px;background:#15803D;color:#FFFFFF;font-weight:800;font-size:.96rem;cursor:pointer}
 .upi-confirm-btn:hover{background:#166534}
 .upi-confirm-btn:disabled{opacity:.65;cursor:wait}

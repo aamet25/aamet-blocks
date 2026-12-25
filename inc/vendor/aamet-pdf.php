@@ -101,10 +101,11 @@ class AAMET_PDF_Receipt {
  * Convert integer INR amount into Indian English words.
  */
 function aamet_inr_to_words($num) {
-    $num = (int) round(abs((float) $num));
-    if ($num === 0) {
+    $orig = (int) round(abs((float) $num));
+    if ($orig === 0) {
         return 'Zero Rupees Only';
     }
+    $num = $orig;
     $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
         'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
     $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -135,7 +136,8 @@ function aamet_inr_to_words($num) {
     if ($thousand > 0) $parts[] = $two($thousand) . ' Thousand';
     if ($rest > 0) $parts[] = $three($rest);
 
-    return trim(implode(' ', $parts)) . ' Rupees Only';
+    $unit = ($orig === 1) ? 'Rupee' : 'Rupees';
+    return trim(implode(' ', $parts)) . ' ' . $unit . ' Only';
 }
 
 /**
@@ -170,8 +172,15 @@ function aamet_generate_80g_receipt_pdf(array $data) {
     $pdf->text(340, 184, 'Date of Issue', 8.5, true, $muted);
     $pdf->text(340, 198, $data['issue_date'] ?? wp_date('d M Y'), 11, true, $navy);
 
-    // Details table
+    // Optional "Replaces voided receipt {old}" banner
     $y = 232;
+    if (!empty($data['replaces_no'])) {
+        $pdf->rect(54, 212, 487, 20, [0.996, 0.953, 0.780], $gold, 0.7);
+        $pdf->text(66, 226, 'Replaces voided receipt ' . $data['replaces_no'], 9, true, [0.573, 0.251, 0.055]);
+        $y = 242;
+    }
+
+    // Details table
     $rows = [
         ['Donor Name', $data['name'] ?? ''],
         ['PAN', !empty($data['pan']) ? strtoupper($data['pan']) : 'Not provided'],

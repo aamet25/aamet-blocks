@@ -202,7 +202,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
           <input type="hidden" name="aamet_sig" value="<?php echo esc_attr($sig); ?>">
           <input type="hidden" name="lang" value="<?php echo esc_attr($lang); ?>">
           <input type="hidden" name="method" value="upi">
-          <input type="hidden" name="amount" value="<?php echo (int) $initial_amt; ?>" data-upi-amt-input>
+          <input type="hidden" name="selected_amount" value="<?php echo (int) $initial_amt; ?>" data-upi-amt-input>
           <div style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true">
             <label>Leave empty <input type="text" name="aamet_hp" tabindex="-1" autocomplete="off"></label>
           </div>
@@ -240,6 +240,13 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
           <!-- Green Confirm Panel -->
           <div class="upi-confirm-panel">
             <h4><?php echo esc_html($str['havePaid']); ?></h4>
+            <div class="upi-field">
+              <label for="upiPaidAmt"><?php echo esc_html($str['paidLabel']); ?> *</label>
+              <input id="upiPaidAmt" name="paid_amount" type="number" min="1" step="1" class="upi-in" required value="<?php echo (int) $initial_amt; ?>" data-upi-paid-input aria-describedby="upiPaidHelp upiPaidErr">
+              <p class="upi-paid-help" id="upiPaidHelp"><?php echo esc_html($str['paidHelper']); ?></p>
+              <p class="upi-mismatch-hint" data-upi-mismatch hidden role="status"></p>
+              <div class="upi-err" id="upiPaidErr" role="alert"></div>
+            </div>
             <div class="upi-field">
               <label for="upiUtr"><?php echo esc_html($str['utr']); ?> *</label>
               <input id="upiUtr" name="utr" type="text" class="upi-in" required maxlength="22" placeholder="<?php echo esc_attr($str['utrPh']); ?>" aria-describedby="upiUtrErr">

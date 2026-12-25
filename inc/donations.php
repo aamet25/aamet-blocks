@@ -35,6 +35,13 @@ function aamet_upi_strings($lang = 'en') {
             'noPayee'       => 'No UPI ID or readable QR — showing the static image; donors must type the amount.',
             'selfCheckFail' => 'Generated QR failed its self-check — showing the Trust bank QR; enter the amount in your app.',
             'adminCheckTip' => 'Check Site Settings → Donation UPI ID with the bank if apps report an invalid payee.',
+            'paidLabel'     => 'Amount actually paid (₹)',
+            'paidHelper'    => 'Enter the exact amount you paid in your UPI app — your 80G receipt will show this amount.',
+            'mismatchTpl'   => 'You selected ₹{sel} but declared ₹{paid} as paid — the receipt uses the paid amount after bank verification.',
+            'verifyLabel'   => 'Bank-matched amount (₹)',
+            'voidBtn'       => 'Void & reissue receipt',
+            'corrEmailTpl'  => 'This receipt replaces voided receipt {old} and corrects the amount to ₹{amt}.',
+            'replacesTpl'   => 'Replaces voided receipt {old}',
             'copy'          => 'Copy',
             'copied'        => 'Copied',
             'upiId'         => 'UPI ID',
@@ -97,6 +104,13 @@ function aamet_upi_strings($lang = 'en') {
             'noPayee'       => 'UPI ஐடி அல்லது படிக்கக்கூடிய QR இல்லை — நிலையான படம் காட்டப்படுகிறது; தொகையை உள்ளிட வேண்டும்.',
             'selfCheckFail' => 'உருவாக்கிய QR சுய-சோதனையில் தோல்வி — அறக்கட்டளை வங்கி QR காட்டப்படுகிறது; தொகையை செயலியில் உள்ளிடவும்.',
             'adminCheckTip' => 'பயன்பாடுகள் தவறான பெறுநர் எனக் கூறினால் Site Settings → Donation UPI ஐடியை வங்கியுடன் சரிபார்க்கவும்.',
+            'paidLabel'     => 'உண்மையில் செலுத்திய தொகை (₹)',
+            'paidHelper'    => 'உங்கள் UPI செயலியில் செலுத்திய சரியான தொகையை உள்ளிடவும் — 80G ரசீது இதைக் காட்டும்.',
+            'mismatchTpl'   => 'நீங்கள் ₹{sel} தேர்வு செய்து ₹{paid} செலுத்தியதாக உள்ளிட்டீர் — வங்கி சரிபார்ப்புக்குப் பின் ரசீது செலுத்திய தொகையையே பயன்படுத்தும்.',
+            'verifyLabel'   => 'வங்கியுடன் பொருந்திய தொகை (₹)',
+            'voidBtn'       => 'ரசீதை ரத்து செய்து மீண்டும் வழங்கு',
+            'corrEmailTpl'  => 'இந்த ரசீது ரத்து செய்யப்பட்ட {old} ரசீதிற்குப் பதிலாக ₹{amt} தொகையுடன் வழங்கப்படுகிறது.',
+            'replacesTpl'   => 'ரத்து செய்யப்பட்ட {old} ரசீதிற்குப் பதில்',
             'copy'          => 'நகலெடு',
             'copied'        => 'நகலெடுக்கப்பட்டது',
             'upiId'         => 'UPI ID',
@@ -159,6 +173,13 @@ function aamet_upi_strings($lang = 'en') {
             'noPayee'       => 'कोई UPI आईडी या पठनीय QR नहीं — स्थिर छवि दिखाई जा रही है; दाता को राशि दर्ज करनी होगी।',
             'selfCheckFail' => 'निर्मित QR स्व-जाँच में विफल — ट्रस्ट बैंक QR दिखाया जा रहा है; ऐप में राशि दर्ज करें।',
             'adminCheckTip' => 'यदि ऐप अमान्य प्राप्तकर्ता बताए तो Site Settings → Donation UPI आईडी बैंक से सत्यापित करें।',
+            'paidLabel'     => 'वास्तव में भुगतान की गई राशि (₹)',
+            'paidHelper'    => 'अपने UPI ऐप में भुगतान की गई सटीक राशि दर्ज करें — 80G रसीद यही राशि दिखाएगी।',
+            'mismatchTpl'   => 'आपने ₹{sel} चुना पर ₹{paid} भुगतान बताया — बैंक सत्यापन के बाद रसीद भुगतान राशि पर बनेगी।',
+            'verifyLabel'   => 'बैंक से मिलान की गई राशि (₹)',
+            'voidBtn'       => 'रसीद रद्द कर पुनः जारी करें',
+            'corrEmailTpl'  => 'यह रसीद रद्द की गई {old} रसीद के स्थान पर ₹{amt} राशि से जारी की गई है।',
+            'replacesTpl'   => 'रद्द रसीद {old} के स्थान पर',
             'copy'          => 'कॉपी',
             'copied'        => 'कॉपी हो गया',
             'upiId'         => 'UPI ID',
@@ -339,7 +360,11 @@ function aamet_handle_donation_post() {
     $mobile   = isset($_POST['mobile']) ? trim(sanitize_text_field(wp_unslash($_POST['mobile']))) : '';
     $pan      = isset($_POST['pan']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['pan'])))) : '';
     $anon     = !empty($_POST['anonymous']) ? '1' : '0';
-    $amount   = isset($_POST['amount']) ? absint($_POST['amount']) : 0;
+    $legacy_amt = isset($_POST['amount']) ? absint($_POST['amount']) : 0;
+    $sel_amt    = isset($_POST['selected_amount']) ? absint($_POST['selected_amount']) : $legacy_amt;
+    $paid_amt   = isset($_POST['paid_amount']) ? absint($_POST['paid_amount']) : $legacy_amt;
+    if ($sel_amt < 1) $sel_amt = $paid_amt;
+    $amount     = $paid_amt;
     $method   = isset($_POST['method']) ? sanitize_key(wp_unslash($_POST['method'])) : 'upi';
     if (!in_array($method, ['upi', 'bank', 'card'], true)) {
         $method = 'upi';
@@ -378,8 +403,9 @@ function aamet_handle_donation_post() {
         $pay_date = '';
     }
 
-    $now_str = wp_date('Y-m-d H:i:s T');
-    $amt_fmt = aamet_fmt_inr_plain($amount);
+    $now_str  = wp_date('Y-m-d H:i:s T');
+    $amt_fmt  = aamet_fmt_inr_plain($paid_amt);
+    $sel_fmt  = aamet_fmt_inr_plain($sel_amt);
 
     $pid = wp_insert_post([
         'post_type'   => 'aamet_donation',
@@ -398,7 +424,12 @@ function aamet_handle_donation_post() {
     update_post_meta($pid, '_aamet_dn_mobile', $d);
     update_post_meta($pid, '_aamet_dn_pan', $pan);
     update_post_meta($pid, '_aamet_dn_anonymous', $anon);
-    update_post_meta($pid, '_aamet_dn_amount', (string) $amount);
+    update_post_meta($pid, '_aamet_dn_selected_amount', (string) $sel_amt);
+    update_post_meta($pid, '_aamet_dn_paid_amount', (string) $paid_amt);
+    update_post_meta($pid, '_aamet_dn_amount', (string) $paid_amt);
+    update_post_meta($pid, '_aamet_dn_verified_amount', '');
+    update_post_meta($pid, '_aamet_dn_verified_at', '');
+    update_post_meta($pid, '_aamet_dn_verified_by', '');
     update_post_meta($pid, '_aamet_dn_method', $method);
     update_post_meta($pid, '_aamet_dn_utr', $utr);
     update_post_meta($pid, '_aamet_dn_pay_date', $pay_date);
@@ -421,7 +452,7 @@ function aamet_handle_donation_post() {
         'New donation confirmation received on the website:',
         '',
         'Donor: ' . $name . ($anon === '1' ? ' (Anonymous on public lists)' : ''),
-        'Amount: ₹' . $amt_fmt,
+        "Selected ₹{$sel_fmt} · Declared paid ₹{$amt_fmt}",
         'Method: ' . strtoupper($method),
         'UTR / Ref: ' . $utr,
         'Payment Date: ' . ($pay_date ?: '(not provided)'),
@@ -495,8 +526,12 @@ add_action('manage_aamet_donation_posts_custom_column', function ($col, $post_id
     if ($col === 'aamet_dn_rec') {
         echo esc_html(get_post_meta($post_id, '_aamet_dn_received_at', true) ?: get_the_date('Y-m-d H:i', $post_id));
     } elseif ($col === 'aamet_dn_amt') {
-        $amt = (int) get_post_meta($post_id, '_aamet_dn_amount', true);
-        echo '<strong>₹' . esc_html(aamet_fmt_inr_plain($amt)) . '</strong>';
+        $paid = (int) (get_post_meta($post_id, '_aamet_dn_paid_amount', true) ?: get_post_meta($post_id, '_aamet_dn_amount', true));
+        $sel  = (int) get_post_meta($post_id, '_aamet_dn_selected_amount', true);
+        echo '<strong>₹' . esc_html(aamet_fmt_inr_plain($paid)) . '</strong>';
+        if ($sel > 0 && $sel !== $paid) {
+            echo '<br><small style="color:#646970">selected ₹' . esc_html(aamet_fmt_inr_plain($sel)) . '</small>';
+        }
     } elseif ($col === 'aamet_dn_meth') {
         echo '<code>' . esc_html(strtoupper((string) get_post_meta($post_id, '_aamet_dn_method', true) ?: 'UPI')) . '</code>';
     } elseif ($col === 'aamet_dn_utr') {
@@ -604,8 +639,11 @@ add_action('admin_post_aamet_donations_csv', function () {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="aamet-donations-' . wp_date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['ID', 'Received', 'Name', 'Email', 'Mobile', 'PAN', 'Anonymous', 'Amount', 'Method', 'UTR', 'Payment Date', 'Lang', 'Status', 'Receipt No', 'Notes']);
+    fputcsv($out, ['ID', 'Received', 'Name', 'Email', 'Mobile', 'PAN', 'Anonymous', 'Selected Amount', 'Paid Amount', 'Verified Amount', 'Verified At', 'Verified By', 'Method', 'UTR', 'Payment Date', 'Lang', 'Status', 'Receipt No', 'Voided Receipts', 'Notes']);
     foreach ($posts as $p) {
+        $paid_csv = get_post_meta($p->ID, '_aamet_dn_paid_amount', true) ?: get_post_meta($p->ID, '_aamet_dn_amount', true);
+        $voids    = get_post_meta($p->ID, '_aamet_dn_voided_receipts', true);
+        $void_str = is_array($voids) ? implode('; ', array_map(static function ($v) { return ($v['no'] ?? '') . ' (' . ($v['voided_at'] ?? '') . ')'; }, $voids)) : '';
         fputcsv($out, [
             $p->ID,
             get_post_meta($p->ID, '_aamet_dn_received_at', true),
@@ -614,13 +652,18 @@ add_action('admin_post_aamet_donations_csv', function () {
             get_post_meta($p->ID, '_aamet_dn_mobile', true),
             get_post_meta($p->ID, '_aamet_dn_pan', true),
             get_post_meta($p->ID, '_aamet_dn_anonymous', true) === '1' ? 'Yes' : 'No',
-            get_post_meta($p->ID, '_aamet_dn_amount', true),
+            get_post_meta($p->ID, '_aamet_dn_selected_amount', true),
+            $paid_csv,
+            get_post_meta($p->ID, '_aamet_dn_verified_amount', true),
+            get_post_meta($p->ID, '_aamet_dn_verified_at', true),
+            get_post_meta($p->ID, '_aamet_dn_verified_by', true),
             get_post_meta($p->ID, '_aamet_dn_method', true),
             get_post_meta($p->ID, '_aamet_dn_utr', true),
             get_post_meta($p->ID, '_aamet_dn_pay_date', true),
             get_post_meta($p->ID, '_aamet_dn_lang', true),
             get_post_meta($p->ID, '_aamet_dn_status', true),
             get_post_meta($p->ID, '_aamet_dn_receipt_no', true),
+            $void_str,
             get_post_meta($p->ID, '_aamet_dn_notes', true),
         ]);
     }
@@ -651,7 +694,16 @@ function aamet_render_donation_metabox($post) {
     $mobile    = get_post_meta($pid, '_aamet_dn_mobile', true);
     $pan       = get_post_meta($pid, '_aamet_dn_pan', true);
     $anon      = get_post_meta($pid, '_aamet_dn_anonymous', true) === '1';
-    $amount    = (int) get_post_meta($pid, '_aamet_dn_amount', true);
+    $legacy    = (int) get_post_meta($pid, '_aamet_dn_amount', true);
+    $sel_amt   = (int) (get_post_meta($pid, '_aamet_dn_selected_amount', true) ?: $legacy);
+    $paid_amt  = (int) (get_post_meta($pid, '_aamet_dn_paid_amount', true) ?: $legacy);
+    $ver_raw   = get_post_meta($pid, '_aamet_dn_verified_amount', true);
+    $ver_amt   = $ver_raw !== '' ? (int) $ver_raw : 0;
+    $ver_at    = (string) get_post_meta($pid, '_aamet_dn_verified_at', true);
+    $ver_by    = (string) get_post_meta($pid, '_aamet_dn_verified_by', true);
+    $amount    = $ver_amt > 0 ? $ver_amt : $paid_amt;
+    $voided    = get_post_meta($pid, '_aamet_dn_voided_receipts', true);
+    if (!is_array($voided)) $voided = [];
     $method    = get_post_meta($pid, '_aamet_dn_method', true) ?: 'upi';
     $utr       = get_post_meta($pid, '_aamet_dn_utr', true);
     $pay_date  = get_post_meta($pid, '_aamet_dn_pay_date', true);
@@ -685,7 +737,12 @@ function aamet_render_donation_metabox($post) {
       <tr><th>Donor Name</th><td><strong><?php echo esc_html($name); ?></strong><?php echo $anon ? ' <em style="color:#646970">(Anonymous on public lists)</em>' : ''; ?></td></tr>
       <tr><th>Email / Mobile</th><td><a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a> &nbsp;·&nbsp; <?php echo esc_html($mobile); ?></td></tr>
       <tr><th>PAN</th><td><code><?php echo esc_html($pan ?: 'Not provided'); ?></code></td></tr>
-      <tr><th>Amount / Method</th><td><strong>₹<?php echo esc_html(aamet_fmt_inr_plain($amount)); ?></strong> &nbsp;·&nbsp; <code><?php echo esc_html(strtoupper($method)); ?></code></td></tr>
+      <tr><th>Amounts</th><td>
+        <strong>Selected:</strong> ₹<?php echo esc_html(aamet_fmt_inr_plain($sel_amt)); ?> &nbsp;·&nbsp;
+        <strong>Declared paid:</strong> ₹<?php echo esc_html(aamet_fmt_inr_plain($paid_amt)); ?> &nbsp;·&nbsp;
+        <strong>Verified:</strong> <?php echo $ver_amt > 0 ? '₹' . esc_html(aamet_fmt_inr_plain($ver_amt)) . ($ver_at ? ' <small style="color:#646970">(' . esc_html($ver_at . ($ver_by ? ' by ' . $ver_by : '')) . ')</small>' : '') : '<em style="color:#b45309">Pending verification</em>'; ?>
+      </td></tr>
+      <tr><th>Method</th><td><code><?php echo esc_html(strtoupper($method)); ?></code></td></tr>
       <tr><th>UTR / Payment Date</th><td><code><?php echo esc_html($utr); ?></code> &nbsp;·&nbsp; <?php echo esc_html($pay_date ?: '(not provided)'); ?></td></tr>
       <tr><th>Language</th><td><code><?php echo esc_html(strtoupper($lang)); ?></code></td></tr>
       <tr>
@@ -708,6 +765,20 @@ function aamet_render_donation_metabox($post) {
               &nbsp;·&nbsp; <a href="<?php echo esc_url($rcpt_url); ?>" target="_blank" rel="noopener">Open PDF ↗</a>
             <?php endif; ?>
           </div>
+          <?php if (!empty($voided)) : ?>
+            <div style="margin:6px 0 8px;padding:6px 10px;background:#fef3c7;border-radius:4px;font-size:12px;color:#92400e">
+              <strong>Voided receipts (kept for audit):</strong>
+              <?php foreach ($voided as $vr) :
+                $v_url = !empty($vr['id']) ? wp_get_attachment_url((int) $vr['id']) : '';
+              ?>
+                <div>
+                  <code><?php echo esc_html($vr['no'] ?? ''); ?></code>
+                  (voided <?php echo esc_html($vr['voided_at'] ?? ''); ?><?php echo !empty($vr['reason']) ? ' — ' . esc_html($vr['reason']) : ''; ?>)
+                  <?php if ($v_url) : ?> · <a href="<?php echo esc_url($v_url); ?>" target="_blank" rel="noopener">View PDF</a><?php endif; ?>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
           <button type="button" class="button" id="aametDnPickReceipt">Upload / choose signed receipt PDF</button>
           <span id="aametDnReceiptLabel" style="margin-left:8px;color:#50575e"></span>
         </td>
@@ -718,9 +789,24 @@ function aamet_render_donation_metabox($post) {
       </tr>
     </table>
 
-    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #dcdcde;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-      <a class="button" href="<?php echo esc_url($act_url('verify')); ?>">Mark verified</a>
-      <a class="button button-primary" href="<?php echo esc_url($act_url('gen_send')); ?>"><?php echo $rcpt_id > 0 ? 'Send uploaded/saved receipt' : 'Generate &amp; send receipt'; ?></a>
+    <?php $is_verified = ($status === 'verified' || $status === 'receipt_sent') && $ver_amt >= 1; ?>
+    <div style="margin-top:16px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label for="aametVerifyAmt"><strong>Bank-matched amount (₹):</strong></label>
+      <input type="number" id="aametVerifyAmt" min="1" step="1" value="<?php echo (int) ($ver_amt > 0 ? $ver_amt : $paid_amt); ?>" style="width:120px">
+      <button type="button" class="button" id="aametVerifyBtn" data-href="<?php echo esc_url($act_url('verify')); ?>">Mark verified</button>
+      <?php if (!$is_verified) : ?>
+        <span style="color:#92400e;font-size:12px">Verify bank-matched amount before generating receipt.</span>
+      <?php endif; ?>
+    </div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid #dcdcde;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <?php if ($is_verified) : ?>
+        <a class="button button-primary" href="<?php echo esc_url($act_url('gen_send')); ?>"><?php echo $rcpt_id > 0 ? 'Send uploaded/saved receipt' : 'Generate &amp; send receipt'; ?></a>
+      <?php else : ?>
+        <button type="button" class="button button-primary" disabled title="Verify bank-matched amount first">Generate &amp; send receipt</button>
+      <?php endif; ?>
+      <?php if ($rcpt_no !== '' && $is_verified) : ?>
+        <button type="button" class="button" id="aametVoidBtn" data-href="<?php echo esc_url($act_url('void_reissue')); ?>">Void &amp; reissue receipt</button>
+      <?php endif; ?>
       <a class="button" href="<?php echo esc_url($act_url('mark_sent')); ?>">Mark receipt sent</a>
       <?php if ($wa_href) : ?>
         <a class="button" href="<?php echo esc_url($wa_href); ?>" target="_blank" rel="noopener">WhatsApp donor ↗</a>
@@ -728,6 +814,16 @@ function aamet_render_donation_metabox($post) {
     </div>
     <script>
     jQuery(function($){
+      $('#aametVerifyBtn').on('click', function(){
+        var v = parseInt($('#aametVerifyAmt').val(), 10);
+        if (isNaN(v) || v < 1) { alert('Enter a valid bank-matched amount (>= 1).'); return; }
+        window.location.href = $(this).data('href') + '&verified_amount=' + encodeURIComponent(String(v));
+      });
+      $('#aametVoidBtn').on('click', function(){
+        var r = window.prompt('Reason for voiding receipt <?php echo esc_js($rcpt_no); ?>:', 'Amount correction');
+        if (r === null) return;
+        window.location.href = $(this).data('href') + '&void_reason=' + encodeURIComponent(r);
+      });
       $('#aametDnPickReceipt').on('click', function(e){
         e.preventDefault();
         var frame = wp.media({ title: 'Choose Signed 80G Receipt PDF', library: { type: 'application/pdf' }, multiple: false });
@@ -762,7 +858,100 @@ add_action('save_post_aamet_donation', function ($post_id) {
 });
 
 /**
- * Admin Action Handler: verify, gen_send (respects uploaded receipt override), mark_sent.
+ * Helper: void current receipt on a donation (keep PDF & attachment intact) and issue the next sequential receipt.
+ */
+function aamet_void_and_reissue_receipt($pid, $reason = 'Amount correction') {
+    $old_no = (string) get_post_meta($pid, '_aamet_dn_receipt_no', true);
+    $old_id = (int) get_post_meta($pid, '_aamet_dn_receipt_id', true);
+    $ver_amt = (int) get_post_meta($pid, '_aamet_dn_verified_amount', true);
+    if ($ver_amt < 1) {
+        return ['ok' => false, 'msg' => 'Verify bank-matched amount before reissuing receipt.'];
+    }
+    $now_str = wp_date('Y-m-d H:i:s T');
+
+    if ($old_no !== '') {
+        $voided = get_post_meta($pid, '_aamet_dn_voided_receipts', true);
+        if (!is_array($voided)) $voided = [];
+        $voided[] = [
+            'no'        => $old_no,
+            'id'        => $old_id,
+            'voided_at' => $now_str,
+            'reason'    => $reason,
+        ];
+        update_post_meta($pid, '_aamet_dn_voided_receipts', $voided);
+        update_post_meta($pid, '_aamet_dn_voided_at', $now_str);
+        update_post_meta($pid, '_aamet_dn_void_reason', $reason);
+    }
+
+    $new_no = aamet_next_receipt_no();
+    $ct     = function_exists('aamet_get_contact') ? aamet_get_contact() : [];
+    $bytes  = aamet_generate_80g_receipt_pdf([
+        'receipt_no'    => $new_no,
+        'replaces_no'   => $old_no,
+        'issue_date'    => wp_date('d M Y'),
+        'name'          => (string) get_post_meta($pid, '_aamet_dn_name', true),
+        'email'         => (string) get_post_meta($pid, '_aamet_dn_email', true),
+        'mobile'        => (string) get_post_meta($pid, '_aamet_dn_mobile', true),
+        'pan'           => (string) get_post_meta($pid, '_aamet_dn_pan', true),
+        'amount'        => $ver_amt,
+        'method'        => (string) get_post_meta($pid, '_aamet_dn_method', true),
+        'utr'           => (string) get_post_meta($pid, '_aamet_dn_utr', true),
+        'pay_date'      => (string) get_post_meta($pid, '_aamet_dn_pay_date', true),
+        'trust_address' => (string) ($ct['address_en'] ?? 'Lawspet, Puducherry, India  |  aametngopy.org.in'),
+    ]);
+    $safe_no = preg_replace('/[^A-Za-z0-9_-]/', '-', $new_no);
+    $upload  = wp_upload_bits("AAMET-80G-{$safe_no}.pdf", null, $bytes);
+    if (!empty($upload['error'])) {
+        return ['ok' => false, 'msg' => 'PDF save failed: ' . $upload['error']];
+    }
+    $file_path = $upload['file'];
+    $new_id = (int) wp_insert_attachment([
+        'post_mime_type' => 'application/pdf',
+        'post_title'     => '80G Receipt ' . $new_no,
+        'post_status'    => 'inherit',
+    ], $file_path, $pid);
+    if ($new_id <= 0 || is_wp_error($new_id)) {
+        return ['ok' => false, 'msg' => 'Attachment save failed.'];
+    }
+
+    update_post_meta($pid, '_aamet_dn_receipt_no', $new_no);
+    update_post_meta($pid, '_aamet_dn_receipt_id', (string) $new_id);
+    update_post_meta($pid, '_aamet_dn_status', 'receipt_sent');
+
+    $lang = (string) (get_post_meta($pid, '_aamet_dn_lang', true) ?: 'en');
+    $str  = aamet_upi_strings($lang);
+    $donor_email = sanitize_email((string) get_post_meta($pid, '_aamet_dn_email', true));
+    $donor_name  = (string) get_post_meta($pid, '_aamet_dn_name', true);
+    $amt_fmt     = aamet_fmt_inr_plain($ver_amt);
+    $corr_line   = $old_no !== ''
+        ? str_replace(['{old}', '{amt}'], [$old_no, $amt_fmt], $str['corrEmailTpl'])
+        : '';
+
+    $mailed = false;
+    if ($donor_email && file_exists($file_path)) {
+        $subj = "Your 80G receipt — {$new_no}";
+        $body = "Namaskaram {$donor_name},\n\n"
+            . ($corr_line !== '' ? $corr_line . "\n\n" : '')
+            . "Your official 80G donation receipt ({$new_no}) for ₹{$amt_fmt} is attached.\n\n"
+            . "Warm regards,\nArutguru Acchuthadasar Musical & Educational Trust\nhttps://aametngopy.org.in";
+        $mailed = (bool) wp_mail($donor_email, $subj, $body, ['Content-Type: text/plain; charset=UTF-8'], [$file_path]);
+    }
+
+    return [
+        'ok'     => true,
+        'old_no' => $old_no,
+        'old_id' => $old_id,
+        'new_no' => $new_no,
+        'new_id' => $new_id,
+        'mailed' => $mailed,
+        'msg'    => $mailed
+            ? "Voided {$old_no} (kept media #{$old_id}); reissued {$new_no} (media #{$new_id}) and emailed {$donor_email}."
+            : "Voided {$old_no} (kept media #{$old_id}); reissued {$new_no} (media #{$new_id}); mail failed — check SMTP.",
+    ];
+}
+
+/**
+ * Admin Action Handler: verify, gen_send (gated on verified_amount), void_reissue, mark_sent.
  */
 add_action('admin_post_aamet_donation_action', function () {
     if (!current_user_can('manage_options')) wp_die('Forbidden', 403);
@@ -773,67 +962,119 @@ add_action('admin_post_aamet_donation_action', function () {
 
     $msg = '';
     if ($act === 'verify') {
+        $ver_amt = isset($_GET['verified_amount']) ? absint($_GET['verified_amount']) : 0;
+        if ($ver_amt < 1) {
+            $ver_amt = (int) (get_post_meta($pid, '_aamet_dn_paid_amount', true) ?: get_post_meta($pid, '_aamet_dn_amount', true));
+        }
+        $user = wp_get_current_user();
+        update_post_meta($pid, '_aamet_dn_verified_amount', (string) $ver_amt);
+        update_post_meta($pid, '_aamet_dn_verified_at', wp_date('Y-m-d H:i:s T'));
+        update_post_meta($pid, '_aamet_dn_verified_by', $user->user_login ?: 'admin');
         update_post_meta($pid, '_aamet_dn_status', 'verified');
-        $msg = 'Donation marked as verified.';
+        $msg = 'Donation verified at ₹' . aamet_fmt_inr_plain($ver_amt) . '.';
     } elseif ($act === 'mark_sent') {
         update_post_meta($pid, '_aamet_dn_status', 'receipt_sent');
         $msg = 'Donation marked as receipt sent.';
+    } elseif ($act === 'void_reissue') {
+        $reason = isset($_GET['void_reason']) ? sanitize_text_field(wp_unslash($_GET['void_reason'])) : 'Amount correction';
+        $res = aamet_void_and_reissue_receipt($pid, $reason ?: 'Amount correction');
+        $msg = $res['msg'];
     } elseif ($act === 'gen_send') {
-        $rcpt_id = (int) get_post_meta($pid, '_aamet_dn_receipt_id', true);
-        $rcpt_no = (string) get_post_meta($pid, '_aamet_dn_receipt_no', true);
-        if ($rcpt_no === '') {
-            $rcpt_no = aamet_next_receipt_no();
-            update_post_meta($pid, '_aamet_dn_receipt_no', $rcpt_no);
-        }
+        $st      = (string) get_post_meta($pid, '_aamet_dn_status', true);
+        $ver_amt = (int) get_post_meta($pid, '_aamet_dn_verified_amount', true);
+        if (!in_array($st, ['verified', 'receipt_sent'], true) || $ver_amt < 1) {
+            $msg = 'Receipt generation blocked: mark the donation verified with bank-matched amount first.';
+        } else {
+            $rcpt_id = (int) get_post_meta($pid, '_aamet_dn_receipt_id', true);
+            $rcpt_no = (string) get_post_meta($pid, '_aamet_dn_receipt_no', true);
+            if ($rcpt_no === '') {
+                $rcpt_no = aamet_next_receipt_no();
+                update_post_meta($pid, '_aamet_dn_receipt_no', $rcpt_no);
+            }
 
-        $file_path = $rcpt_id > 0 ? get_attached_file($rcpt_id) : '';
-        if (!$file_path || !file_exists($file_path)) {
-            $ct = function_exists('aamet_get_contact') ? aamet_get_contact() : [];
-            $bytes = aamet_generate_80g_receipt_pdf([
-                'receipt_no'    => $rcpt_no,
-                'issue_date'    => wp_date('d M Y'),
-                'name'          => (string) get_post_meta($pid, '_aamet_dn_name', true),
-                'email'         => (string) get_post_meta($pid, '_aamet_dn_email', true),
-                'mobile'        => (string) get_post_meta($pid, '_aamet_dn_mobile', true),
-                'pan'           => (string) get_post_meta($pid, '_aamet_dn_pan', true),
-                'amount'        => (int) get_post_meta($pid, '_aamet_dn_amount', true),
-                'method'        => (string) get_post_meta($pid, '_aamet_dn_method', true),
-                'utr'           => (string) get_post_meta($pid, '_aamet_dn_utr', true),
-                'pay_date'      => (string) get_post_meta($pid, '_aamet_dn_pay_date', true),
-                'trust_address' => (string) ($ct['address_en'] ?? 'Lawspet, Puducherry, India  |  aametngopy.org.in'),
-            ]);
-            $safe_no = preg_replace('/[^A-Za-z0-9_-]/', '-', $rcpt_no);
-            $upload  = wp_upload_bits("AAMET-80G-{$safe_no}.pdf", null, $bytes);
-            if (!empty($upload['error'])) {
-                $msg = 'PDF save failed: ' . $upload['error'];
-            } else {
-                $file_path = $upload['file'];
-                $att_id = wp_insert_attachment([
-                    'post_mime_type' => 'application/pdf',
-                    'post_title'     => '80G Receipt ' . $rcpt_no,
-                    'post_status'    => 'inherit',
-                ], $file_path, $pid);
-                if (!is_wp_error($att_id) && $att_id > 0) {
-                    $rcpt_id = (int) $att_id;
-                    update_post_meta($pid, '_aamet_dn_receipt_id', (string) $rcpt_id);
+            $file_path = $rcpt_id > 0 ? get_attached_file($rcpt_id) : '';
+            if (!$file_path || !file_exists($file_path)) {
+                $ct = function_exists('aamet_get_contact') ? aamet_get_contact() : [];
+                $bytes = aamet_generate_80g_receipt_pdf([
+                    'receipt_no'    => $rcpt_no,
+                    'issue_date'    => wp_date('d M Y'),
+                    'name'          => (string) get_post_meta($pid, '_aamet_dn_name', true),
+                    'email'         => (string) get_post_meta($pid, '_aamet_dn_email', true),
+                    'mobile'        => (string) get_post_meta($pid, '_aamet_dn_mobile', true),
+                    'pan'           => (string) get_post_meta($pid, '_aamet_dn_pan', true),
+                    'amount'        => $ver_amt,
+                    'method'        => (string) get_post_meta($pid, '_aamet_dn_method', true),
+                    'utr'           => (string) get_post_meta($pid, '_aamet_dn_utr', true),
+                    'pay_date'      => (string) get_post_meta($pid, '_aamet_dn_pay_date', true),
+                    'trust_address' => (string) ($ct['address_en'] ?? 'Lawspet, Puducherry, India  |  aametngopy.org.in'),
+                ]);
+                $safe_no = preg_replace('/[^A-Za-z0-9_-]/', '-', $rcpt_no);
+                $upload  = wp_upload_bits("AAMET-80G-{$safe_no}.pdf", null, $bytes);
+                if (!empty($upload['error'])) {
+                    $msg = 'PDF save failed: ' . $upload['error'];
+                } else {
+                    $file_path = $upload['file'];
+                    $att_id = wp_insert_attachment([
+                        'post_mime_type' => 'application/pdf',
+                        'post_title'     => '80G Receipt ' . $rcpt_no,
+                        'post_status'    => 'inherit',
+                    ], $file_path, $pid);
+                    if (!is_wp_error($att_id) && $att_id > 0) {
+                        $rcpt_id = (int) $att_id;
+                        update_post_meta($pid, '_aamet_dn_receipt_id', (string) $rcpt_id);
+                    }
                 }
             }
-        }
 
-        $donor_email = sanitize_email((string) get_post_meta($pid, '_aamet_dn_email', true));
-        $donor_name  = (string) get_post_meta($pid, '_aamet_dn_name', true);
-        $mailed = false;
-        if ($donor_email && $file_path && file_exists($file_path)) {
-            $subj = "Your 80G receipt — {$rcpt_no}";
-            $body = "Namaskaram {$donor_name},\n\nThank you for your generous donation to Arutguru Acchuthadasar Musical & Educational Trust.\nYour official 80G donation receipt ({$rcpt_no}) is attached.\n\nWarm regards,\nArutguru Acchuthadasar Musical & Educational Trust\nhttps://aametngopy.org.in";
-            $mailed = (bool) wp_mail($donor_email, $subj, $body, ['Content-Type: text/plain; charset=UTF-8'], [$file_path]);
+            $donor_email = sanitize_email((string) get_post_meta($pid, '_aamet_dn_email', true));
+            $donor_name  = (string) get_post_meta($pid, '_aamet_dn_name', true);
+            $mailed = false;
+            if ($donor_email && $file_path && file_exists($file_path)) {
+                $subj = "Your 80G receipt — {$rcpt_no}";
+                $body = "Namaskaram {$donor_name},\n\nThank you for your generous donation to Arutguru Acchuthadasar Musical & Educational Trust.\nYour official 80G donation receipt ({$rcpt_no}) is attached.\n\nWarm regards,\nArutguru Acchuthadasar Musical & Educational Trust\nhttps://aametngopy.org.in";
+                $mailed = (bool) wp_mail($donor_email, $subj, $body, ['Content-Type: text/plain; charset=UTF-8'], [$file_path]);
+            }
+            update_post_meta($pid, '_aamet_dn_status', 'receipt_sent');
+            $msg = $mailed
+                ? "Receipt {$rcpt_no} sent to {$donor_email}."
+                : "Receipt {$rcpt_no} saved (mail delivery failed — check SMTP). Status set to receipt_sent.";
         }
-        update_post_meta($pid, '_aamet_dn_status', 'receipt_sent');
-        $msg = $mailed
-            ? "Receipt {$rcpt_no} sent to {$donor_email}."
-            : "Receipt {$rcpt_no} saved (mail delivery failed — check SMTP). Status set to receipt_sent.";
     }
 
     wp_safe_redirect(add_query_arg(['post' => $pid, 'action' => 'edit', 'aamet_dn_msg' => $msg], admin_url('post.php')));
     exit;
+});
+
+/**
+ * Owner-authorized one-time correction for Donation Record 931:
+ * selected_amount=1000, paid_amount=1, verified_amount=1; void 0001 (keep file), reissue 0002 with replaces-line + correction email.
+ */
+add_action('admin_init', function () {
+    if (!current_user_can('manage_options') || wp_doing_ajax()) return;
+    if (get_option('aamet_fix_931_v1') === '1') return;
+    $p = get_post(931);
+    if (!$p instanceof WP_Post || $p->post_type !== 'aamet_donation') return;
+
+    $name = (string) get_post_meta(931, '_aamet_dn_name', true);
+    update_post_meta(931, '_aamet_dn_selected_amount', '1000');
+    update_post_meta(931, '_aamet_dn_paid_amount', '1');
+    update_post_meta(931, '_aamet_dn_amount', '1');
+    update_post_meta(931, '_aamet_dn_verified_amount', '1');
+    update_post_meta(931, '_aamet_dn_verified_at', wp_date('Y-m-d H:i:s T'));
+    update_post_meta(931, '_aamet_dn_verified_by', 'owner');
+    wp_update_post(['ID' => 931, 'post_title' => ($name ?: 'Donor') . ' — ₹1']);
+
+    $res = aamet_void_and_reissue_receipt(931, 'Owner confirmed bank credit was ₹1 (selected pill was ₹1,000)');
+    update_option('aamet_fix_931_report', $res['msg'], false);
+    update_option('aamet_fix_931_v1', '1', false);
+}, 30);
+
+add_action('admin_notices', function () {
+    if (!current_user_can('manage_options')) return;
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->post_type !== 'aamet_donation') return;
+    $rep = (string) get_option('aamet_fix_931_report', '');
+    if ($rep !== '') {
+        echo '<div class="notice notice-success is-dismissible"><p><strong>Record 931 correction complete:</strong> ' . esc_html($rep) . '</p></div>';
+    }
 });

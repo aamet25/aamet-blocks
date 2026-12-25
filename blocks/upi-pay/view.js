@@ -40,6 +40,9 @@
     var giftAmt = root.querySelector('[data-upi-gift-amt]');
     var impactEl = root.querySelector('[data-upi-impact]');
     var amtHidden = root.querySelector('[data-upi-amt-input]');
+    var paidIn = root.querySelector('[data-upi-paid-input]');
+    var mismatchEl = root.querySelector('[data-upi-mismatch]');
+    var paidTouched = false;
     var stickyAmt = root.querySelector('[data-upi-sticky-amt]');
     var stickyLink = root.querySelector('[data-upi-sticky-link]');
     var copyBtn = root.querySelector('[data-upi-copy]');
@@ -155,6 +158,20 @@
       return window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 900px)').matches;
     }
 
+    function syncMismatch() {
+      if (!mismatchEl || !paidIn) return;
+      var pv = parseInt(paidIn.value, 10);
+      if (!isNaN(pv) && pv >= 1 && pv !== amount) {
+        var tpl = str.mismatchTpl || 'You selected ₹{sel} but declared ₹{paid} as paid — the receipt uses the paid amount after bank verification.';
+        mismatchEl.textContent = tpl
+          .replace('{sel}', Number(amount).toLocaleString('en-IN'))
+          .replace('{paid}', Number(pv).toLocaleString('en-IN'));
+        mismatchEl.hidden = false;
+      } else {
+        mismatchEl.hidden = true;
+      }
+    }
+
     function render() {
       var fmt = fmtInr(amount).replace('₹', '');
       var intended = buildCleanPayload('upi://pay');
@@ -165,6 +182,8 @@
       if (giftAmt) giftAmt.textContent = '₹' + fmt;
       if (stickyAmt) stickyAmt.textContent = '₹' + fmt;
       if (amtHidden) amtHidden.value = String(amount);
+      if (paidIn && !paidTouched) paidIn.value = String(amount);
+      syncMismatch();
       if (impactEl) impactEl.textContent = impacts[String(amount)] || impacts.custom || '';
 
       // Deep links always carry clean params + live am=
@@ -343,6 +362,12 @@
 
     if (panIn) panIn.addEventListener('input', function () { panIn.value = panIn.value.toUpperCase(); });
     if (utrIn) utrIn.addEventListener('input', function () { utrIn.value = utrIn.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    if (paidIn) {
+      paidIn.addEventListener('input', function () {
+        paidTouched = true;
+        syncMismatch();
+      });
+    }
 
     function setErr(id, msg) {
       var el = root.querySelector('#' + id);
@@ -357,6 +382,7 @@
         setErr('upiEmailErr', '');
         setErr('upiMobileErr', '');
         setErr('upiPanErr', '');
+        setErr('upiPaidErr', '');
         setErr('upiUtrErr', '');
 
         var nameVal = (form.name.value || '').trim();
@@ -365,6 +391,7 @@
         if (mobRaw.length === 11 && mobRaw[0] === '0') mobRaw = mobRaw.slice(1);
         else if (mobRaw.length === 12 && mobRaw.indexOf('91') === 0) mobRaw = mobRaw.slice(2);
         var panVal = (form.pan.value || '').trim().toUpperCase();
+        var paidVal = paidIn ? parseInt(paidIn.value, 10) : amount;
         var utrVal = (form.utr.value || '').trim().toUpperCase();
 
         var firstBad = null;
@@ -372,8 +399,8 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { setErr('upiEmailErr', str.errEmail || 'Invalid email'); firstBad = firstBad || form.email; }
         if (!/^[6-9]\d{9}$/.test(mobRaw)) { setErr('upiMobileErr', str.errMobile || 'Invalid mobile'); firstBad = firstBad || form.mobile; }
         if (panVal && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(panVal)) { setErr('upiPanErr', str.errPan || 'Invalid PAN'); firstBad = firstBad || form.pan; }
+        if (isNaN(paidVal) || paidVal < 1) { setErr('upiPaidErr', str.errAmt || 'Invalid amount'); firstBad = firstBad || paidIn; }
         if (!/^[A-Za-z0-9]{12,22}$/.test(utrVal)) { setErr('upiUtrErr', str.errUtr || 'Invalid UTR'); firstBad = firstBad || form.utr; }
-        if (amount < 1) { if (formErr) formErr.textContent = str.errAmt || 'Invalid amount'; return; }
 
         if (firstBad) {
           firstBad.focus();
@@ -386,7 +413,9 @@
         }
 
         var fd = new FormData(form);
-        fd.set('amount', String(amount));
+        fd.set('selected_amount', String(amount));
+        fd.set('paid_amount', String(paidVal));
+        fd.set('amount', String(paidVal));
         fd.set('mobile', mobRaw);
         fd.set('pan', panVal);
         fd.set('utr', utrVal);
