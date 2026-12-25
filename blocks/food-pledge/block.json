@@ -2,10 +2,16 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "aamet/food-pledge",
-  "version": "1.0.0",
-  "title": "AAMET Food Pledge Form",
+  "version": "1.1.0",
+  "title": "AAMET Donation Pledge Form",
   "category": "aamet",
-  "description": "Locked right-column food donation pledge card (items, qty/unit, drop/pickup, phone validation).",
+  "description": "Locked right-column donation pledge card for Food (kind=food) or Pooja items (kind=pooja).",
+  "attributes": {
+    "kind": {
+      "type": "string",
+      "default": "food"
+    }
+  },
   "supports": {
     "html": false,
     "lock": true

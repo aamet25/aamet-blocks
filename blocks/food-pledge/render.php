@@ -11,7 +11,11 @@ if (!defined('ABSPATH')) {
 }
 
 $lang    = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
-$str     = function_exists('aamet_food_strings') ? aamet_food_strings($lang) : [];
+$kind    = (isset($attributes['kind']) && $attributes['kind'] === 'pooja') ? 'pooja' : 'food';
+$f_str   = function_exists('aamet_food_strings') ? aamet_food_strings($lang) : [];
+$p_str   = ($kind === 'pooja' && function_exists('aamet_pooja_strings')) ? aamet_pooja_strings($lang) : [];
+$str     = $kind === 'pooja' ? array_merge($f_str, $p_str) : $f_str;
+$units   = $kind === 'pooja' && !empty($str['units']) ? $str['units'] : ['kg' => 'kg', 'L' => 'L', 'packs' => 'packs'];
 $sent_ok = isset($_GET['pledge_sent']) && $_GET['pledge_sent'] === '1';
 $err_msg = isset($_GET['pledge_err']) ? sanitize_text_field(wp_unslash($_GET['pledge_err'])) : '';
 
@@ -32,6 +36,7 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'dn-card fp-card', 'id
     <input type="hidden" name="aamet_ts" value="<?php echo (int) $ts; ?>">
     <input type="hidden" name="aamet_sig" value="<?php echo esc_attr($sig); ?>">
     <input type="hidden" name="lang" value="<?php echo esc_attr($lang); ?>">
+    <input type="hidden" name="kind" value="<?php echo esc_attr($kind); ?>">
     <div style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true">
       <label>Leave empty <input type="text" name="aamet_hp" tabindex="-1" autocomplete="off"></label>
     </div>
@@ -55,9 +60,9 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'dn-card fp-card', 'id
       <div class="dn-field">
         <label class="dn-fl" for="fpUnit"><?php echo esc_html($str['unitLabel']); ?></label>
         <select class="dn-in" id="fpUnit" name="unit">
-          <option value="kg">kg</option>
-          <option value="L">L</option>
-          <option value="packs">packs</option>
+          <?php foreach ($units as $uk => $ulbl) : ?>
+            <option value="<?php echo esc_attr($uk); ?>"><?php echo esc_html($ulbl); ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
     </div>

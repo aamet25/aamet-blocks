@@ -256,6 +256,9 @@ add_action('admin_init', function () {
     if (get_option('aamet_donate_money_tabs_v1') !== '1') {
         aamet_donate_prepend_money_tabs();
     }
+    if (get_option('aamet_donate_pooja_v1_done') !== '1') {
+        aamet_donate_ensure_pooja_pages();
+    }
 }, 22);
 
 /**
@@ -666,4 +669,139 @@ function aamet_donate_ensure_food_pages() {
         pll_save_post_translations($created_map);
     }
     update_option('aamet_donate_food_v1_done', '1', false);
+}
+
+/**
+ * Guarded one-time creation of /donate/pooja-items/ (+ TA/HI Polylang pages)
+ * mirroring /donate/food/ with kind="pooja".
+ */
+function aamet_donate_ensure_pooja_pages() {
+    if (get_option('aamet_donate_pooja_v1_done') === '1' || !function_exists('aamet_pooja_strings') || !function_exists('aamet_food_strings')) {
+        return;
+    }
+    $defs = [
+        'en' => ['parent' => 'donate', 'slug' => 'pooja-items', 'title' => 'Donate pooja items'],
+        'ta' => ['parent' => 'donate-ta', 'slug' => 'pooja-items-ta', 'title' => 'பூஜை பொருட்கள் அன்பளிப்பு'],
+        'hi' => ['parent' => 'donate-hi', 'slug' => 'pooja-items-hi', 'title' => 'पूजा सामग्री दान'],
+    ];
+    $impact_defs = [
+        'en' => [
+            ['camphor', '1 kg camphor', 'Evening aarti for a month of class days.', '[TBC]'],
+            ['oil',     '5 L lamp oil', 'Lamps lit through a term of evening practice.', '[TBC]'],
+            ['wicks',   '100 cotton wicks', 'Daily deepam for a month.', '[TBC]'],
+            ['flowers', 'Festival garland set', 'Flowers for Guru Pooja week.', '[TBC]'],
+        ],
+        'ta' => [
+            ['camphor', '1 கிலோ கற்பூரம்', 'ஒரு மாத வகுப்பு நாட்களின் மாலை ஆரத்தி.', '[TBC]'],
+            ['oil',     '5 லிட்டர் விளக்கு எண்ணெய்', 'ஒரு பருவத்தின் மாலைப் பயிற்சி தீபங்களுக்கு.', '[TBC]'],
+            ['wicks',   '100 பஞ்சு திரி', 'ஒரு மாத தினசரி தீபத்திற்கு.', '[TBC]'],
+            ['flowers', 'விழா மாலைத் தொகுப்பு', 'குரு பூஜை வாரத்திற்கான மலர்கள்.', '[TBC]'],
+        ],
+        'hi' => [
+            ['camphor', '1 किग्रा कपूर', 'एक माह की कक्षाओं हेतु संध्या आरती।', '[TBC]'],
+            ['oil',     '5 लीटर दीपक तेल', 'एक सत्र के संध्या अभ्यास हेतु दीप।', '[TBC]'],
+            ['wicks',   '100 बत्तियाँ', 'एक माह का दैनिक दीपम।', '[TBC]'],
+            ['flowers', 'उत्सव माला सेट', 'गुरु पूजा सप्ताह हेतु फूल।', '[TBC]'],
+        ],
+    ];
+
+    $created_map = [];
+    foreach ($defs as $lang => $d) {
+        $parent_pg = get_page_by_path($d['parent']);
+        $parent_id = ($parent_pg instanceof WP_Post) ? (int) $parent_pg->ID : 0;
+        $money_url = $parent_id > 0 ? get_permalink($parent_id) : home_url($lang === 'en' ? '/donate/' : "/{$lang}/{$d['parent']}/");
+        $f_s       = aamet_food_strings($lang);
+        $s         = array_merge($f_s, aamet_pooja_strings($lang));
+
+        $blocks = [];
+        $blocks[] = "<!-- wp:shortcode {\"lock\":{\"move\":true,\"remove\":true}} -->\n[aamet_donate_tabs active=\"pooja\"]\n<!-- /wp:shortcode -->";
+
+        $blocks[] = "<!-- wp:group {\"className\":\"dn-hero fp-hero\",\"anchor\":\"pooja-hero\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div id=\"pooja-hero\" class=\"wp-block-group dn-hero fp-hero\">"
+            . "<!-- wp:group {\"className\":\"wrap\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div class=\"wp-block-group wrap\">"
+            . "<!-- wp:group {\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div class=\"wp-block-group\">"
+            . "<!-- wp:paragraph {\"className\":\"dn-eyebrow\"} -->\n<p class=\"dn-eyebrow\">" . esc_html($s['kicker']) . "</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:heading {\"level\":1,\"className\":\"dn-h2\"} -->\n<h1 class=\"wp-block-heading dn-h2\">" . esc_html($s['h1']) . "</h1>\n<!-- /wp:heading -->\n"
+            . "<!-- wp:paragraph {\"className\":\"dn-lead\"} -->\n<p class=\"dn-lead\"><strong>" . esc_html($s['heroLine']) . "</strong> " . esc_html($s['lead']) . "</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:group {\"className\":\"dn-badges\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div class=\"wp-block-group dn-badges\">"
+            . "<!-- wp:paragraph {\"className\":\"dn-badge\"} -->\n<p class=\"dn-badge\">12A Tax-Exempt</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:paragraph {\"className\":\"dn-badge\"} -->\n<p class=\"dn-badge\">CSR-1 Registered</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:paragraph {\"className\":\"dn-badge\"} -->\n<p class=\"dn-badge\">Photo [TBC]</p>\n<!-- /wp:paragraph -->"
+            . "</div>\n<!-- /wp:group -->"
+            . "</div>\n<!-- /wp:group -->\n"
+            . '<!-- wp:aamet/food-pledge {"kind":"pooja","lock":{"move":true,"remove":true}} /-->'
+            . "</div>\n<!-- /wp:group --></div>\n<!-- /wp:group -->";
+
+        $cards_html = '';
+        foreach ($impact_defs[$lang] as $ic) {
+            $cards_html .= "<!-- wp:group {\"className\":\"dn-icard\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+                . "<div class=\"wp-block-group dn-icard\">"
+                . "<!-- wp:html -->\n<div class=\"fp-card-ph\"><span>Photo [TBC]</span></div>\n<!-- /wp:html -->\n"
+                . "<!-- wp:group {\"className\":\"dn-icard-b\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+                . "<div class=\"wp-block-group dn-icard-b\">"
+                . "<!-- wp:paragraph {\"className\":\"amt\"} -->\n<p class=\"amt\">" . esc_html($ic[3]) . "</p>\n<!-- /wp:paragraph -->\n"
+                . "<!-- wp:heading {\"level\":4} -->\n<h4 class=\"wp-block-heading\">" . esc_html($ic[1]) . "</h4>\n<!-- /wp:heading -->\n"
+                . "<!-- wp:paragraph -->\n<p>" . esc_html($ic[2]) . "</p>\n<!-- /wp:paragraph -->\n"
+                . "<!-- wp:html -->\n<button type=\"button\" class=\"dn-give\" data-fp-give=\"" . esc_attr($ic[0]) . "\">" . esc_html($s['giveThis']) . " →</button>\n<!-- /wp:html -->"
+                . "</div>\n<!-- /wp:group --></div>\n<!-- /wp:group -->\n";
+        }
+        $blocks[] = "<!-- wp:group {\"className\":\"dn-sec\",\"anchor\":\"pooja-impact\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div id=\"pooja-impact\" class=\"wp-block-group dn-sec\"><div class=\"wrap\">"
+            . "<!-- wp:paragraph {\"className\":\"dn-kicker\"} -->\n<p class=\"dn-kicker\">" . esc_html($s['impKicker']) . "</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:heading {\"level\":2} -->\n<h2 class=\"wp-block-heading\">" . esc_html($s['impHead']) . "</h2>\n<!-- /wp:heading -->\n"
+            . "<!-- wp:group {\"className\":\"dn-impacts\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div class=\"wp-block-group dn-impacts\">\n" . $cards_html . "</div>\n<!-- /wp:group -->\n"
+            . "<!-- wp:paragraph {\"className\":\"dn-small\"} -->\n<p class=\"dn-small\" style=\"text-align:left;margin-top:.8rem\">" . esc_html($s['impFoot']) . "</p>\n<!-- /wp:paragraph -->"
+            . "</div></div>\n<!-- /wp:group -->";
+
+        $blocks[] = "<!-- wp:group {\"className\":\"dn-story\",\"anchor\":\"pooja-story\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div id=\"pooja-story\" class=\"wp-block-group dn-story\"><div class=\"wrap dn-story-grid\">"
+            . "<!-- wp:html -->\n<div class=\"dn-collage\"><div class=\"fp-collage-ph\">Photo [TBC]</div><div class=\"fp-collage-ph\">Photo [TBC]</div><div class=\"fp-collage-ph\">Photo [TBC]</div></div>\n<!-- /wp:html -->\n"
+            . "<!-- wp:group {\"className\":\"dn-story-body\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div class=\"wp-block-group dn-story-body\">"
+            . "<!-- wp:paragraph {\"className\":\"dn-kicker\"} -->\n<p class=\"dn-kicker\">" . esc_html($s['storyKicker']) . "</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:heading {\"level\":2} -->\n<h2 class=\"wp-block-heading\">" . esc_html($s['storyHead']) . "</h2>\n<!-- /wp:heading -->\n"
+            . "<!-- wp:paragraph {\"className\":\"dn-story-p\"} -->\n<p class=\"dn-story-p\">" . esc_html($s['storyPara']) . "</p>\n<!-- /wp:paragraph -->\n"
+            . "<!-- wp:html -->\n<div class=\"fp-cross-card\"><strong>" . esc_html($s['crossTitle']) . "</strong> <a class=\"btn btn-gold\" href=\"" . esc_url($money_url) . "\">" . esc_html($s['crossBtn']) . "</a></div>\n<!-- /wp:html -->"
+            . "</div>\n<!-- /wp:group --></div></div>\n<!-- /wp:group -->";
+
+        $blocks[] = "<!-- wp:group {\"className\":\"dn-faq\",\"anchor\":\"pooja-faq\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div id=\"pooja-faq\" class=\"wp-block-group dn-faq\"><div class=\"wrap\">"
+            . "<!-- wp:heading {\"level\":2} -->\n<h2 class=\"wp-block-heading\">" . esc_html($s['faqHead']) . "</h2>\n<!-- /wp:heading -->\n"
+            . "<!-- wp:group {\"className\":\"dn-faq-list\",\"lock\":{\"move\":true,\"remove\":true}} -->\n"
+            . "<div class=\"wp-block-group dn-faq-list\">"
+            . "<!-- wp:details {\"className\":\"dn-q\"} -->\n<details class=\"wp-block-details dn-q\"><summary>" . esc_html($s['q1']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a1']) . "</p><!-- /wp:paragraph --></details>\n<!-- /wp:details -->\n"
+            . "<!-- wp:details {\"className\":\"dn-q\"} -->\n<details class=\"wp-block-details dn-q\"><summary>" . esc_html($s['q2']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a2']) . "</p><!-- /wp:paragraph --></details>\n<!-- /wp:details -->\n"
+            . "<!-- wp:details {\"className\":\"dn-q\"} -->\n<details class=\"wp-block-details dn-q\"><summary>" . esc_html($s['q3']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a3']) . "</p><!-- /wp:paragraph --></details>\n<!-- /wp:details -->\n"
+            . "<!-- wp:details {\"className\":\"dn-q\"} -->\n<details class=\"wp-block-details dn-q\"><summary>" . esc_html($s['q4']) . "</summary><!-- wp:paragraph --><p>" . esc_html($s['a4']) . "</p><!-- /wp:paragraph --></details>\n<!-- /wp:details -->"
+            . "</div>\n<!-- /wp:group --></div></div>\n<!-- /wp:group -->";
+
+        $content  = implode("\n\n", $blocks);
+        $existing = get_page_by_path($d['parent'] . '/' . $d['slug']);
+        if ($existing instanceof WP_Post) {
+            $pid = (int) $existing->ID;
+        } else {
+            $pid = wp_insert_post([
+                'post_type'    => 'page',
+                'post_status'  => 'publish',
+                'post_title'   => $d['title'],
+                'post_name'    => $d['slug'],
+                'post_parent'  => $parent_id,
+                'post_content' => $content,
+            ]);
+            if (is_wp_error($pid)) continue;
+            $pid = (int) $pid;
+        }
+        if ($pid > 0 && function_exists('pll_set_post_language')) {
+            pll_set_post_language($pid, $lang);
+        }
+        if ($pid > 0) $created_map[$lang] = $pid;
+    }
+    if (count($created_map) > 1 && function_exists('pll_save_post_translations')) {
+        pll_save_post_translations($created_map);
+    }
+    update_option('aamet_donate_pooja_v1_done', '1', false);
 }

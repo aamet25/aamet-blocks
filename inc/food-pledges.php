@@ -182,27 +182,177 @@ function aamet_food_strings($lang = 'en') {
 }
 
 /**
- * Shared sub-nav tab bar shortcode: [aamet_donate_tabs active="money|food"].
+ * Verbatim EN/TA/HI strings for Donate Pooja items page/form & Tab 3.
+ */
+function aamet_pooja_strings($lang = 'en') {
+    $all = [
+        'en' => [
+            'tabPooja'    => 'Donate Pooja items',
+            'h1'          => 'Donate pooja items',
+            'heroLine'    => 'Light a lamp for every learner.',
+            'lead'        => 'Donate camphor, incense, lamp oil, ghee, wicks, flowers, turmeric–kumkum or fruits for the Trust\'s daily pooja and festival days — we coordinate drop-off or pickup in Puducherry.',
+            'kicker'      => 'Daily Pooja & Festival Offerings',
+            'cardHead'    => 'Your pooja pledge',
+            'items'       => [
+                'coconut'  => 'Coconut',
+                'camphor'  => 'Camphor',
+                'incense'  => 'Incense sticks',
+                'oil'      => 'Lamp oil',
+                'ghee'     => 'Ghee',
+                'wicks'    => 'Cotton wicks',
+                'flowers'  => 'Flowers & garlands',
+                'turmeric' => 'Turmeric & kumkum',
+                'betel'    => 'Betel leaves & nuts',
+                'fruits'   => 'Fruits',
+                'other'    => 'Other',
+            ],
+            'units'       => [
+                'pieces' => 'pieces',
+                'kg'     => 'kg',
+                'L'      => 'L',
+                'packs'  => 'packs',
+                'sets'   => 'sets',
+            ],
+            'impKicker'   => 'Examples of pooja offerings',
+            'impHead'     => 'Sacred essentials for daily prayers & festivals',
+            'impFoot'     => 'Examples — quantities confirmed by the Trust. [TBC]',
+            'storyKicker' => 'Tradition & devotion',
+            'storyHead'   => 'Every offering becomes a blessing shared.',
+            'storyPara'   => 'Daily deepam and Guru Pooja observances anchor the spiritual rhythm of music learning at the Trust. [TBC — Trust narrative]',
+            'crossTitle'  => 'Prefer to fund a pooja?',
+            'crossBtn'    => 'Donate Money →',
+            'faqHead'     => 'Questions about pooja item donations',
+            'q1'          => 'What pooja items are accepted?',
+            'a1'          => 'Sealed and fresh offerings such as camphor, incense, lamp oil, ghee, wicks, flowers, fruits, and turmeric–kumkum. Brass lamps or vessels by prior arrangement. No expired or opened packs.',
+            'q2'          => 'How do drop-off and pickup work?',
+            'a2'          => 'Drop off during office hours or request pickup within Puducherry. We confirm timing by phone or WhatsApp within one working day.',
+            'q3'          => 'Can I fund a pooja instead of donating items?',
+            'a3'          => 'Yes — switch to the Donate Money tab to contribute online via UPI, Bank transfer, or Card / Net banking.',
+            'q4'          => 'Will I receive an acknowledgement or 80G receipt?',
+            'a4'          => 'An acknowledgement letter is issued on request. Section 80G tax receipts apply only to monetary donations.',
+        ],
+        'ta' => [
+            'tabPooja'    => 'பூஜை பொருள் அன்பளிப்பு',
+            'h1'          => 'பூஜை பொருட்கள் அன்பளிப்பு',
+            'heroLine'    => 'ஒவ்வொரு மாணவருக்கும் ஒரு விளக்கு ஏற்றுங்கள்.',
+            'lead'        => 'அறக்கட்டளையின் தினசரி பூஜைக்கும் விழா நாட்களுக்கும் கற்பூரம், ஊதுபத்தி, விளக்கு எண்ணெய், நெய், திரி, மலர்கள், மஞ்சள்–குங்குமம் அல்லது பழங்கள் அன்பளியுங்கள் — புதுச்சேரியில் கொண்டு வந்து கொடுக்க அல்லது எடுத்துச் செல்ல நாங்கள் ஒருங்கிணைக்கிறோம்.',
+            'kicker'      => 'தினசரி பூஜை & விழா காணிக்கைகள்',
+            'cardHead'    => 'உங்கள் பூஜை பொருள் அன்பளிப்பு',
+            'items'       => [
+                'coconut'  => 'தேங்காய்',
+                'camphor'  => 'கற்பூரம்',
+                'incense'  => 'ஊதுபத்தி',
+                'oil'      => 'விளக்கு எண்ணெய்',
+                'ghee'     => 'நெய்',
+                'wicks'    => 'பஞ்சு திரி',
+                'flowers'  => 'மலர்கள் & மாலை',
+                'turmeric' => 'மஞ்சள் & குங்குமம்',
+                'betel'    => 'வெற்றிலை & பாக்கு',
+                'fruits'   => 'பழங்கள்',
+                'other'    => 'மற்றவை',
+            ],
+            'units'       => [
+                'pieces' => 'எண்ணிக்கை',
+                'kg'     => 'கிலோ',
+                'L'      => 'லிட்டர்',
+                'packs'  => 'பாக்கெட்டுகள்',
+                'sets'   => 'தொகுப்புகள்',
+            ],
+            'impKicker'   => 'பூஜை காணிக்கை எடுத்துக்காட்டுகள்',
+            'impHead'     => 'தினசரி வழிபாட்டிற்கும் விழாக்களுக்குமான பொருட்கள்',
+            'impFoot'     => 'எடுத்துக்காட்டுகள் — அளவுகளை அறக்கட்டளை உறுதிப்படுத்தும். [TBC]',
+            'storyKicker' => 'மரபு & பக்தி',
+            'storyHead'   => 'ஒவ்வொரு காணிக்கையும் பகிரப்பட்ட அருளாகிறது.',
+            'storyPara'   => 'தினசரி தீபமும் குரு பூஜையும் அறக்கட்டளையின் இசைக் கற்றலுக்கு ஆன்மிக அடித்தளமாக அமைகின்றன. [TBC — Trust narrative]',
+            'crossTitle'  => 'பூஜைக்கு நிதி அளிக்க விரும்புகிறீர்களா?',
+            'crossBtn'    => 'பண அன்பளிப்பு →',
+            'faqHead'     => 'பூஜை பொருள் அன்பளிப்பு கேள்விகள்',
+            'q1'          => 'எந்த பூஜை பொருட்கள் ஏற்றுக்கொள்ளப்படும்?',
+            'a1'          => 'சீல் செய்யப்பட்ட மற்றும் புதிய பொருட்கள் (கற்பூரம், ஊதுபத்தி, எண்ணெய், நெய், திரி, மலர்கள், பழங்கள், மஞ்சள்–குங்குமம்). பித்தளை விளக்குகள்/பாத்திரங்கள் முன் ஏற்பாட்டுடன். காலாவதியான அல்லது திறந்த பாக்கெட்டுகள் வேண்டாம்.',
+            'q2'          => 'கொண்டு கொடுப்பது மற்றும் எடுத்துச் செல்வது எப்படி?',
+            'a2'          => 'அலுவலக நேரத்தில் கொண்டு கொடுக்கலாம் அல்லது புதுச்சேரியில் எடுத்துச் செல்லக் கோரலாம். ஒரு வேலை நாளில் தொலைபேசி/WhatsApp மூலம் உறுதி செய்வோம்.',
+            'q3'          => 'பொருட்களுக்குப் பதில் பூஜைக்கு நிதி அளிக்கலாமா?',
+            'a3'          => 'ஆம் — பண அன்பளிப்பு தாவலுக்குச் சென்று UPI, வங்கி பரிமாற்றம் அல்லது அட்டை வழியாக உதவலாம்.',
+            'q4'          => 'ஒப்புகைக் கடிதம் அல்லது 80G ரசீது கிடைக்குமா?',
+            'a4'          => 'கோரிக்கையின் பேரில் ஒப்புகைக் கடிதம் வழங்கப்படும். 80G வரி விலக்கு ரசீதுகள் பண நன்கொடைகளுக்கு மட்டுமே.',
+        ],
+        'hi' => [
+            'tabPooja'    => 'पूजा सामग्री दान',
+            'h1'          => 'पूजा सामग्री दान',
+            'heroLine'    => 'हर विद्यार्थी के लिए एक दीप जलाएँ.',
+            'lead'        => 'ट्रस्ट की दैनिक पूजा व उत्सव दिव्यों के लिए कपूर, अगरबत्ती, दीपक तेल, घी, बत्ती, फूल, हल्दी–कुमकुम या फल दान करें — पुडुचेरी में ड्रॉप-ऑफ या पिकअप हम समन्वित करते हैं.',
+            'kicker'      => 'दैनिक पूजा एवं उत्सव अर्पण',
+            'cardHead'    => 'आपका पूजा सामग्री संकल्प',
+            'items'       => [
+                'coconut'  => 'नारियल',
+                'camphor'  => 'कपूर',
+                'incense'  => 'अगरबत्ती',
+                'oil'      => 'दीपक तेल',
+                'ghee'     => 'घी',
+                'wicks'    => 'बत्ती',
+                'flowers'  => 'फूल व माला',
+                'turmeric' => 'हल्दी व कुमकुम',
+                'betel'    => 'पान व सुपारी',
+                'fruits'   => 'फल',
+                'other'    => 'अन्य',
+            ],
+            'units'       => [
+                'pieces' => 'नग',
+                'kg'     => 'किग्रा',
+                'L'      => 'लीटर',
+                'packs'  => 'पैक',
+                'sets'   => 'सेट',
+            ],
+            'impKicker'   => 'पूजा अर्पण उदाहरण',
+            'impHead'     => 'दैनिक प्रार्थना व उत्सव की पवित्र सामग्री',
+            'impFoot'     => 'उदाहरण — मात्रा ट्रस्ट द्वारा पुष्ट। [TBC]',
+            'storyKicker' => 'परंपरा एवं भक्ति',
+            'storyHead'   => 'हर अर्पण साझा आशीर्वाद बनता है.',
+            'storyPara'   => 'दैनिक दीपम और गुरु पूजा ट्रस्ट में संगीत शिक्षा की आध्यात्मिक लय को जीवित रखते हैं। [TBC — Trust narrative]',
+            'crossTitle'  => 'पूजा के लिए धन देना चाहेंगे?',
+            'crossBtn'    => 'धन दान →',
+            'faqHead'     => 'पूजा सामग्री दान के प्रश्न',
+            'q1'          => 'कौन सी पूजा सामग्री स्वीकार्य है?',
+            'a1'          => 'सीलबंद व ताज़ी सामग्री जैसे कपूर, अगरबत्ती, तेल, घी, बत्ती, फूल, फल व हल्दी–कुमकुम। पीतल के दीप/बर्तन पूर्व समन्वय से। खुले या समय-समाप्त पैक स्वीकार्य नहीं।',
+            'q2'          => 'ड्रॉप-ऑफ़ और पिकअप कैसे होता है?',
+            'a2'          => 'कार्यालय समय में पहुँचाएँ या पुडुचेरी में पिकअप का अनुरोध करें। एक कार्य दिवस में फ़ोन या WhatsApp से समय तय होगा।',
+            'q3'          => 'क्या मैं सामग्री के बजाय पूजा हेतु धन दे सकता हूँ?',
+            'a3'          => 'हाँ — धन दान टैब पर जाकर UPI, बैंक ट्रांसफर या कार्ड से योगदान दें।',
+            'q4'          => 'क्या मुझे पावती या 80G रसीद मिलेगी?',
+            'a4'          => 'अनुरोध पर पावती पत्र जारी किया जाता है। 80G कर रसीदें केवल धन दान पर लागू होती हैं।',
+        ],
+    ];
+    return $all[$lang] ?? $all['en'];
+}
+
+/**
+ * Shared sub-nav tab bar shortcode: [aamet_donate_tabs active="money|food|pooja"].
  */
 add_shortcode('aamet_donate_tabs', function ($atts) {
     $atts   = shortcode_atts(['active' => 'money'], $atts, 'aamet_donate_tabs');
-    $active = ($atts['active'] === 'food') ? 'food' : 'money';
+    $active = in_array($atts['active'], ['money', 'food', 'pooja'], true) ? $atts['active'] : 'money';
     $lang   = function_exists('aamet_current_lang') ? aamet_current_lang() : 'en';
-    $str    = aamet_food_strings($lang);
+    $f_str  = aamet_food_strings($lang);
+    $p_str  = aamet_pooja_strings($lang);
 
-    $money_pg  = get_page_by_path($lang === 'en' ? 'donate' : ('donate-' . $lang));
-    $money_url = ($money_pg instanceof WP_Post) ? get_permalink($money_pg->ID) : home_url($lang === 'en' ? '/donate/' : "/{$lang}/donate-{$lang}/");
-    $food_path = ($lang === 'en' ? 'donate/food' : "donate-{$lang}/food-{$lang}");
-    $food_pg   = get_page_by_path($food_path);
-    $food_url  = ($food_pg instanceof WP_Post) ? get_permalink($food_pg->ID) : home_url($lang === 'en' ? '/donate/food/' : "/{$lang}/{$food_path}/");
+    $parent_slug = $lang === 'en' ? 'donate' : ('donate-' . $lang);
+    $money_pg    = get_page_by_path($parent_slug);
+    $money_url   = ($money_pg instanceof WP_Post) ? get_permalink($money_pg->ID) : home_url($lang === 'en' ? '/donate/' : "/{$lang}/{$parent_slug}/");
+    $food_path   = $parent_slug . '/' . ($lang === 'en' ? 'food' : "food-{$lang}");
+    $food_pg     = get_page_by_path($food_path);
+    $food_url    = ($food_pg instanceof WP_Post) ? get_permalink($food_pg->ID) : home_url($lang === 'en' ? '/donate/food/' : "/{$lang}/{$food_path}/");
+    $pooja_path  = $parent_slug . '/' . ($lang === 'en' ? 'pooja-items' : "pooja-items-{$lang}");
+    $pooja_pg    = get_page_by_path($pooja_path);
+    $pooja_url   = ($pooja_pg instanceof WP_Post) ? get_permalink($pooja_pg->ID) : home_url($lang === 'en' ? '/donate/pooja-items/' : "/{$lang}/{$pooja_path}/");
 
     ob_start();
     ?>
     <div class="dn-tabs-bar">
       <div class="wrap">
         <nav class="tabs dn-tabs" aria-label="Donate options">
-          <a class="tab" href="<?php echo esc_url($money_url); ?>" aria-selected="<?php echo $active === 'money' ? 'true' : 'false'; ?>"><?php echo esc_html($str['tabMoney']); ?></a>
-          <a class="tab" href="<?php echo esc_url($food_url); ?>" aria-selected="<?php echo $active === 'food' ? 'true' : 'false'; ?>"><?php echo esc_html($str['tabFood']); ?></a>
+          <a class="tab" href="<?php echo esc_url($money_url); ?>" aria-selected="<?php echo $active === 'money' ? 'true' : 'false'; ?>"><?php echo esc_html($f_str['tabMoney']); ?></a>
+          <a class="tab" href="<?php echo esc_url($food_url); ?>" aria-selected="<?php echo $active === 'food' ? 'true' : 'false'; ?>"><?php echo esc_html($f_str['tabFood']); ?></a>
+          <a class="tab" href="<?php echo esc_url($pooja_url); ?>" aria-selected="<?php echo $active === 'pooja' ? 'true' : 'false'; ?>"><?php echo esc_html($p_str['tabPooja']); ?></a>
         </nav>
       </div>
     </div>
@@ -260,8 +410,8 @@ add_action('admin_menu', function () {
     $unread = aamet_count_unread_food_pledges();
     $badge  = $unread > 0 ? ' <span class="awaiting-mod">' . (int) $unread . '</span>' : '';
     add_menu_page(
-        __('Food Pledges', 'aamet-blocks'),
-        __('Food Pledges', 'aamet-blocks') . $badge,
+        __('Donation Pledges', 'aamet-blocks'),
+        __('Donation Pledges', 'aamet-blocks') . $badge,
         'manage_options',
         'edit.php?post_type=aamet_food_pledge',
         '',
@@ -304,13 +454,16 @@ function aamet_handle_food_pledge_post() {
 
     $lang = isset($_POST['lang']) ? sanitize_key(wp_unslash($_POST['lang'])) : 'en';
     if (!in_array($lang, ['en', 'ta', 'hi'], true)) $lang = 'en';
-    $str = aamet_food_strings($lang);
+    $kind = (isset($_POST['kind']) && $_POST['kind'] === 'pooja') ? 'pooja' : 'food';
+    $f_str = aamet_food_strings($lang);
+    $p_str = $kind === 'pooja' ? aamet_pooja_strings($lang) : [];
+    $str   = $kind === 'pooja' ? array_merge($f_str, $p_str) : $f_str;
 
     $raw_items = isset($_POST['items']) ? (array) wp_unslash($_POST['items']) : [];
     $items = array_values(array_filter(array_map('sanitize_key', $raw_items)));
     $qty   = isset($_POST['qty']) ? trim(sanitize_text_field(wp_unslash($_POST['qty']))) : '';
     $unit  = isset($_POST['unit']) ? sanitize_text_field(wp_unslash($_POST['unit'])) : 'kg';
-    if (!in_array($unit, ['kg', 'L', 'packs'], true)) $unit = 'kg';
+    if (!in_array($unit, ['pieces', 'kg', 'L', 'packs', 'sets'], true)) $unit = 'kg';
     $mode  = isset($_POST['handover']) && $_POST['handover'] === 'pickup' ? 'pickup' : 'drop';
     $date  = isset($_POST['pref_date']) ? trim(sanitize_text_field(wp_unslash($_POST['pref_date']))) : '';
     $name  = isset($_POST['name']) ? trim(sanitize_text_field(wp_unslash($_POST['name']))) : '';
@@ -345,6 +498,7 @@ function aamet_handle_food_pledge_post() {
     }
 
     update_post_meta($pid, '_aamet_read', '0');
+    update_post_meta($pid, '_aamet_pledge_kind', $kind);
     update_post_meta($pid, '_aamet_fp_status', 'new');
     update_post_meta($pid, '_aamet_fp_items', implode(', ', $items));
     update_post_meta($pid, '_aamet_fp_items_label', implode(', ', $item_labels));
@@ -366,10 +520,12 @@ function aamet_handle_food_pledge_post() {
     if ($cc && $cc !== $to) {
         $headers[] = 'Cc: ' . $cc;
     }
-    $subj = "New food pledge — {$name}";
+    $kind_lbl = $kind === 'pooja' ? 'Pooja items' : 'Food';
+    $subj = "New {$kind_lbl} pledge — {$name}";
     $body = implode("\n", [
-        'New food donation pledge received on the website:',
+        "New {$kind_lbl} donation pledge received on the website:",
         '',
+        'Kind: ' . $kind_lbl,
         'Donor: ' . $name,
         'Phone / WhatsApp: ' . $d,
         'Items: ' . implode(', ', $item_labels),
@@ -406,6 +562,7 @@ add_filter('manage_aamet_food_pledge_posts_columns', function ($cols) {
     return [
         'cb'            => $cols['cb'] ?? '',
         'title'         => __('Donor & Items', 'aamet-blocks'),
+        'aamet_fp_kind' => __('Kind', 'aamet-blocks'),
         'aamet_fp_qty'  => __('Qty', 'aamet-blocks'),
         'aamet_fp_mode' => __('Handover', 'aamet-blocks'),
         'aamet_fp_tel'  => __('Call / WhatsApp', 'aamet-blocks'),
@@ -415,7 +572,11 @@ add_filter('manage_aamet_food_pledge_posts_columns', function ($cols) {
 });
 
 add_action('manage_aamet_food_pledge_posts_custom_column', function ($col, $post_id) {
-    if ($col === 'aamet_fp_qty') {
+    if ($col === 'aamet_fp_kind') {
+        $k = (string) (get_post_meta($post_id, '_aamet_pledge_kind', true) ?: 'food');
+        $bg = $k === 'pooja' ? '#fef3c7;color:#92400e' : '#e0f2fe;color:#075985';
+        echo '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:' . $bg . '">' . esc_html($k === 'pooja' ? 'Pooja items' : 'Food') . '</span>';
+    } elseif ($col === 'aamet_fp_qty') {
         $q = get_post_meta($post_id, '_aamet_fp_qty', true);
         $u = get_post_meta($post_id, '_aamet_fp_unit', true);
         echo esc_html($q !== '' ? "{$q} {$u}" : '—');
@@ -464,10 +625,12 @@ function aamet_render_food_pledge_metabox($post) {
     $date  = get_post_meta($pid, '_aamet_fp_date', true);
     $note  = get_post_meta($pid, '_aamet_fp_note', true);
     $st    = get_post_meta($pid, '_aamet_fp_status', true) ?: 'new';
+    $kind  = get_post_meta($pid, '_aamet_pledge_kind', true) ?: 'food';
     $at    = get_post_meta($pid, '_aamet_fp_at', true) ?: $post->post_date;
     $wa    = strlen($phone) === 10 ? ('91' . $phone) : $phone;
     ?>
     <table class="form-table" role="presentation">
+      <tr><th>Kind</th><td><strong><?php echo esc_html($kind === 'pooja' ? 'Pooja items' : 'Food'); ?></strong></td></tr>
       <tr><th>Received</th><td><?php echo esc_html($at); ?></td></tr>
       <tr><th>Donor Name</th><td><strong><?php echo esc_html($name); ?></strong></td></tr>
       <tr><th>Phone / WhatsApp</th><td>
@@ -505,3 +668,64 @@ add_action('save_post_aamet_food_pledge', function ($post_id) {
         }
     }
 });
+
+/**
+ * Admin filter dropdowns: Kind (All kinds / Food / Pooja items) + Status (combines via AND).
+ */
+add_action('restrict_manage_posts', function ($post_type) {
+    if ($post_type !== 'aamet_food_pledge') return;
+    $k = isset($_GET['aamet_pledge_kind']) ? sanitize_key(wp_unslash($_GET['aamet_pledge_kind'])) : '';
+    echo '<select name="aamet_pledge_kind">';
+    echo '<option value="">' . esc_html__('All kinds', 'aamet-blocks') . '</option>';
+    echo '<option value="food"' . selected($k, 'food', false) . '>' . esc_html__('Food', 'aamet-blocks') . '</option>';
+    echo '<option value="pooja"' . selected($k, 'pooja', false) . '>' . esc_html__('Pooja items', 'aamet-blocks') . '</option>';
+    echo '</select>';
+
+    $st = isset($_GET['aamet_fp_status']) ? sanitize_key(wp_unslash($_GET['aamet_fp_status'])) : '';
+    echo '<select name="aamet_fp_status">';
+    echo '<option value="">' . esc_html__('All Statuses', 'aamet-blocks') . '</option>';
+    echo '<option value="new"' . selected($st, 'new', false) . '>' . esc_html__('New', 'aamet-blocks') . '</option>';
+    echo '<option value="contacted"' . selected($st, 'contacted', false) . '>' . esc_html__('Contacted', 'aamet-blocks') . '</option>';
+    echo '<option value="completed"' . selected($st, 'completed', false) . '>' . esc_html__('Completed', 'aamet-blocks') . '</option>';
+    echo '</select>';
+});
+
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() || !$query->is_main_query() || $query->get('post_type') !== 'aamet_food_pledge') return;
+    $mq = (array) $query->get('meta_query');
+    if (!empty($_GET['aamet_pledge_kind'])) {
+        $k = sanitize_key(wp_unslash($_GET['aamet_pledge_kind']));
+        if (in_array($k, ['food', 'pooja'], true)) {
+            $mq[] = ['key' => '_aamet_pledge_kind', 'value' => $k];
+        }
+    }
+    if (!empty($_GET['aamet_fp_status'])) {
+        $st = sanitize_key(wp_unslash($_GET['aamet_fp_status']));
+        if (in_array($st, ['new', 'contacted', 'completed'], true)) {
+            $mq[] = ['key' => '_aamet_fp_status', 'value' => $st];
+        }
+    }
+    if (!empty($mq)) {
+        $query->set('meta_query', $mq);
+    }
+});
+
+/**
+ * One-time backfill: existing aamet_food_pledge records without _aamet_pledge_kind => 'food'.
+ */
+add_action('admin_init', function () {
+    if (!current_user_can('manage_options') || wp_doing_ajax()) return;
+    if (get_option('aamet_pledge_kind_backfill_v1') === '1') return;
+    $posts = get_posts([
+        'post_type'      => 'aamet_food_pledge',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ]);
+    foreach ($posts as $pid) {
+        if ((string) get_post_meta($pid, '_aamet_pledge_kind', true) === '') {
+            update_post_meta($pid, '_aamet_pledge_kind', 'food');
+        }
+    }
+    update_option('aamet_pledge_kind_backfill_v1', '1', false);
+}, 25);
