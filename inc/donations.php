@@ -789,7 +789,10 @@ function aamet_render_donation_metabox($post) {
       </tr>
     </table>
 
-    <?php $is_verified = ($status === 'verified' || $status === 'receipt_sent') && $ver_amt >= 1; ?>
+    <?php
+    $is_verified = ($status === 'verified' || $status === 'receipt_sent') && $ver_amt >= 1;
+    $has_receipt = ($rcpt_id > 0);
+    ?>
     <div style="margin-top:16px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
       <label for="aametVerifyAmt"><strong>Bank-matched amount (₹):</strong></label>
       <input type="number" id="aametVerifyAmt" min="1" step="1" value="<?php echo (int) ($ver_amt > 0 ? $ver_amt : $paid_amt); ?>" style="width:120px">
@@ -800,18 +803,25 @@ function aamet_render_donation_metabox($post) {
     </div>
     <div style="margin-top:12px;padding-top:12px;border-top:1px solid #dcdcde;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <?php if ($is_verified) : ?>
-        <a class="button button-primary" href="<?php echo esc_url($act_url('gen_send')); ?>"><?php echo $rcpt_id > 0 ? 'Send uploaded/saved receipt' : 'Generate &amp; send receipt'; ?></a>
+        <a class="button button-primary" href="<?php echo esc_url($act_url('gen_send')); ?>"><?php echo $has_receipt ? 'Send uploaded/saved receipt' : 'Generate &amp; send receipt'; ?></a>
       <?php else : ?>
-        <button type="button" class="button button-primary" disabled title="Verify bank-matched amount first">Generate &amp; send receipt</button>
+        <button type="button" class="button button-primary" disabled title="Verify bank-matched amount first"><?php echo $has_receipt ? 'Send uploaded/saved receipt' : 'Generate &amp; send receipt'; ?></button>
       <?php endif; ?>
       <?php if ($rcpt_no !== '' && $is_verified) : ?>
         <button type="button" class="button" id="aametVoidBtn" data-href="<?php echo esc_url($act_url('void_reissue')); ?>">Void &amp; reissue receipt</button>
       <?php endif; ?>
-      <a class="button" href="<?php echo esc_url($act_url('mark_sent')); ?>">Mark receipt sent</a>
+      <?php if ($has_receipt) : ?>
+        <a class="button" href="<?php echo esc_url($act_url('mark_sent')); ?>">Mark receipt sent</a>
+      <?php else : ?>
+        <button type="button" class="button" disabled title="Generate or upload a receipt first.">Mark receipt sent</button>
+      <?php endif; ?>
       <?php if ($wa_href) : ?>
         <a class="button" href="<?php echo esc_url($wa_href); ?>" target="_blank" rel="noopener">WhatsApp donor ↗</a>
       <?php endif; ?>
     </div>
+    <?php if (!$has_receipt) : ?>
+      <p style="margin:6px 0 0;font-size:12px;color:#646970">Generate or upload a receipt first.</p>
+    <?php endif; ?>
     <script>
     jQuery(function($){
       $('#aametVerifyBtn').on('click', function(){
@@ -843,17 +853,22 @@ add_action('save_post_aamet_donation', function ($post_id) {
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
     if (!isset($_POST['aamet_dn_meta_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aamet_dn_meta_nonce'])), 'aamet_dn_save_meta')) return;
     if (!current_user_can('manage_options')) return;
-    if (isset($_POST['aamet_dn_status'])) {
-        $st = sanitize_key(wp_unslash($_POST['aamet_dn_status']));
-        if (in_array($st, ['new', 'verified', 'receipt_sent'], true)) {
-            update_post_meta($post_id, '_aamet_dn_status', $st);
-        }
-    }
     if (isset($_POST['aamet_dn_notes'])) {
         update_post_meta($post_id, '_aamet_dn_notes', sanitize_textarea_field(wp_unslash($_POST['aamet_dn_notes'])));
     }
     if (isset($_POST['aamet_dn_receipt_id'])) {
         update_post_meta($post_id, '_aamet_dn_receipt_id', (string) absint($_POST['aamet_dn_receipt_id']));
+    }
+    if (isset($_POST['aamet_dn_status'])) {
+        $st = sanitize_key(wp_unslash($_POST['aamet_dn_status']));
+        if (in_array($st, ['new', 'verified', 'receipt_sent'], true)) {
+            $has_rcpt = (int) get_post_meta($post_id, '_aamet_dn_receipt_id', true) > 0;
+            if ($st === 'receipt_sent' && !$has_rcpt) {
+                set_transient('aamet_dn_status_warn_' . get_current_user_id(), 'Status not changed: no receipt attached.', 60);
+            } else {
+                update_post_meta($post_id, '_aamet_dn_status', $st);
+            }
+        }
     }
 });
 
@@ -973,8 +988,13 @@ add_action('admin_post_aamet_donation_action', function () {
         update_post_meta($pid, '_aamet_dn_status', 'verified');
         $msg = 'Donation verified at ₹' . aamet_fmt_inr_plain($ver_amt) . '.';
     } elseif ($act === 'mark_sent') {
-        update_post_meta($pid, '_aamet_dn_status', 'receipt_sent');
-        $msg = 'Donation marked as receipt sent.';
+        $rcpt_id = (int) get_post_meta($pid, '_aamet_dn_receipt_id', true);
+        if ($rcpt_id <= 0) {
+            $msg = 'Status not changed: no receipt attached. Generate or upload a receipt first.';
+        } else {
+            update_post_meta($pid, '_aamet_dn_status', 'receipt_sent');
+            $msg = 'Donation marked as receipt sent.';
+        }
     } elseif ($act === 'void_reissue') {
         $reason = isset($_GET['void_reason']) ? sanitize_text_field(wp_unslash($_GET['void_reason'])) : 'Amount correction';
         $res = aamet_void_and_reissue_receipt($pid, $reason ?: 'Amount correction');
@@ -1071,6 +1091,12 @@ add_action('admin_init', function () {
 
 add_action('admin_notices', function () {
     if (!current_user_can('manage_options')) return;
+    $warn_key = 'aamet_dn_status_warn_' . get_current_user_id();
+    $warn = (string) get_transient($warn_key);
+    if ($warn !== '') {
+        delete_transient($warn_key);
+        echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html($warn) . '</p></div>';
+    }
     $screen = function_exists('get_current_screen') ? get_current_screen() : null;
     if (!$screen || $screen->post_type !== 'aamet_donation') return;
     $rep = (string) get_option('aamet_fix_931_report', '');
@@ -1078,3 +1104,21 @@ add_action('admin_notices', function () {
         echo '<div class="notice notice-success is-dismissible"><p><strong>Record 931 correction complete:</strong> ' . esc_html($rep) . '</p></div>';
     }
 });
+
+/**
+ * Owner-approved one-time cleanup of test donation 934 (+ its receipt media).
+ * Strictly preserves record 931 and its receipt chain (0001 / media 932, 0002 / media 933).
+ */
+add_action('admin_init', function () {
+    if (!current_user_can('manage_options') || wp_doing_ajax()) return;
+    if (get_option('aamet_cleanup_934_v1') === '1') return;
+    $p = get_post(934);
+    if ($p instanceof WP_Post && $p->post_type === 'aamet_donation') {
+        $rcpt_id = (int) get_post_meta(934, '_aamet_dn_receipt_id', true);
+        if ($rcpt_id > 0 && !in_array($rcpt_id, [932, 933], true)) {
+            wp_trash_post($rcpt_id);
+        }
+        wp_trash_post(934);
+    }
+    update_option('aamet_cleanup_934_v1', '1', false);
+}, 35);
