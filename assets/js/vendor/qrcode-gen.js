@@ -206,12 +206,12 @@
       if (grid[i][6] === -1) grid[i][6] = tv;
     }
 
-    // Alignment patterns
+    // Alignment patterns (skip only those overlapping the 3 finder corners)
     var centers = VER_M[v][6];
     for (var ai = 0; ai < centers.length; ai++) {
       for (var aj = 0; aj < centers.length; aj++) {
         var cr = centers[ai], cc = centers[aj];
-        if (grid[cr][cc] !== -1) continue;
+        if ((cr < 9 && cc < 9) || (cr < 9 && cc >= size - 9) || (cr >= size - 9 && cc < 9)) continue;
         placeAlignment(grid, cr, cc);
       }
     }

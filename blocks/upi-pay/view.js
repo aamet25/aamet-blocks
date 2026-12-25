@@ -8,16 +8,24 @@
   function initUpi(root) {
     var vpa = (root.getAttribute('data-vpa') || '').trim();
     var payee = (root.getAttribute('data-payee') || 'Arutguru Acchuthadasar Trust').trim();
-    var qrMode = root.getAttribute('data-qr-mode') || 'smart';
+    var qrMode = root.getAttribute('data-qr-mode') || 'static';
     if (qrMode === 'dynamic') qrMode = 'smart';
     var qrImgUrl = (root.getAttribute('data-qr-img') || '').trim();
+    var isDebug = root.getAttribute('data-qr-debug') === '1';
+    var isAdmin = root.getAttribute('data-is-admin') === '1';
     var amount = Math.max(1, parseInt(root.getAttribute('data-initial-amt'), 10) || 1000);
-    var decodedParams = null; // merged params from Trust QR image when decodable
+
+    var bankPa = '';
+    var bankPn = '';
+    var paSource = vpa ? 'option' : 'none';
+    var strippedParams = [];
     var decodeDone = !qrImgUrl || qrMode !== 'smart';
     var decodeFailed = false;
-    var postUrl = root.getAttribute('data-post-url') || '/wp-admin/admin-post.php';
-    var impacts = {};
+    var selfCheckFailed = false;
+    var lastDebug = {};
+
     var str = {};
+    var impacts = {};
     try { impacts = JSON.parse(root.getAttribute('data-impacts') || '{}'); } catch (e) {}
     try { str = JSON.parse(root.getAttribute('data-strings') || '{}'); } catch (e) {}
 
@@ -26,6 +34,7 @@
     var amtLineEl = root.querySelector('[data-upi-amt-line]');
     var assuranceEl = root.querySelector('[data-upi-assurance]');
     var noticeEl = root.querySelector('[data-upi-notice]');
+    var debugEl = root.querySelector('[data-upi-debug]');
     var otherWrap = root.querySelector('[data-upi-other-wrap]');
     var customIn = root.querySelector('[data-upi-custom]');
     var giftAmt = root.querySelector('[data-upi-gift-amt]');
@@ -42,6 +51,7 @@
     var smtpNote = root.querySelector('[data-upi-smtp-note]');
     var panIn = root.querySelector('#upiPan');
     var utrIn = root.querySelector('#upiUtr');
+    var postUrl = root.getAttribute('data-post-url') || '/wp-admin/admin-post.php';
 
     function toast(msg) {
       if (window.AAMET_UI && typeof window.AAMET_UI.toast === 'function') {
@@ -56,57 +66,89 @@
       setTimeout(function () { el.remove(); }, 2600);
     }
 
-    function parseUpiParams(payload) {
+    // Parse a decoded bank QR string ONLY if it is a upi:// URI; strip all merchant-only params.
+    function parseBankQr(payload) {
       if (!payload || typeof payload !== 'string') return null;
+      if (!/^upi:\/\//i.test(payload)) return null;
       var qIdx = payload.indexOf('?');
-      var raw = '';
-      if (/^upi:\/\//i.test(payload) && qIdx !== -1) {
-        raw = payload.slice(qIdx + 1);
-      } else if (/pa=/i.test(payload)) {
-        raw = qIdx !== -1 ? payload.slice(qIdx + 1) : payload;
-      } else {
-        return null;
-      }
-      var params = {};
-      raw.split('&').forEach(function (pair) {
+      if (qIdx === -1) return null;
+      var pa = '';
+      var pn = '';
+      var stripped = [];
+      payload.slice(qIdx + 1).split('&').forEach(function (pair) {
         if (!pair) return;
         var eq = pair.indexOf('=');
         var k = eq === -1 ? pair : pair.slice(0, eq);
         var v = eq === -1 ? '' : pair.slice(eq + 1);
         try { k = decodeURIComponent(k); } catch (e) {}
         try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
-        if (k) params[k] = v;
+        var kl = k.toLowerCase();
+        if (kl === 'pa') pa = v.trim();
+        else if (kl === 'pn') pn = v.trim();
+        else if (kl !== 'am' && kl !== 'cu' && kl !== 'tn') stripped.push(k);
       });
-      return params.pa ? params : null;
+      if (!pa) return null;
+      return { pa: pa, pn: pn, stripped: stripped };
     }
 
-    function activeParams() {
-      var p = {};
-      if (decodedParams && decodedParams.pa) {
-        Object.keys(decodedParams).forEach(function (k) { p[k] = decodedParams[k]; });
-      } else if (vpa) {
-        p.pa = vpa;
-        p.pn = payee;
-      } else {
-        return null;
+    // ONE payload builder: scheme EXACTLY "upi://pay?", params ONLY pa, pn, am, cu, tn.
+    function buildCleanPayload(schemeBase) {
+      var pa = bankPa || vpa;
+      var pn = bankPa ? (bankPn || payee) : payee;
+      if (!pa) return '';
+      var base = schemeBase || 'upi://pay';
+      var intAmt = String(Math.max(1, Math.floor(Number(amount) || 1)));
+      return base
+        + '?pa=' + encodeURIComponent(pa)
+        + '&pn=' + encodeURIComponent(pn)
+        + '&am=' + encodeURIComponent(intAmt)
+        + '&cu=INR'
+        + '&tn=' + encodeURIComponent('Donation to AAMET');
+    }
+
+    // Rasterize QR matrix directly onto canvas at exact integer px-per-module and self-decode via jsQR.
+    function selfValidateMatrix(grid, modPx, intended) {
+      if (!window.jsQR || typeof window.jsQR !== 'function') return { ok: true, decoded: '(jsQR unavailable)' };
+      var quiet = 4;
+      var n = grid.length;
+      var total = n + quiet * 2;
+      var dim = total * modPx;
+      var canvas = document.createElement('canvas');
+      canvas.width = dim;
+      canvas.height = dim;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = '#000000';
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (grid[r][c]) {
+            ctx.fillRect((c + quiet) * modPx, (r + quiet) * modPx, modPx, modPx);
+          }
+        }
       }
-      p.am = String(amount);
-      p.cu = 'INR';
-      if (!p.tn) p.tn = 'Donation to AAMET';
-      return p;
+      var imgData = ctx.getImageData(0, 0, dim, dim);
+      var res = window.jsQR(imgData.data, dim, dim);
+      var dec = (res && res.data) ? res.data : '';
+      var intAmt = String(Math.max(1, Math.floor(Number(amount) || 1)));
+      var ok = (dec === intended)
+        && /^upi:\/\/pay\?/.test(dec)
+        && /[?&]pa=[^&]+/.test(dec)
+        && dec.indexOf('am=' + intAmt + '&') !== -1;
+      return { ok: ok, decoded: dec };
     }
 
-    function buildQuery() {
-      var p = activeParams();
-      if (!p) return '';
-      return Object.keys(p).map(function (k) {
-        return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]);
-      }).join('&');
+    function showStaticImg() {
+      if (qrBox && qrImgUrl) {
+        qrBox.style.width = '280px';
+        qrBox.style.height = '280px';
+        qrBox.innerHTML = '<img src="' + qrImgUrl.replace(/"/g, '&quot;') + '" alt="Trust UPI QR code" class="upi-qr-static">';
+      }
     }
 
-    function upiUri(scheme) {
-      var q = buildQuery();
-      return q ? (scheme + '?' + q) : '#';
+    function updateDebug() {
+      if (!isDebug || !debugEl) return;
+      debugEl.textContent = JSON.stringify(lastDebug, null, 2);
     }
 
     function isMobile() {
@@ -115,8 +157,87 @@
 
     function render() {
       var fmt = fmtInr(amount).replace('₹', '');
-      var params = activeParams();
-      var canGenerate = (qrMode === 'smart' && !!params);
+      var intended = buildCleanPayload('upi://pay');
+      var canGenerate = (qrMode === 'smart' && !!intended && !selfCheckFailed);
+      var modPx = 0;
+      var ver = 0;
+
+      if (giftAmt) giftAmt.textContent = '₹' + fmt;
+      if (stickyAmt) stickyAmt.textContent = '₹' + fmt;
+      if (amtHidden) amtHidden.value = String(amount);
+      if (impactEl) impactEl.textContent = impacts[String(amount)] || impacts.custom || '';
+
+      // Deep links always carry clean params + live am=
+      var schemes = {
+        gpay: 'tez://upi/pay',
+        phonepe: 'phonepe://pay',
+        paytm: 'paytmmp://pay',
+        bhim: 'upi://pay'
+      };
+      root.querySelectorAll('[data-upi-app]').forEach(function (a) {
+        var key = a.getAttribute('data-upi-app');
+        var href = buildCleanPayload(schemes[key] || 'upi://pay') || '#';
+        a.setAttribute('href', href);
+        a.setAttribute('data-upi-uri', href);
+      });
+      if (stickyLink) {
+        stickyLink.setAttribute('href', intended || '#');
+      }
+
+      if (canGenerate && qrBox && window.AAMET_QR && typeof window.AAMET_QR.matrix === 'function') {
+        var grid = window.AAMET_QR.matrix(intended);
+        var n = grid.length;
+        ver = (n - 17) / 4;
+        var quiet = 4;
+        var total = n + quiet * 2;
+        modPx = Math.max(4, Math.ceil(300 / total));
+        var displayPx = total * modPx;
+
+        var check = selfValidateMatrix(grid, modPx, intended);
+        lastDebug = {
+          mode: qrMode,
+          paSource: paSource,
+          intended: intended,
+          selfDecode: check.decoded,
+          selfCheckOk: check.ok,
+          strippedParams: strippedParams,
+          qrVersion: ver,
+          modules: n + 'x' + n,
+          quietZoneModules: quiet,
+          pxPerModule: modPx,
+          displayPx: displayPx,
+          ecLevel: 'M'
+        };
+
+        if (!check.ok) {
+          selfCheckFailed = true;
+          canGenerate = false;
+          showStaticImg();
+        } else {
+          var d = '';
+          for (var r = 0; r < n; r++) {
+            for (var c = 0; c < n; c++) {
+              if (grid[r][c]) d += 'M' + (c + quiet) + ',' + (r + quiet) + 'h1v1h-1z';
+            }
+          }
+          qrBox.style.width = displayPx + 'px';
+          qrBox.style.height = displayPx + 'px';
+          qrBox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' + displayPx + '" height="' + displayPx + '" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges" role="img" aria-label="UPI QR code">'
+            + '<rect width="' + total + '" height="' + total + '" fill="#FFFFFF"/>'
+            + '<path d="' + d + '" fill="#000000"/>'
+            + '</svg>';
+        }
+      } else {
+        showStaticImg();
+        lastDebug = {
+          mode: qrMode,
+          paSource: paSource,
+          intended: intended || '(none)',
+          selfCheckOk: !selfCheckFailed,
+          strippedParams: strippedParams,
+          ecLevel: 'M'
+        };
+      }
 
       if (capEl) {
         var capTpl = canGenerate
@@ -125,18 +246,20 @@
         capEl.textContent = capTpl.replace('{n}', fmt);
       }
       if (amtLineEl) {
+        amtLineEl.hidden = canGenerate;
         amtLineEl.textContent = (str.amountLine || 'Amount to enter: ₹{n}').replace('{n}', fmt);
       }
       if (assuranceEl) {
-        if (canGenerate) {
-          assuranceEl.hidden = false;
-          assuranceEl.textContent = (str.assurance || '₹{n} is embedded — your app fills it automatically.').replace('{n}', fmt);
-        } else {
-          assuranceEl.hidden = true;
-        }
+        assuranceEl.hidden = !canGenerate;
+        assuranceEl.textContent = (str.assurance || '₹{n} is embedded — your app fills it automatically.').replace('{n}', fmt);
       }
       if (noticeEl) {
-        if (qrMode === 'smart' && decodeDone && !params && qrImgUrl) {
+        if (selfCheckFailed) {
+          var msg = str.selfCheckFail || 'Generated QR failed its self-check — showing the Trust bank QR; enter the amount in your app.';
+          if (isAdmin && str.adminCheckTip) msg += ' ' + str.adminCheckTip;
+          noticeEl.textContent = msg;
+          noticeEl.hidden = false;
+        } else if (qrMode === 'smart' && decodeDone && !intended && qrImgUrl) {
           noticeEl.textContent = str.noPayee || 'No UPI ID or readable QR — showing the static image; donors must type the amount.';
           noticeEl.hidden = false;
         } else if (qrMode === 'smart' && decodeDone && decodeFailed && vpa) {
@@ -147,34 +270,7 @@
         }
       }
 
-      if (giftAmt) giftAmt.textContent = '₹' + fmt;
-      if (stickyAmt) stickyAmt.textContent = '₹' + fmt;
-      if (amtHidden) amtHidden.value = String(amount);
-      if (impactEl) {
-        impactEl.textContent = impacts[String(amount)] || impacts.custom || '';
-      }
-
-      if (canGenerate && qrBox && window.AAMET_QR && typeof window.AAMET_QR.svg === 'function') {
-        qrBox.innerHTML = window.AAMET_QR.svg(upiUri('upi://pay'), { margin: 4, fg: '#000000', bg: '#FFFFFF' });
-      } else if (qrBox && qrImgUrl && !qrBox.querySelector('img')) {
-        qrBox.innerHTML = '<img src="' + qrImgUrl.replace(/"/g, '&quot;') + '" alt="Trust UPI QR code" class="upi-qr-static">';
-      }
-
-      var schemes = {
-        gpay: 'tez://upi/pay',
-        phonepe: 'phonepe://pay',
-        paytm: 'paytmmp://pay',
-        bhim: 'upi://pay'
-      };
-      root.querySelectorAll('[data-upi-app]').forEach(function (a) {
-        var key = a.getAttribute('data-upi-app');
-        var href = upiUri(schemes[key] || 'upi://pay');
-        a.setAttribute('href', href);
-        a.setAttribute('data-upi-uri', href);
-      });
-      if (stickyLink) {
-        stickyLink.setAttribute('href', upiUri('upi://pay'));
-      }
+      updateDebug();
     }
 
     // Amount pills
@@ -184,6 +280,7 @@
         root.querySelectorAll('[data-upi-amt]').forEach(function (b) {
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
+        selfCheckFailed = false;
         if (val === 'other') {
           if (otherWrap) otherWrap.classList.add('is-open');
           amount = Math.max(1, parseInt(customIn && customIn.value, 10) || 1);
@@ -200,6 +297,7 @@
       customIn.addEventListener('input', function () {
         var v = parseInt(customIn.value, 10);
         if (!isNaN(v) && v >= 1) {
+          selfCheckFailed = false;
           amount = v;
           render();
         }
@@ -228,10 +326,10 @@
       });
     }
 
-    // App buttons: desktop hint toast vs mobile scheme open
+    // App buttons
     root.querySelectorAll('[data-upi-app]').forEach(function (a) {
       a.addEventListener('click', function (e) {
-        if (!vpa) {
+        if (!buildCleanPayload('upi://pay')) {
           e.preventDefault();
           toast(str.upiNotSet || 'UPI ID not set');
           return;
@@ -327,7 +425,7 @@
 
     render();
 
-    // Smart mode: decode uploaded same-origin Trust QR image via offscreen canvas + jsQR
+    // Smart mode: decode uploaded Trust QR once on load to extract pa/pn (strip merchant-only params).
     if (qrMode === 'smart' && qrImgUrl && typeof window.jsQR === 'function') {
       var img = new Image();
       img.onload = function () {
@@ -350,8 +448,16 @@
           var imgData = ctx.getImageData(0, 0, w, h);
           var result = window.jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
           if (result && result.data) {
-            decodedParams = parseUpiParams(result.data);
-            decodeFailed = !decodedParams;
+            var parsed = parseBankQr(result.data);
+            if (parsed) {
+              bankPa = parsed.pa;
+              bankPn = parsed.pn;
+              strippedParams = parsed.stripped;
+              paSource = 'bank-QR';
+              decodeFailed = false;
+            } else {
+              decodeFailed = true;
+            }
           } else {
             decodeFailed = true;
           }

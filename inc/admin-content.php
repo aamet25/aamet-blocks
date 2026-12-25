@@ -837,7 +837,7 @@ function aamet_render_admin_page() {
                 <?php
                 $has_qr_img = !empty(aamet_arr_get($saved, ['donation', 'qr_image'])) || !empty($dn['qr_image']);
                 $saved_qr_mode = aamet_arr_get($saved, ['donation', 'qr_mode']);
-                $qr_mode = ($saved_qr_mode === 'static') ? 'static' : 'smart';
+                $qr_mode = ($saved_qr_mode === 'smart') ? 'smart' : 'static';
                 ?>
                 <div class="aamet-field-group">
                     <label class="aamet-field-label" for="aamet_dn_qr_mode">QR shown on UPI page</label>

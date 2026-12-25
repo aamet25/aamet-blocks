@@ -20,8 +20,16 @@ $saved_qr_raw = $dn['qr_image'] ?? '';
 $has_qr_img   = !empty($saved_qr_raw);
 $qr_img       = $has_qr_img ? (string) $saved_qr_raw : '';
 $saved_mode   = isset($dn['qr_mode']) ? (string) $dn['qr_mode'] : '';
-// Smart is the default (replaces legacy 'dynamic').
-$qr_mode      = ($saved_mode === 'static' && $has_qr_img) ? 'static' : 'smart';
+// Safe default = 'static' until owner confirms real-phone scan of smart QR.
+$qr_mode      = ($saved_mode === 'smart') ? 'smart' : 'static';
+// Preview URL override (?qrmode=smart or ?qrmode=static) without changing saved setting.
+if (isset($_GET['qrmode'])) {
+    $ov = sanitize_key(wp_unslash($_GET['qrmode']));
+    if ($ov === 'smart' || $ov === 'static') {
+        $qr_mode = $ov;
+    }
+}
+$is_admin_debug = current_user_can('manage_options') && isset($_GET['qrdebug']) && $_GET['qrdebug'] === '1';
 
 $raw_tiers = isset($attributes['tiers']) ? (string) $attributes['tiers'] : '500,1000,2500,5000,10000';
 $tiers     = array_values(array_filter(array_map('absint', explode(',', $raw_tiers)), static function ($n) {
@@ -90,6 +98,8 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
   data-payee="<?php echo esc_attr($payee); ?>"
   data-qr-mode="<?php echo esc_attr($qr_mode); ?>"
   data-qr-img="<?php echo esc_url($qr_img); ?>"
+  data-qr-debug="<?php echo $is_admin_debug ? '1' : '0'; ?>"
+  data-is-admin="<?php echo current_user_can('manage_options') ? '1' : '0'; ?>"
   data-lang="<?php echo esc_attr($lang); ?>"
   data-initial-amt="<?php echo (int) $initial_amt; ?>"
   data-post-url="<?php echo esc_url($post_url); ?>"
@@ -132,6 +142,9 @@ $wrapper_attrs = get_block_wrapper_attributes(['class' => 'upi-wrap']);
             <p class="upi-qr-assurance" data-upi-assurance><?php echo esc_html(str_replace('{n}', $fmt_n($initial_amt), $str['assurance'])); ?></p>
           <?php endif; ?>
           <p class="upi-qr-notice" data-upi-notice hidden role="status"></p>
+          <?php if ($is_admin_debug) : ?>
+            <pre class="upi-qr-debug" data-upi-debug style="margin:12px 0 0;padding:10px 12px;background:#16384d;color:#fff;font-size:11px;line-height:1.45;border-radius:8px;max-width:100%;overflow:auto;white-space:pre-wrap;word-break:break-all"></pre>
+          <?php endif; ?>
         </div>
 
         <div class="upi-id-row">
