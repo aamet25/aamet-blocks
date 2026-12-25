@@ -573,6 +573,32 @@ function aamet_render_admin_page() {
                         <textarea name="aamet_content[contact][address]" rows="3" style="width:100%"><?php echo esc_textarea($ct['address']); ?></textarea>
                     </div>
                 </div>
+                <div class="aamet-field-group" style="margin-top:16px;padding:14px;background:#f0f6fc;border:1px solid #c5d9ed;border-radius:6px">
+                    <span class="aamet-field-label" style="display:block;margin-bottom:6px">Mail Identity Test Harness</span>
+                    <p class="description" style="margin:0 0 8px">Sends a test email via <code>wp_mail()</code> using From: <strong><?php echo esc_html(function_exists('aamet_mail_trust_name') ? aamet_mail_trust_name() : 'Arutguru Acchuthadasar Musical & Educational Trust'); ?> &lt;receipts@aametngopy.org.in&gt;</strong> and Reply-To: <strong><?php echo esc_html(function_exists('aamet_mail_reply_to') ? aamet_mail_reply_to() : 'aamet2025@gmail.com'); ?></strong>. No receipt numbers or donation records are touched.</p>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <input type="email" id="aametTestEmailTo" placeholder="recipient@example.com" value="<?php echo esc_attr($ct['email1']); ?>" style="min-width:260px">
+                        <button type="button" class="button" id="aametSendTestMailBtn" data-url="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('aamet_send_test_mail')); ?>">Send test email</button>
+                    </div>
+                    <script>
+                    (function(){
+                      var btn = document.getElementById('aametSendTestMailBtn');
+                      if (!btn) return;
+                      btn.addEventListener('click', function(){
+                        var to = (document.getElementById('aametTestEmailTo').value || '').trim();
+                        if (!to) { alert('Enter a target email address.'); return; }
+                        var f = document.createElement('form');
+                        f.method = 'POST';
+                        f.action = btn.getAttribute('data-url');
+                        [['action','aamet_send_test_mail'],['_wpnonce',btn.getAttribute('data-nonce')],['aamet_test_email_to',to]].forEach(function(p){
+                          var i = document.createElement('input'); i.type='hidden'; i.name=p[0]; i.value=p[1]; f.appendChild(i);
+                        });
+                        document.body.appendChild(f);
+                        f.submit();
+                      });
+                    })();
+                    </script>
+                </div>
             </div>
 
             <!-- 3. SOCIAL -->

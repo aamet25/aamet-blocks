@@ -443,7 +443,7 @@ function aamet_handle_donation_post() {
     $ct = function_exists('aamet_get_contact') ? aamet_get_contact() : [];
     $to = sanitize_email($ct['email1'] ?? 'aamet2025@gmail.com');
     $cc = sanitize_email($ct['email2'] ?? 'aamtms@gmail.com');
-    $trust_headers = ['Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>'];
+    $trust_headers = ['Content-Type: text/plain; charset=UTF-8'];
     if ($cc && $cc !== $to) {
         $trust_headers[] = 'Cc: ' . $cc;
     }

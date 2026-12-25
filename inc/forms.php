@@ -356,10 +356,6 @@ function aamet_process_form_submission($mode) {
     if ($cc && $cc !== $to) {
         $headers[] = 'Cc: ' . $cc;
     }
-    $reply_email = $email !== '' ? $email : (is_email($contact) ? $contact : '');
-    if ($reply_email !== '') {
-        $headers[] = 'Reply-To: ' . $name . ' <' . $reply_email . '>';
-    }
 
     $mail_subject = $is_feedback
         ? "[AAMET Website] New feedback ({$subject_val}) — {$name}"
