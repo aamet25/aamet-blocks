@@ -25,6 +25,7 @@ require_once __DIR__ . '/inc/donations.php';
 require_once __DIR__ . '/inc/food-pledges.php';
 require_once __DIR__ . '/inc/donate-native-builder.php';
 require_once __DIR__ . '/inc/mail.php';
+require_once __DIR__ . '/inc/hindi-fix.php';
 
 /**
  * Theme setup.
