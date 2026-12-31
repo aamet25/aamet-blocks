@@ -22,6 +22,7 @@ WordPress Full-Site Editing (FSE) block theme for Arutguru Acchuthadasar Musical
 - **gallery-slider**: autoplay never pauses on hover; no captions on cards; click any card = its album; drag = slide.
 - **Donate method URLs (`?amount=` contract)**: Clicking `UPI`, `Bank transfer`, or `Card / NB` (or the bottom `Donate ₹N securely` button) navigates to `/donate/upi/`, `/donate/bank-transfer/`, or `/donate/card/` (and Polylang TA/HI equivalents) with `?amount=<int>` (`>= 1`). Bank/UPI/QR data remains in **Site Settings → Donation** (rendered on the dedicated method pages in the next phase).
 - **Donate editability**: Donate trio (`/donate/` Money, `/donate/food/` Food, `/donate/pooja-items/` Pooja items) = 100% native blocks (`aamet/donate-tabs`, `core/cover`, `core/details`, `aamet/donate-panel`, `aamet/food-pledge`); never re-seed as HTML or shortcodes.
+- **Correct Hindi Trust name**: `अरुट्गुरु अच्चुतदासर संगीत एवं शैक्षिक ट्रस्ट` (owner override 2026-12; `direction/aamet-reference.html` retains old spelling and must never be restored from).
 
 ## Query & Integration Contracts
 

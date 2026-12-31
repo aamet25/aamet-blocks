@@ -161,7 +161,7 @@ function aamet_upi_strings($lang = 'en') {
         'hi' => [
             'home'          => 'मुखपृष्ठ',
             'donate'        => 'दान',
-            'kicker'        => 'अरुटगुरु अच्चुतदासर ट्रस्ट को सहयोग दें',
+            'kicker'        => 'अरुट्गुरु अच्चुतदासर ट्रस्ट को सहयोग दें',
             'title'         => 'UPI से भुगतान',
             'subline'       => 'एक मिनट में · सुरक्षित · 80G रसीद ईमेल से',
             'scanPay'       => 'स्कैन कर भुगतान',
@@ -991,7 +991,7 @@ function aamet_render_donation_metabox($post) {
     $wa_text = [
         'en' => "Namaskaram {$name}, thank you for your ₹" . aamet_fmt_inr_plain($amount) . " donation (UTR: {$utr}) to Arutguru Acchuthadasar Trust.",
         'ta' => "வணக்கம் {$name}, அருட்குரு அச்சுததாசர் அறக்கட்டளைக்கு ₹" . aamet_fmt_inr_plain($amount) . " (UTR: {$utr}) நன்கொடை அளித்தமைக்கு நன்றி.",
-        'hi' => "नमस्कार {$name}, अरुटगुरु अच्चुतदासर ट्रस्ट को ₹" . aamet_fmt_inr_plain($amount) . " (UTR: {$utr}) दान हेतु धन्यवाद।",
+        'hi' => "नमस्कार {$name}, अरुट्गुरु अच्चुतदासर ट्रस्ट को ₹" . aamet_fmt_inr_plain($amount) . " (UTR: {$utr}) दान हेतु धन्यवाद।",
     ];
     $wa_num  = preg_replace('/\D+/', '', (string) $mobile);
     if (strlen($wa_num) === 10) $wa_num = '91' . $wa_num;

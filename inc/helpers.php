@@ -44,7 +44,7 @@ function aamet_get_identity() {
     $defaults = [
         'name_en'       => 'ARUTGURU ACCHUTHADASAR MUSICAL AND EDUCATIONAL TRUST',
         'name_ta'       => 'அருட்குரு அச்சுததாசர் இசை மற்றும் கல்வி அறக்கட்டளை',
-        'name_hi'       => 'अरुत्गुरु अच्चुतदासर संगीत एवं शैक्षिक ट्रस्ट',
+        'name_hi'       => 'अरुट्गुरु अच्चुतदासर संगीत एवं शैक्षिक ट्रस्ट',
         'prayer_left'   => 'அன்பே சிவம்!',
         'prayer_center' => 'அருளே ஆனந்தம்!',
         'prayer_right'  => 'ஒளியே ஜோதி!',

@@ -61,7 +61,7 @@ if (empty($slides)) {
         [
             'tag'  => ['en' => 'Guru Lineage', 'ta' => 'குரு பரம்பரை', 'hi' => 'गुरु परंपरा'],
             'h'    => ['en' => 'A living lineage of music, devotion and service', 'ta' => 'இசை, பக்தி, சேவையின் உயிருள்ள பரம்பரை', 'hi' => 'संगीत, भक्ति और सेवा की जीवित परंपरा'],
-            'lead' => ['en' => 'Six Swamigals, one unbroken stream — from Arutguru Acchuthadasar to the present day.', 'ta' => 'ஆறு ஸ்வாமிகள், ஒரே தொடர்ச்சி — அருட்குரு அச்சுததாசர் முதல் இன்று வரை.', 'hi' => 'छह स्वामीगल, एक अखंड धारा — अरुत्गुरु अच्चुतदासर से आज तक।'],
+            'lead' => ['en' => 'Six Swamigals, one unbroken stream — from Arutguru Acchuthadasar to the present day.', 'ta' => 'ஆறு ஸ்வாமிகள், ஒரே தொடர்ச்சி — அருட்குரு அச்சுததாசர் முதல் இன்று வரை.', 'hi' => 'छह स्वामीगल, एक अखंड धारा — अरुट्गुरु अच्चुतदासर से आज तक।'],
             'bg1'  => '#0C1838', 'bg2' => '#14265C', 'glyph' => 'music',
         ],
         [
